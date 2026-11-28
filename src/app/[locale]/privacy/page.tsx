@@ -4,8 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import JsonLd from '@/components/seo/JsonLd';
 import { BASE, SITE_NAME, buildAlternates, publicRobots, ogImages } from '@/lib/seo';
 
-const LAST_UPDATED = '2026-11-05';
-const LAST_UPDATED_DISPLAY = 'November 5, 2026';
+const LAST_UPDATED = '2026-11-28';
+const LAST_UPDATED_DISPLAY = 'November 28, 2026';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -125,12 +125,19 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
     title: t('postDrafts.title'),
     body: t('postDrafts.body'),
   };
-  // After "How we use information" / "Sharing of information" (applications, then search visibility) / "Cookies and tracking" respectively.
+  // Added 2026-11-28: AI group-chat summaries (external AI provider).
+  const aiSummariesSection: PolicySection = {
+    id: 'ai-summaries',
+    title: t('aiSummaries.title'),
+    body: null,
+    paragraphs: t.raw('aiSummaries.paragraphs') as string[],
+  };
+  // After "How we use information" / "Sharing of information" (applications, search visibility, AI summaries) / "Cookies and tracking" respectively.
   const allSections: PolicySection[] = sections.flatMap((s) =>
     s.id === 'use'
       ? [s, notificationsSection]
       : s.id === 'sharing'
-        ? [s, applicationsSection, searchVisibilitySection]
+        ? [s, applicationsSection, searchVisibilitySection, aiSummariesSection]
         : s.id === 'cookies'
           ? [s, postDraftsSection]
           : [s],

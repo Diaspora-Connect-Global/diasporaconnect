@@ -2070,6 +2070,14 @@
     "applications": {
       "title": "When you apply to an opportunity",
       "body": "When you apply to an opportunity on DiaspoPlug, your application goes to whoever posted it, which can be an organisation or an individual member. It includes your name and contact details, your cover letter and answers, any links you add, and any CV or documents you attach."
+    },
+    "aiSummaries": {
+      "title": "AI chat summaries",
+      "paragraphs": [
+        "Once a day, DiaspoPlug can write an AI summary of the last 24 hours of a group chat and post it in the group. It lists the main topics, decisions and action items.",
+        "To write it, we send the text of the group’s messages from those 24 hours, and the display names of the people who wrote them, to OpenAI. If OpenAI is unavailable, we may use Groq or OpenRouter instead. We mask email addresses and phone numbers first. We don’t send images, files, deleted messages, private replies or account IDs. Messages from people who have turned off AI summaries are left out, along with their names.",
+        "To switch it off, go to Settings → Privacy → AI chat summaries. “Include my messages in AI summaries” keeps your messages and name out of summaries. “Show AI summaries in my group chats” hides summaries and stops summary notifications for you."
+      ]
     }
   },
   "friends": {

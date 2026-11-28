@@ -2070,6 +2070,14 @@
     "applications": {
       "title": "Quando ti candidi a un’opportunità",
       "body": "Quando ti candidi a un’opportunità su DiaspoPlug, la tua candidatura viene inviata a chi l’ha pubblicata, che può essere un’organizzazione o un singolo membro. Comprende il tuo nome e i tuoi dati di contatto, la lettera di presentazione e le risposte, gli eventuali link che aggiungi e il CV o i documenti che alleghi."
+    },
+    "aiSummaries": {
+      "title": "Riepiloghi della chat con IA",
+      "paragraphs": [
+        "Una volta al giorno, DiaspoPlug può scrivere un riepilogo con IA delle ultime 24 ore di una chat di gruppo e pubblicarlo nel gruppo. Elenca gli argomenti principali, le decisioni e le azioni da svolgere.",
+        "Per scriverlo, inviamo a OpenAI il testo dei messaggi del gruppo di quelle 24 ore e i nomi visualizzati di chi li ha scritti. Se OpenAI non è disponibile, possiamo usare Groq o OpenRouter. Prima mascheriamo indirizzi e-mail e numeri di telefono. Non inviamo immagini, file, messaggi eliminati, risposte private o ID account. I messaggi di chi ha disattivato i riepiloghi IA vengono esclusi, insieme ai loro nomi.",
+        "Per disattivarli, vai su Impostazioni → Privacy → Riepiloghi della chat con IA. “Includi i miei messaggi nei riepiloghi IA” tiene fuori dai riepiloghi i tuoi messaggi e il tuo nome. “Mostra i riepiloghi IA nelle mie chat di gruppo” nasconde i riepiloghi e ferma le relative notifiche per te."
+      ]
     }
   },
   "friends": {

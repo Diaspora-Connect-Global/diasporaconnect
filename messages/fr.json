@@ -2070,6 +2070,14 @@
     "applications": {
       "title": "Lorsque vous postulez à une opportunité",
       "body": "Lorsque vous postulez à une opportunité sur DiaspoPlug, votre candidature est transmise à la personne ou à l’organisation qui l’a publiée, qui peut être une organisation ou un membre à titre individuel. Elle comprend votre nom et vos coordonnées, votre lettre de motivation et vos réponses, les liens que vous ajoutez, ainsi que le CV ou les documents que vous joignez."
+    },
+    "aiSummaries": {
+      "title": "Résumés de discussion par IA",
+      "paragraphs": [
+        "Une fois par jour, DiaspoPlug peut rédiger un résumé par IA des dernières 24 heures d’une discussion de groupe et le publier dans le groupe. Il indique les principaux sujets, les décisions et les actions à mener.",
+        "Pour le rédiger, nous envoyons à OpenAI le texte des messages du groupe sur ces 24 heures, ainsi que les noms affichés de leurs auteurs. Si OpenAI n’est pas disponible, nous pouvons utiliser Groq ou OpenRouter à la place. Nous masquons d’abord les adresses e-mail et les numéros de téléphone. Nous n’envoyons ni images, ni fichiers, ni messages supprimés, ni réponses privées, ni identifiants de compte. Les messages des personnes qui ont désactivé les résumés IA sont exclus, ainsi que leur nom.",
+        "Pour le désactiver, allez dans Paramètres → Confidentialité → Résumés de discussion par IA. « Inclure mes messages dans les résumés IA » garde vos messages et votre nom hors des résumés. « Afficher les résumés IA dans mes discussions de groupe » masque les résumés et arrête les notifications de résumé pour vous."
+      ]
     }
   },
   "friends": {

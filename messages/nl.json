@@ -2070,6 +2070,14 @@
     "applications": {
       "title": "Wanneer je reageert op een kans",
       "body": "Wanneer je op DiaspoPlug reageert op een kans, gaat je sollicitatie naar degene die de kans heeft geplaatst; dat kan een organisatie of een individueel lid zijn. Je sollicitatie bevat je naam en contactgegevens, je motivatiebrief en antwoorden, alle links die je toevoegt en het cv of de documenten die je bijvoegt."
+    },
+    "aiSummaries": {
+      "title": "AI-chatsamenvattingen",
+      "paragraphs": [
+        "Eén keer per dag kan DiaspoPlug een AI-samenvatting maken van de laatste 24 uur van een groepschat en die in de groep plaatsen. Daarin staan de belangrijkste onderwerpen, besluiten en actiepunten.",
+        "Daarvoor sturen we de tekst van de groepsberichten van die 24 uur en de weergavenamen van de schrijvers naar OpenAI. Is OpenAI niet beschikbaar, dan gebruiken we mogelijk Groq of OpenRouter. E-mailadressen en telefoonnummers maken we eerst onleesbaar. We sturen geen afbeeldingen, bestanden, verwijderde berichten, privéreacties of account-ID’s mee. Berichten van mensen die AI-samenvattingen hebben uitgezet, blijven er samen met hun naam buiten.",
+        "Uitzetten doe je via Instellingen → Privacy → AI-chatsamenvattingen. Met “Mijn berichten opnemen in AI-samenvattingen” blijven je berichten en naam uit samenvattingen. Met “AI-samenvattingen tonen in mijn groepschats” verberg je samenvattingen en krijg je er geen meldingen meer over."
+      ]
     }
   },
   "friends": {
