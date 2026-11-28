@@ -271,13 +271,13 @@ export default function SignUpForm() {
 
         <p className="text-text-primary text-sm lg:py-2">
           {t("policies.agreement")}{' '}
-          <a href="#" className="text-text-brand hover:underline">
+          <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-text-brand hover:underline">
             {t("policies.privacyPolicy")}
-          </a>{' '}
+          </Link>{' '}
           {t("policies.and")}{' '}
-          <a href="#" className="text-text-brand hover:underline">
+          <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-text-brand hover:underline">
             {t("policies.termsOfService")}
-          </a>
+          </Link>
         </p>
 
         <FormBanner message={formError} />
