@@ -62,7 +62,6 @@ export default function SettingsPage() {
   // State for privacy
   const [privacy, setPrivacy] = useState({
     dataSharing: false,
-    adPersonalization: true,
   });
 
   // Function to handle theme change with sessionStorage
@@ -153,23 +152,6 @@ export default function SettingsPage() {
                   checked={privacy.dataSharing}
                   onCheckedChange={(checked) =>
                     setPrivacy({ ...privacy, dataSharing: checked })
-                  }
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="font-medium text-foreground">
-                    {t("privacy.adPersonalization.title")}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {t("privacy.adPersonalization.description")}
-                  </p>
-                </div>
-                <Switch
-                  checked={privacy.adPersonalization}
-                  onCheckedChange={(checked) =>
-                    setPrivacy({ ...privacy, adPersonalization: checked })
                   }
                 />
               </div>
