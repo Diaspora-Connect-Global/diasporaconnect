@@ -179,6 +179,15 @@ function HighlightText({ text, query }: { text: string; query: string }) {
 function PeopleCard({ profile, query }: { profile: UserProfile; query: string }) {
   const name = `${profile.firstName} ${profile.lastName}`;
   const countryName = useCountryName();
+  const tConn = useTranslations('networking.interestsPanel.matches');
+  const tReq = useTranslations('requestsPage');
+  // Gateway sends lowercase none | pending_sent | pending_received | connected | self.
+  // Only real relationships get a badge; none/self/empty print nothing.
+  const status = String(profile.connectionStatus ?? '').toLowerCase();
+  const statusLabel =
+    status === 'connected' ? tConn('connected')
+    : status === 'pending_sent' || status === 'pending_received' ? tReq('pending')
+    : null;
   return (
     <Link href={profileUrl({ username: profile.username, userId: profile.userId })} className="flex items-center gap-3 p-3 rounded-lg hover:bg-surface-hover transition-colors">
       <Avatar src={profile.avatarUrl} name={name} />
@@ -189,9 +198,7 @@ function PeopleCard({ profile, query }: { profile: UserProfile; query: string })
           <p className="text-text-secondary text-xs truncate">{countryName(profile.residenceCountry)}</p>
         )}
       </div>
-      {profile.connectionStatus && profile.connectionStatus !== 'NONE' && (
-        <Badge label={profile.connectionStatus.replace('_', ' ')} variant="brand" />
-      )}
+      {statusLabel && <Badge label={statusLabel} variant="brand" />}
     </Link>
   );
 }
