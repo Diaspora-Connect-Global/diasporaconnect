@@ -2471,14 +2471,6 @@
         "savedOff": "Sie werden in Suchergebnissen nicht mehr angezeigt.",
         "saveFailed": "Die Einstellung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
       },
-      "dataSharing": {
-        "title": "Datenweitergabe",
-        "description": "Nutzungsdaten teilen, um Dienste zu verbessern"
-      },
-      "adPersonalization": {
-        "title": "Anzeigenpersonalisierung",
-        "description": "Anzeigen basierend auf Ihrer Aktivität personalisieren"
-      },
       "aiSummaries": {
         "title": "KI-Chat-Zusammenfassungen",
         "notice": {

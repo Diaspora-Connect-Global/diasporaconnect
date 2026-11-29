@@ -64,11 +64,6 @@ export default function SettingsPage() {
     !(aiPrefsLoading && !aiPrefs) &&
     !(deletionLoading && !deletionData);
 
-  // State for privacy
-  const [privacy, setPrivacy] = useState({
-    dataSharing: false,
-  });
-
   // Function to handle theme change with sessionStorage
   const handleThemeChange = (newTheme: "light" | "dark" | "system") => {
     setTheme(newTheme);
@@ -143,23 +138,6 @@ export default function SettingsPage() {
             <div className="space-y-4">
               {/* Real server state (user-service) — see SearchVisibilitySection. */}
               <SearchVisibilitySection />
-
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="font-medium text-foreground">
-                    {t("privacy.dataSharing.title")}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {t("privacy.dataSharing.description")}
-                  </p>
-                </div>
-                <Switch
-                  checked={privacy.dataSharing}
-                  onCheckedChange={(checked) =>
-                    setPrivacy({ ...privacy, dataSharing: checked })
-                  }
-                />
-              </div>
 
               {/* AI group-chat summaries — notice + persisted opt-outs.
                   Deep-link target: /settings#ai-summaries */}

@@ -2471,14 +2471,6 @@
         "savedOff": "Non compari più nei risultati di ricerca.",
         "saveFailed": "Impossibile salvare l’impostazione. Riprova."
       },
-      "dataSharing": {
-        "title": "Condivisione dati",
-        "description": "Condividi i dati di utilizzo per migliorare i servizi"
-      },
-      "adPersonalization": {
-        "title": "Personalizzazione annunci",
-        "description": "Personalizza gli annunci in base alla tua attività"
-      },
       "aiSummaries": {
         "title": "Riepiloghi della chat con IA",
         "notice": {

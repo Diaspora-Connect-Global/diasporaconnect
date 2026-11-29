@@ -2775,14 +2775,6 @@
         "savedOff": "Je verschijnt niet meer in zoekresultaten.",
         "saveFailed": "Deze instelling kon niet worden opgeslagen. Probeer het opnieuw."
       },
-      "dataSharing": {
-        "title": "Gegevens delen",
-        "description": "Gebruiksgegevens delen om services te verbeteren"
-      },
-      "adPersonalization": {
-        "title": "Advertentiepersonalisatie",
-        "description": "Advertenties personaliseren op basis van uw activiteit"
-      },
       "aiSummaries": {
         "title": "AI-chatsamenvattingen",
         "notice": {

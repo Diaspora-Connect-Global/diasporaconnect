@@ -2775,14 +2775,6 @@
         "savedOff": "You’re now hidden from search results.",
         "saveFailed": "Couldn’t save this setting. Please try again."
       },
-      "dataSharing": {
-        "title": "Data Sharing",
-        "description": "Share usage data to improve services"
-      },
-      "adPersonalization": {
-        "title": "Ad Personalization",
-        "description": "Personalize ads based on your activity"
-      },
       "aiSummaries": {
         "title": "AI chat summaries",
         "notice": {

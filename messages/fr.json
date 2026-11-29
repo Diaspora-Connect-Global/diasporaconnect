@@ -2471,14 +2471,6 @@
         "savedOff": "Vous n’apparaissez plus dans les résultats de recherche.",
         "saveFailed": "Impossible d’enregistrer ce paramètre. Veuillez réessayer."
       },
-      "dataSharing": {
-        "title": "Partage de données",
-        "description": "Partager les données d'utilisation pour améliorer les services"
-      },
-      "adPersonalization": {
-        "title": "Personnalisation des publicités",
-        "description": "Personnaliser les publicités en fonction de votre activité"
-      },
       "aiSummaries": {
         "title": "Résumés de discussion par IA",
         "notice": {
