@@ -1,6 +1,7 @@
 'use client';
 
 import { useCountryName, useLocationWithCountryNames } from '@/lib/countryName';
+import { useTaxonomyLabels } from '@/lib/profileTaxonomy';
 import { useCallback, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client/react';
@@ -93,6 +94,8 @@ export function FriendsView() {
   const query = tab === 'discover' ? (searchParams.get('q') ?? '').trim().slice(0, 100) : '';
   const me = useUserStore((s) => s.user?.userId);
   const countryName = useCountryName();
+  // Sector is a code from the fixed list (or legacy free text): show its label.
+  const { sector: sectorLabelOf } = useTaxonomyLabels();
   const locationName = useLocationWithCountryNames();
 
   const [draft, setDraft] = useState(query);
@@ -354,7 +357,7 @@ export function FriendsView() {
                 const p = row.person;
                 const name = displayName(p, tIdentity('unknownUser'));
                 const where = locationName(p.location) || countryName(p.country) || countryName(p.residenceCountry) || countryName(p.countryOfOrigin);
-                const about = [p.occupation?.trim() || p.headline?.trim() || p.sector?.trim(), where].filter(Boolean).join(' · ');
+                const about = [p.occupation?.trim() || p.headline?.trim() || sectorLabelOf(p.sector), where].filter(Boolean).join(' · ');
                 const wasRequested = requested.has(p.userId) && row.status === 'none';
                 const { buttons, hide } = buttonsFor(row);
                 return (

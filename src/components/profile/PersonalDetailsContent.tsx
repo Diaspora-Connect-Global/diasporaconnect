@@ -7,6 +7,8 @@ import { DOBEditModal } from './modals/DOBEditModal';
 import { NameEditModal } from './modals/NameEditModal';
 import { ResidenceEditModal } from './modals/ResidenceEdit';
 import { HomeCountryEditModal } from './modals/HomeCountryEditModal';
+import { SectorEditModal } from './modals/SectorEditModal';
+import { useTaxonomyLabels } from '@/lib/profileTaxonomy';
 import { useTranslations } from 'next-intl';
 import { GET_MY_PROFILE, Profile, UpdateProfileInput } from '@/services/gql/profile';
 import { useMutation } from '@apollo/client/react';
@@ -46,6 +48,7 @@ export function PersonalDetailsContent({ userId, isOwnProfile = false, userData 
   const [isDobLoading, setIsDobLoading] = useState(false);
   const [isResidenceLoading, setIsResidenceLoading] = useState(false);
   const [isHomeCountryLoading, setIsHomeCountryLoading] = useState(false);
+  const [, setIsSectorLoading] = useState(false);
 
   const handleSaveField = async (field: Partial<UpdateProfileInput>, setLoading: (val: boolean) => void) => {
     if (!localUserData) return;
@@ -80,6 +83,8 @@ export function PersonalDetailsContent({ userId, isOwnProfile = false, userData 
   const [isDobModalOpen, setIsDobModalOpen] = useState(false);
   const [isResidenceModalOpen, setIsResidenceModalOpen] = useState(false);
   const [isHomeCountryModalOpen, setIsHomeCountryModalOpen] = useState(false);
+  const [isSectorModalOpen, setIsSectorModalOpen] = useState(false);
+  const taxonomyLabels = useTaxonomyLabels();
   
   const toCountryName = useCountryName();
   const countryName = toCountryName(localUserData?.residenceCountry) || 'Unknown';
@@ -145,6 +150,15 @@ const residenceStr = [location, since].filter(Boolean).join('. ') || 'Residence 
       />
 
       {isOwnProfile && (
+        <EditableField
+          title={t('sector')}
+          data={taxonomyLabels.sector(localUserData?.sector)}
+          onEdit={() => setIsSectorModalOpen(true)}
+          showEditButton={isOwnProfile}
+        />
+      )}
+
+      {isOwnProfile && (
         <>
           <BioEditModal
             isOpen={isBioModalOpen}
@@ -191,6 +205,14 @@ const residenceStr = [location, since].filter(Boolean).join('. ') || 'Residence 
     residenceSinceYear: localUserData?.residenceSinceYear || 0
   }}
 />
+
+          <SectorEditModal
+            isOpen={isSectorModalOpen}
+            onClose={() => setIsSectorModalOpen(false)}
+            // '' clears the sector (user-service reads it as "no sector").
+            onSave={(sector) => handleSaveField({ sector }, setIsSectorLoading)}
+            initialData={localUserData?.sector}
+          />
 
           <HomeCountryEditModal
             isOpen={isHomeCountryModalOpen}

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useUserStore } from '@/store/useUserStore';
 import { toCdnUrl } from '@/lib/cdn';
 import { profileUrl } from '@/lib/profileUrl';
+import { useTaxonomyLabels } from '@/lib/profileTaxonomy';
 import { Link } from '@/i18n/navigation';
 import { useImageFallback } from '@/components/ui/ImageWithFallback';
 import {
@@ -58,7 +59,10 @@ function PersonRow({
 }) {
   const t = useTranslations('requestsPage');
   const tFriends = useTranslations('friends');
+  const { sector: sectorLabelOf } = useTaxonomyLabels();
   const person = direction === 'received' ? conn.requester : conn.receiver;
+  // Sector is a code from the fixed list (or legacy free text): show its label.
+  const role = person.occupation ?? (sectorLabelOf(person.sector) || null);
   const { src, onError } = useImageFallback(
     person.avatarUrl ? toCdnUrl(person.avatarUrl) : undefined,
     '/PROFILE.png',
@@ -87,9 +91,9 @@ function PersonRow({
         <Link href={href} prefetch={false} className="block truncate text-sm font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand">
           {name}
         </Link>
-        {(person.occupation ?? person.sector) && (
+        {role && (
           <p className="truncate text-sm text-muted-foreground">
-            {person.occupation ?? person.sector}
+            {role}
           </p>
         )}
         {date && <p className="text-xs text-text-secondary">{date}</p>}

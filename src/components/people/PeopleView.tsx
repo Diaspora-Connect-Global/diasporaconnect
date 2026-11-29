@@ -2,6 +2,9 @@
 
 import { useCountryName } from '@/lib/countryName';
 import { useMemo, useState, type FormEvent } from 'react';
+import { COUNTRIES } from '@/data/CountryCodesWithFlags';
+import { taxonomyOptions, useTaxonomyLabels } from '@/lib/profileTaxonomy';
+import { PEOPLE_DIRECTORY_SEARCH, useProfileTaxonomy } from '@/services/gql/peopleDirectory';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client/react';
 import { useTranslations } from 'next-intl';
@@ -15,7 +18,6 @@ import { useImageFallback } from '@/components/ui/ImageWithFallback';
 import { useFriendActions } from '@/hooks/friends/useFriendActions';
 import { useUserStore } from '@/store/useUserStore';
 import { RECOMMENDED_PEOPLE } from '@/services/gql/postsFeed';
-import { SEARCH_USERS } from '@/services/gql/connection';
 import { displayName } from '@/lib/displayName';
 import { profileUrl } from '@/lib/profileUrl';
 import { toCdnUrl } from '@/lib/cdn';
@@ -25,6 +27,10 @@ const SILENT = { context: { silentErrors: true } } as const;
 const SUGGESTIONS = 24;
 const PAGE_SIZE = 20;
 const LOOKS_LIKE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-|^[0-9a-f]{16,}$/i;
+/** Filter values kept in the URL (?country=GH&sector=…&skill=…). */
+const COUNTRY_PARAM = /^[A-Z]{2}$/;
+const CODE_PARAM = /^[A-Z][A-Z0-9_]{1,63}$/;
+const CARD_SKILLS = 3;
 
 type Person = {
   userId: string;
@@ -39,6 +45,8 @@ type Person = {
   connectionStatus?: string | null;
   connectionId?: string | null;
   isVerified?: boolean | null;
+  topSkills?: string[] | null;
+  skillCount?: number | null;
 };
 type Suggestion = { profile?: Person | null; sharedCommunityCount?: number | null; sharedCommunityNames?: string[] | null; mutualConnectionCount?: number | null };
 type SuggestionsData = { recommendedPeople?: { items?: Suggestion[] | null } | null };
@@ -53,6 +61,39 @@ function normaliseStatus(raw?: string | null): Status {
   return 'none';
 }
 
+function FilterSelect({ id, label, value, anyLabel, options, onChange, disabled }: {
+  id: string;
+  label: string;
+  value: string;
+  anyLabel: string;
+  options: { code: string; label: string }[];
+  onChange: (value: string) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className="mb-1 block text-xs font-medium text-text-secondary">
+        {label}
+      </label>
+      {/* 16px on phones: iOS Safari zooms the page into smaller fields. */}
+      <select
+        id={id}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-10 w-full min-w-0 truncate rounded-lg border border-border-subtle bg-surface-default px-3 text-base text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand disabled:opacity-60 md:text-sm"
+      >
+        <option value="">{anyLabel}</option>
+        {options.map((o) => (
+          <option key={o.code} value={o.code}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 function PersonAvatar({ src }: { src?: string | null }) {
   const { src: resolved, onError } = useImageFallback(src ? toCdnUrl(src) : undefined, '/PROFILE.png');
   // eslint-disable-next-line @next/next/no-img-element
@@ -62,9 +103,12 @@ function PersonAvatar({ src }: { src?: string | null }) {
 /**
  * `/people`: people to connect with. Without a search it lists suggestions
  * (from the recommender, with the real reason: mutual connections or shared
- * communities); with `?q=` it lists matches from the people search. People are
- * a plain divided list, not cards. Connect / Accept / Message use the existing
- * connection actions, and every user-service rule (blocks, limits) still applies.
+ * communities); with `?q=` and/or the country / sector / skill filters
+ * (`?country=GH&sector=ACCOUNTING_FINANCE&skill=TAX`, all ANDed) it lists
+ * matches from the people search, which leaves out anyone who turned
+ * "Show me in search results" off. People are a plain divided list, not cards.
+ * Connect / Accept / Message use the existing connection actions, and every
+ * user-service rule (blocks, limits) still applies.
  */
 export function PeopleView() {
   const t = useTranslations('peoplePage');
@@ -74,6 +118,20 @@ export function PeopleView() {
   const searchParams = useSearchParams();
   const query = (searchParams.get('q') ?? '').trim().slice(0, 100);
   const [draft, setDraft] = useState(query);
+  const labels = useTaxonomyLabels();
+  const taxonomy = useProfileTaxonomy();
+  // Filters live in the URL, so reload / back / a shared link keep them. A
+  // malformed or unknown value is ignored rather than sent.
+  const countryParam = (searchParams.get('country') ?? '').toUpperCase();
+  const country = COUNTRY_PARAM.test(countryParam) ? countryParam : '';
+  const pick = (raw: string | null, known: string[]) => {
+    const v = raw ?? '';
+    return CODE_PARAM.test(v) && (known.length === 0 || known.includes(v)) ? v : '';
+  };
+  const sector = pick(searchParams.get('sector'), taxonomy.sectors);
+  const skill = pick(searchParams.get('skill'), taxonomy.skills);
+  const filtered = !!(country || sector || skill);
+  const searching = !!query || filtered;
   const me = useUserStore((s) => s.user?.userId);
   const countryName = useCountryName();
   const { addFriend, acceptRequest, sendMessage } = useFriendActions();
@@ -81,13 +139,36 @@ export function PeopleView() {
   const [status, setStatus] = useState<Record<string, Status>>({});
   const [loadingMore, setLoadingMore] = useState(false);
 
-  const suggestions = useQuery<SuggestionsData>(RECOMMENDED_PEOPLE, { variables: { limit: SUGGESTIONS }, skip: !!query, fetchPolicy: 'cache-and-network', ...SILENT });
-  const search = useQuery<SearchData>(SEARCH_USERS, { variables: { searchUsersInput: { query, limit: PAGE_SIZE, offset: 0 } }, skip: !query, fetchPolicy: 'cache-and-network', ...SILENT });
+  const searchInput = useMemo(
+    () => ({
+      query,
+      limit: PAGE_SIZE,
+      ...(country ? { residenceCountry: country } : {}),
+      ...(sector ? { sector } : {}),
+      ...(skill ? { skills: [skill] } : {}),
+    }),
+    [query, country, sector, skill],
+  );
+
+  const suggestions = useQuery<SuggestionsData>(RECOMMENDED_PEOPLE, { variables: { limit: SUGGESTIONS }, skip: searching, fetchPolicy: 'cache-and-network', ...SILENT });
+  // network-only: results are never shown from cache, so someone who has since
+  // turned "Show me in search results" off can't flash up from a stale page.
+  const search = useQuery<SearchData>(PEOPLE_DIRECTORY_SEARCH, { variables: { input: { ...searchInput, offset: 0 } }, skip: !searching, fetchPolicy: 'network-only', ...SILENT });
+
+  const countryOptions = useMemo(
+    () =>
+      COUNTRIES.map((c) => ({ code: c.code, label: countryName(c.code) || c.name })).sort((a, b) =>
+        a.label.localeCompare(b.label, labels.locale, { sensitivity: 'base' }),
+      ),
+    [countryName, labels.locale],
+  );
+  const sectorOptions = useMemo(() => taxonomyOptions(taxonomy.sectors, labels.sector, labels.locale), [taxonomy.sectors, labels.sector, labels.locale]);
+  const skillOptions = useMemo(() => taxonomyOptions(taxonomy.skills, labels.skill, labels.locale), [taxonomy.skills, labels.skill, labels.locale]);
 
   type Row = { person: Person; reason?: string };
   const rows: Row[] = useMemo(() => {
     const keep = (p?: Person | null): p is Person => !!p && !!p.userId && p.userId !== me;
-    if (query) return (search.data?.searchUsers?.profiles ?? []).filter(keep).map((person) => ({ person }));
+    if (searching) return (search.data?.searchUsers?.profiles ?? []).filter(keep).map((person) => ({ person }));
     return (suggestions.data?.recommendedPeople?.items ?? [])
       .filter((s) => keep(s?.profile))
       .map((s) => {
@@ -103,17 +184,25 @@ export function PeopleView() {
               : undefined;
         return { person: s.profile as Person, reason };
       });
-  }, [query, search.data, suggestions.data, me, t]);
+  }, [searching, search.data, suggestions.data, me, t]);
 
-  const active = query ? search : suggestions;
+  const active = searching ? search : suggestions;
   const loading = active.loading && !active.data;
   const failed = !!active.error && !active.data;
-  const hasMore = !!query && !!search.data?.searchUsers?.hasMore;
+  const hasMore = searching && !!search.data?.searchUsers?.hasMore;
 
-  const setQuery = (next: string) => {
-    const q = next.trim().slice(0, 100);
-    router.replace(q ? `${pathname}?q=${encodeURIComponent(q)}` : pathname, { scroll: false });
+  // One place that writes the URL: the name query and the filters together,
+  // so changing one keeps the others.
+  const updateParams = (patch: Record<string, string>) => {
+    const next = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(patch)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
+  const setQuery = (next: string) => updateParams({ q: next.trim().slice(0, 100) });
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setQuery(draft);
@@ -125,7 +214,7 @@ export function PeopleView() {
     try {
       const loaded = search.data?.searchUsers?.profiles?.length ?? 0;
       await search.fetchMore({
-        variables: { searchUsersInput: { query, limit: PAGE_SIZE, offset: loaded } },
+        variables: { input: { ...searchInput, offset: loaded } },
         updateQuery: (prev, { fetchMoreResult }) => {
           const next = fetchMoreResult?.searchUsers;
           if (!next) return prev;
@@ -230,9 +319,9 @@ export function PeopleView() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <h2 id="people-list-title" className="text-lg font-bold text-text-primary">
-                  {query ? t('resultsTitle', { query }) : t('suggestedTitle')}
+                  {query ? t('resultsTitle', { query }) : filtered ? t('filters.resultsTitle') : t('suggestedTitle')}
                 </h2>
-                {!query && <p className="mt-0.5 text-sm text-text-secondary">{t('suggestedSubtitle')}</p>}
+                {!searching && <p className="mt-0.5 text-sm text-text-secondary">{t('suggestedSubtitle')}</p>}
               </div>
               {query && (
                 <button
@@ -249,6 +338,26 @@ export function PeopleView() {
               )}
             </div>
 
+            <fieldset className="mt-4 min-w-0">
+              <legend className="sr-only">{t('filters.legend')}</legend>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <FilterSelect id="people-filter-country" label={t('filters.country')} anyLabel={t('filters.anyCountry')} value={country} options={countryOptions} onChange={(v) => updateParams({ country: v })} />
+                <FilterSelect id="people-filter-sector" label={t('filters.sector')} anyLabel={t('filters.anySector')} value={sector} options={sectorOptions} disabled={sectorOptions.length === 0} onChange={(v) => updateParams({ sector: v })} />
+                <FilterSelect id="people-filter-skill" label={t('filters.skill')} anyLabel={t('filters.anySkill')} value={skill} options={skillOptions} disabled={skillOptions.length === 0} onChange={(v) => updateParams({ skill: v })} />
+              </div>
+              {!!taxonomy.error && sectorOptions.length === 0 && <p className="mt-1 text-xs text-text-secondary">{t('filters.unavailable')}</p>}
+              {filtered && (
+                <button
+                  type="button"
+                  onClick={() => updateParams({ country: '', sector: '', skill: '' })}
+                  className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand"
+                >
+                  <X className="size-4" aria-hidden />
+                  {t('filters.clear')}
+                </button>
+              )}
+            </fieldset>
+
             {loading ? (
               <div className="flex justify-center py-10">
                 <Spinner className="size-6 text-text-brand" />
@@ -262,14 +371,19 @@ export function PeopleView() {
               </div>
             ) : rows.length === 0 ? (
               <div className="py-6">
-                <EmptyState size="sm" icon={Users} title={query ? t('noResults', { query }) : t('noSuggestions')} />
+                <EmptyState size="sm" icon={Users} title={query ? t('noResults', { query }) : filtered ? t('filters.noResults') : t('noSuggestions')} />
               </div>
             ) : (
               <ul className="-mx-2 mt-3 divide-y divide-border-subtle">
                 {rows.map(({ person: p, reason }) => {
                   const name = displayName(p, tIdentity('unknownUser'));
                   const where = countryName(p.residenceCountry) || countryName(p.countryOfOrigin);
-                  const about = [p.headline?.trim() || p.sector?.trim(), where].filter(Boolean).join(' · ');
+                  const sectorText = labels.sector(p.sector);
+                  // Without a headline, the sector leads the line as before; with one, it moves to the skills line.
+                  const about = [p.headline?.trim() || sectorText, where].filter(Boolean).join(' · ');
+                  const skills = (p.topSkills ?? []).filter(Boolean).slice(0, CARD_SKILLS);
+                  const moreSkills = Math.max(0, (p.skillCount ?? skills.length) - skills.length);
+                  const sectorOnSkillsLine = !!p.headline?.trim() && !!sectorText;
                   return (
                     <li key={p.userId} className="flex min-w-0 items-center gap-3 px-2 py-3">
                       <Link href={profileUrl({ username: p.username, userId: p.userId })} prefetch={false} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand">
@@ -285,6 +399,23 @@ export function PeopleView() {
                             )}
                           </span>
                           {about && <span className="block truncate text-xs text-text-secondary">{about}</span>}
+                          {(sectorOnSkillsLine || skills.length > 0) && (
+                            <span className="mt-1 flex min-w-0 flex-wrap items-center gap-1">
+                              {sectorOnSkillsLine && <span className="max-w-full truncate text-xs font-medium text-text-primary">{sectorText}</span>}
+                              {skills.length > 0 && <span className="sr-only">{t('filters.skillsLabel')}:</span>}
+                              {skills.map((s) => (
+                                <span key={s} className="max-w-[11rem] truncate rounded-full bg-surface-subtle px-2 py-0.5 text-xs text-text-secondary">
+                                  {labels.skill(s)}
+                                </span>
+                              ))}
+                              {moreSkills > 0 && (
+                                <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-xs text-text-secondary">
+                                  <span aria-hidden>{t('filters.moreSkills', { count: moreSkills })}</span>
+                                  <span className="sr-only">{t('filters.moreSkillsLabel', { count: moreSkills })}</span>
+                                </span>
+                              )}
+                            </span>
+                          )}
                           {reason && <span className="mt-0.5 block truncate text-xs font-medium text-text-brand">{reason}</span>}
                         </span>
                       </Link>

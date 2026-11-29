@@ -9,6 +9,7 @@ import {
 } from 'graphql';
 import { useTranslations } from 'next-intl';
 import { useCountryName } from '@/lib/countryName';
+import { useTaxonomyLabels } from '@/lib/profileTaxonomy';
 import { Link } from '@/i18n/navigation';
 import { useSearchStore, type SearchTab } from '@/store/useSearchStore';
 import { SEARCH_USERS } from '@/services/gql/connection';
@@ -305,6 +306,8 @@ function HighlightText({ text, query }: { text: string; query: string }) {
 function PeopleCard({ profile, query }: { profile: UserProfile; query: string }) {
   const name = `${profile.firstName} ${profile.lastName}`;
   const countryName = useCountryName();
+  // Sector is a fixed-list code (e.g. ACCOUNTING_FINANCE); show its label.
+  const { sector: sectorLabelOf } = useTaxonomyLabels();
   const tConn = useTranslations('networking.interestsPanel.matches');
   const tReq = useTranslations('requestsPage');
   // Gateway sends lowercase none | pending_sent | pending_received | connected | self.
@@ -319,7 +322,7 @@ function PeopleCard({ profile, query }: { profile: UserProfile; query: string })
       <Avatar src={profile.avatarUrl} name={name} />
       <div className="flex-1 min-w-0">
         <p className="text-text-primary text-sm font-medium truncate"><HighlightText text={name} query={query} /></p>
-        <p className="text-text-secondary text-xs truncate">{profile.headline || profile.sector}</p>
+        <p className="text-text-secondary text-xs truncate">{profile.headline || sectorLabelOf(profile.sector)}</p>
         {profile.residenceCountry && (
           <p className="text-text-secondary text-xs truncate">{countryName(profile.residenceCountry)}</p>
         )}

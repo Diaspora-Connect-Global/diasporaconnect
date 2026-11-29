@@ -19,6 +19,7 @@ import { Check, Loader2 } from "lucide-react";
 import { NoResults } from "@/components/feedback";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useUserStore } from "@/store/useUserStore";
+import { useTaxonomyLabels } from "@/lib/profileTaxonomy";
 
 interface User {
   userId: string;
@@ -64,6 +65,8 @@ export function AddMembersModal({
   existingMemberIds = [],
 }: AddMembersModalProps) {
   const t = useTranslations("chat.group");
+  // Sector is a code from the fixed list (or legacy free text): show and match its label.
+  const { sector: sectorLabelOf } = useTaxonomyLabels();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
@@ -118,9 +121,9 @@ export function AddMembersModal({
         // No email: the gateway no longer returns other people's addresses (it was a leak).
         (user.firstName ?? '').toLowerCase().includes(query) ||
         (user.lastName ?? '').toLowerCase().includes(query) ||
-        (user.sector && user.sector.toLowerCase().includes(query))
+        sectorLabelOf(user.sector).toLowerCase().includes(query)
     );
-  }, [allUsers, searchQuery]);
+  }, [allUsers, searchQuery, sectorLabelOf]);
 
   const toggleUserSelection = (userId: string) => {
     setSelectedUsers((prev) =>
@@ -219,7 +222,7 @@ export function AddMembersModal({
                       </p>
                       {user.sector && (
                         <p className="text-xs text-text-tertiary truncate">
-                          {user.sector}
+                          {sectorLabelOf(user.sector)}
                         </p>
                       )}
                     </div>

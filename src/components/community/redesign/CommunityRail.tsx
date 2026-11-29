@@ -14,6 +14,7 @@ import { useImageFallback } from '@/components/ui/ImageWithFallback';
 import { displayName } from '@/lib/displayName';
 import { toCdnUrl } from '@/lib/cdn';
 import { hashtagHref } from '@/lib/hashtagLink';
+import { useTaxonomyLabels } from '@/lib/profileTaxonomy';
 
 const SILENT = { context: { silentErrors: true } } as const;
 
@@ -24,6 +25,8 @@ function PersonAvatar({ src }: { src?: string | null }) {
 }
 
 function SuggestedPeople() {
+  // Sector is a code from the fixed list (or legacy free text): show its label.
+  const { sector: sectorLabelOf } = useTaxonomyLabels();
   const t = useTranslations('communityPage.rail');
   const tAll = useTranslations('redesign');
   const tIdentity = useTranslations('common.identity');
@@ -42,7 +45,7 @@ function SuggestedPeople() {
       <ul className="space-y-3">
         {people.map(({ profile }) => {
           const name = displayName(profile, tIdentity('unknownUser'));
-          const headline = profile.headline || profile.sector || '';
+          const headline = profile.headline || sectorLabelOf(profile.sector);
           return (
             <li key={profile.userId} className="flex items-center gap-3">
               <PersonAvatar src={profile.avatarUrl} />

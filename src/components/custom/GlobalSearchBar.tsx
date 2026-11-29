@@ -23,6 +23,7 @@ import { SEARCH_OPPORTUNITIES } from '@/services/gql/opportunities';
 import { SEARCH_EVENTS } from '@/services/gql/events';
 import { profileUrl } from '@/lib/profileUrl';
 import { countryName } from '@/lib/countryName';
+import { sectorLabel } from '@/lib/profileTaxonomy';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -140,7 +141,7 @@ function buildRows(uData: any, oData: any, eData: any, locale: string, isFallbac
       key: `user-${p.userId}`,
       group: 'people',
       label,
-      subtext: p.headline || p.sector || countryName(p.residenceCountry, locale) || undefined,
+      subtext: p.headline || sectorLabel(p.sector, locale) || countryName(p.residenceCountry, locale) || undefined,
       href: `/${locale}${profileUrl({ username: p.username, userId: p.userId })}`,
       isFallback,
     });

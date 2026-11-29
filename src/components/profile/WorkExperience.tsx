@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useCallback, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { ButtonType3 } from '../custom/button';
 import {
@@ -23,6 +23,8 @@ import { ButtonType2 } from '@/components/custom/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslations } from 'next-intl';
 import { useQuery, useMutation } from '@apollo/client/react';
+import { taxonomyOptions, useTaxonomyLabels } from '@/lib/profileTaxonomy';
+import { useProfileTaxonomy } from '@/services/gql/peopleDirectory';
 import { 
     ADD_SKILLS, 
     AddSkillsResponse, 
@@ -59,66 +61,6 @@ interface Option {
     id: string;
     label: string;
 }
-
-// Mock data for skills autocomplete
-const ALL_SKILLS: Option[] = [
-    { id: '1', label: 'React' },
-    { id: '2', label: 'Angular' },
-    { id: '3', label: 'Vue.js' },
-    { id: '4', label: 'Svelte' },
-    { id: '5', label: 'Node.js' },
-    { id: '6', label: 'Python' },
-    { id: '7', label: 'Django' },
-    { id: '8', label: 'Flask' },
-    { id: '9', label: 'Ruby on Rails' },
-    { id: '10', label: 'ASP.NET' },
-    { id: '11', label: 'Spring Boot' },
-    { id: '12', label: 'Laravel' },
-    { id: '13', label: 'Express.js' },
-    { id: '14', label: 'NestJS' },
-    { id: '15', label: 'GraphQL' },
-    { id: '16', label: 'REST API' },
-    { id: '17', label: 'MongoDB' },
-    { id: '18', label: 'PostgreSQL' },
-    { id: '19', label: 'MySQL' },
-    { id: '20', label: 'Redis' },
-    { id: '21', label: 'Docker' },
-    { id: '22', label: 'Kubernetes' },
-    { id: '23', label: 'AWS' },
-    { id: '24', label: 'Azure' },
-    { id: '25', label: 'Google Cloud' },
-    { id: '26', label: 'TypeScript' },
-    { id: '27', label: 'JavaScript' },
-    { id: '28', label: 'Java' },
-    { id: '29', label: 'C#' },
-    { id: '30', label: 'Go' },
-    { id: '31', label: 'Rust' },
-    { id: '32', label: 'Swift' },
-    { id: '33', label: 'Kotlin' },
-    { id: '34', label: 'React Native' },
-    { id: '35', label: 'Flutter' },
-];
-
-const fetchSkills = (query: string): Promise<Option[]> => {
-    return new Promise((resolve) => {
-        setTimeout(() => {
-            const lower = query.toLowerCase();
-            const matches = ALL_SKILLS.filter((s) =>
-                s.label.toLowerCase().includes(lower)
-            );
-            resolve(matches);
-        }, 200);
-    });
-};
-
-const createSkill = (label: string): Promise<Option> => {
-    return new Promise((resolve) => {
-        setTimeout(() => {
-            const newId = `custom-${Date.now()}`;
-            resolve({ id: newId, label });
-        }, 300);
-    });
-};
 
 // Skills Section Skeleton
 function SkillsSkeleton() {
@@ -217,6 +159,22 @@ export default function WorkExperiencePage({ userId, isOwnProfile  }: WorkExperi
         name: skill.skillName
     })) || [];
 
+    // New skills come from the fixed list (codes served by user-service, which
+    // refuses anything else); chips show the translated label. Skills saved
+    // before the list existed are free text and shown as written.
+    const taxonomyLabels = useTaxonomyLabels();
+    const taxonomy = useProfileTaxonomy({ skip: !isOwnProfile || !showSkillModal });
+    const skillOptions = useMemo(() => {
+        const have = new Set((skillsData?.getUserSkills.skills ?? []).map((s) => s.skillName));
+        return taxonomyOptions(taxonomy.skills, taxonomyLabels.skill, taxonomyLabels.locale)
+            .filter((o) => !have.has(o.code))
+            .map((o) => ({ id: o.code, label: o.label }));
+    }, [taxonomy.skills, taxonomyLabels.skill, taxonomyLabels.locale, skillsData]);
+    const fetchSkills = useCallback(async (query: string): Promise<Option[]> => {
+        const q = query.trim().toLocaleLowerCase(taxonomyLabels.locale);
+        return skillOptions.filter((o) => o.label.toLocaleLowerCase(taxonomyLabels.locale).includes(q)).slice(0, 20);
+    }, [skillOptions, taxonomyLabels.locale]);
+
     const experiences: Experience[] = workExpData?.getUserWorkExperience.workExperience.map((exp: WorkExperience) => {
         const startDate = formatDate(exp.startDate);
         const endDate = exp.currentlyWorking ? 'Present' : formatDate(exp.endDate || '');
@@ -249,7 +207,7 @@ export default function WorkExperiencePage({ userId, isOwnProfile  }: WorkExperi
                 variables: {
                     input: {
                         skills: selectedSkills.map(skill => ({
-                            skillName: skill.label,
+                            skillName: skill.id, // the code, never the translated label
                             proficiencyLevel: 'intermediate' // Default level
                         }))
                     }
@@ -316,7 +274,7 @@ export default function WorkExperiencePage({ userId, isOwnProfile  }: WorkExperi
                                     onClick={isOwnProfile ? () => handleRemoveSkillClick(skill.id) : undefined}
                                     title={isOwnProfile ? "Click to remove" : undefined}
                                 >
-                                    {skill.name}
+                                    {taxonomyLabels.skill(skill.name)}
                                 </span>
                             ))}
                             
@@ -417,8 +375,7 @@ export default function WorkExperiencePage({ userId, isOwnProfile  }: WorkExperi
                                 value={selectedSkills}
                                 onChange={setSelectedSkills}
                                 fetchOptions={fetchSkills}
-                                onCreate={createSkill}
-                                placeholder={t('skillPlaceholder') || 'Search or add skills...'}
+                                placeholder={t('skillSearchPlaceholder')}
                                 label={t('skills') || 'Skills'}
                             />
                         </div>
