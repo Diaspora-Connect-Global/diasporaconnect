@@ -2079,7 +2079,7 @@
       "title": "KI-Chat-Zusammenfassungen",
       "paragraphs": [
         "Einmal am Tag kann DiaspoPlug eine KI-Zusammenfassung der letzten 24 Stunden eines Gruppenchats erstellen und in der Gruppe veröffentlichen. Sie nennt die wichtigsten Themen, Entscheidungen und Aufgaben.",
-        "Dafür senden wir den Text der Gruppennachrichten aus diesen 24 Stunden und die Anzeigenamen der Verfasser an OpenAI. Ist OpenAI nicht erreichbar, nutzen wir unter Umständen stattdessen Groq oder OpenRouter. E-Mail-Adressen und Telefonnummern werden vorher unkenntlich gemacht. Wir senden keine Bilder, Dateien, gelöschten Nachrichten, privaten Antworten oder Konto-IDs. Nachrichten von Personen, die KI-Zusammenfassungen ausgeschaltet haben, bleiben samt Namen draußen.",
+        "Dafür senden wir den Text der Gruppennachrichten aus diesen 24 Stunden und die Anzeigenamen der Verfasser an OpenAI. Ist OpenAI nicht erreichbar, nutzen wir unter Umständen stattdessen Groq. E-Mail-Adressen und Telefonnummern werden vorher unkenntlich gemacht. Wir senden keine Bilder, Dateien, gelöschten Nachrichten, privaten Antworten oder Konto-IDs. Nachrichten von Personen, die KI-Zusammenfassungen ausgeschaltet haben, bleiben samt Namen draußen.",
         "Zum Ausschalten öffnest du Einstellungen → Datenschutz → KI-Chat-Zusammenfassungen. Mit „Meine Nachrichten in KI-Zusammenfassungen einbeziehen“ bleiben deine Nachrichten und dein Name aus den Zusammenfassungen heraus. Mit „KI-Zusammenfassungen in meinen Gruppenchats anzeigen“ blendest du Zusammenfassungen aus und erhältst keine Benachrichtigungen dazu."
       ]
     }
