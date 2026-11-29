@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { X, Copy, Loader2, Check, Share2, Search } from 'lucide-react';
 import { useMutation, useQuery } from '@apollo/client/react';
 import Image from 'next/image';
-import { SHARE_POST, type SharePostData } from '@/services/gql/postsFeed';
 import {
   GET_CONVERSATIONS,
   SEND_MESSAGE,
@@ -99,6 +98,7 @@ export interface SharePostModalProps {
   onClose: () => void;
   postId: string;
   initialShareLink?: string | null;
+  /** Unused since sharing stopped creating a repost; kept so callers still compile. */
   onShared?: () => void;
 }
 
@@ -107,7 +107,6 @@ export default function SharePostModal({
   onClose,
   postId,
   initialShareLink = null,
-  onShared,
 }: SharePostModalProps) {
   const t = useTranslations('actions');
   // Root-scoped on purpose: `refusalMessageKey` returns a FULLY QUALIFIED
@@ -116,7 +115,6 @@ export default function SharePostModal({
   const tRoot = useTranslations();
   const currentUserId = useUserStore((s) => s.user?.userId ?? null);
 
-  const [shareLink, setShareLink] = useState<string>(initialShareLink ?? '');
   const [copied, setCopied] = useState(false);
   const [isCopying, setIsCopying] = useState(false);
   const [sendingTo, setSendingTo] = useState<string | null>(null);
@@ -126,7 +124,6 @@ export default function SharePostModal({
 
   const isCopyingRef = useRef(false);
 
-  const [sharePostMutation, { loading: shareLoading }] = useMutation<SharePostData>(SHARE_POST);
   const [sendMessageMutation] = useMutation<SendMessageData>(SEND_MESSAGE);
   const [createConversationMutation] = useMutation<CreateConversationData>(CREATE_CONVERSATION);
 
@@ -186,37 +183,23 @@ export default function SharePostModal({
 
   useEffect(() => {
     if (open) {
-      if (initialShareLink) setShareLink(toRelativeShareLink(initialShareLink));
-      else setShareLink('');
       setCopied(false);
       setSentTo(new Set());
       setSearchQuery('');
     }
-  }, [open, initialShareLink]);
+  }, [open]);
 
-  const ensureShareLink = useCallback(async () => {
-    if (shareLink) return toRelativeShareLink(shareLink);
-    try {
-      const { data } = await sharePostMutation({ variables: { postId } });
-      const raw = data?.sharePost?.shareLink ?? '';
-      const link = toRelativeShareLink(raw);
-      setShareLink(link);
-      onShared?.();
-      return link;
-    } catch {
-      toast.error(t('shareLinkFailed'));
-      return '';
-    }
-  }, [shareLink, postId, sharePostMutation, onShared, t]);
+  // Sharing a post never creates anything: the link is the post's own URL
+  // (the same path the share mutation used to return). The old flow called the
+  // repost mutation on first use, which published an empty public repost.
+  const shareLink = initialShareLink ? toRelativeShareLink(initialShareLink) : `/posts/${postId}`;
 
   const copyToClipboard = useCallback(async () => {
     if (isCopyingRef.current) return;
     isCopyingRef.current = true;
     setIsCopying(true);
-    const link = await ensureShareLink();
-    if (!link) { isCopyingRef.current = false; setIsCopying(false); return; }
     try {
-      await navigator.clipboard.writeText(withBaseUrl(link));
+      await navigator.clipboard.writeText(withBaseUrl(shareLink));
       setCopied(true);
       toast.success(t('copied'));
       setTimeout(() => setCopied(false), 2000);
@@ -226,17 +209,15 @@ export default function SharePostModal({
       isCopyingRef.current = false;
       setIsCopying(false);
     }
-  }, [ensureShareLink, t]);
+  }, [shareLink, t]);
 
   const handleNativeShare = useCallback(async () => {
-    const link = await ensureShareLink();
-    if (!link) return;
     try {
-      await navigator.share({ url: withBaseUrl(link), title: 'Check this out on Diaspoplug' });
+      await navigator.share({ url: withBaseUrl(shareLink), title: 'Check this out on Diaspoplug' });
     } catch {
       // user cancelled — no error needed
     }
-  }, [ensureShareLink]);
+  }, [shareLink]);
 
   const sendToConversation = useCallback(async (conversationId: string, link: string) => {
     return await sendMessageMutation({
@@ -247,8 +228,6 @@ export default function SharePostModal({
   const handleShareToFriend = useCallback(async (friendUserId: string) => {
     if (sendingTo) return;
     setSendingTo(friendUserId);
-    const link = await ensureShareLink();
-    if (!link) { setSendingTo(null); return; }
     try {
       let conversationId: string | null = null;
       const direct = conversations.find(
@@ -269,7 +248,7 @@ export default function SharePostModal({
         conversationId = result.data?.createConversation ?? null;
       }
       if (conversationId) {
-        const sendResult = await sendToConversation(conversationId, link);
+        const sendResult = await sendToConversation(conversationId, shareLink);
         const sendOutcome = readMutationOutcome(sendResult, d => d.sendMessage);
         if (!sendOutcome.ok) {
           toast.error(tRoot(refusalMessageKey(sendOutcome.message, 'feed.errors')));
@@ -286,17 +265,15 @@ export default function SharePostModal({
     } finally {
       setSendingTo(null);
     }
-  }, [sendingTo, ensureShareLink, conversations, createConversationMutation, sendToConversation, t]);
+  }, [sendingTo, shareLink, conversations, createConversationMutation, sendToConversation, tRoot, t]);
 
   const handleShareToGroup = useCallback(async (groupId: string) => {
     if (sendingTo) return;
     setSendingTo(groupId);
-    const link = await ensureShareLink();
-    if (!link) { setSendingTo(null); return; }
     const groupConversation = conversations.find((c) => c.groupId === groupId);
     if (groupConversation) {
       try {
-        const sendResult = await sendToConversation(groupConversation.id, link);
+        const sendResult = await sendToConversation(groupConversation.id, shareLink);
         const sendOutcome = readMutationOutcome(sendResult, d => d.sendMessage);
         if (!sendOutcome.ok) {
           toast.error(tRoot(refusalMessageKey(sendOutcome.message, 'feed.errors')));
@@ -314,13 +291,11 @@ export default function SharePostModal({
       setSendingTo(null);
       toast.error(t('noConversations'));
     }
-  }, [sendingTo, ensureShareLink, conversations, sendToConversation, t]);
+  }, [sendingTo, shareLink, conversations, sendToConversation, tRoot, t]);
 
   const handleExternalShare = useCallback(async (getUrl: (u: string) => string) => {
-    const link = await ensureShareLink();
-    if (!link) return;
-    window.open(getUrl(withBaseUrl(link)), '_blank', 'noopener,noreferrer');
-  }, [ensureShareLink]);
+    window.open(getUrl(withBaseUrl(shareLink)), '_blank', 'noopener,noreferrer');
+  }, [shareLink]);
 
   if (!open) return null;
 
@@ -460,11 +435,11 @@ export default function SharePostModal({
           <button
             type="button"
             onClick={copyToClipboard}
-            disabled={shareLoading || isCopying}
+            disabled={isCopying}
             className="w-full flex items-center gap-3 p-3 rounded-xl border border-border-subtle hover:bg-surface-subtle transition-colors disabled:opacity-60 text-left"
           >
             <div className="p-2 rounded-full bg-surface-subtle">
-              {shareLoading || isCopying ? (
+              {isCopying ? (
                 <Loader2 className="w-5 h-5 text-text-primary animate-spin" />
               ) : copied ? (
                 <Check className="w-5 h-5 text-green-500" strokeWidth={3} />
