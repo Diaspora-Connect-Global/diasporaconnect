@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Globe, Users, Target, Zap, Building2, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import JsonLd from '@/components/seo/JsonLd';
+import PlatformStatsBand from '@/components/public/PlatformStatsBand';
 import { BASE, SITE_NAME, buildAlternates, publicRobots, organisationSchema, websiteSchema, ogImages, twitterImages } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -100,13 +101,6 @@ const aboutPageSchema = {
   },
 };
 
-const stats = [
-  { value: '50+', label: 'Countries represented' },
-  { value: '10K+', label: 'Community members' },
-  { value: '200+', label: 'Associations' },
-  { value: '500+', label: 'Vendors & partners' },
-];
-
 const pillars = [
   {
     icon: Globe,
@@ -168,19 +162,8 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Stats bar */}
-        <section className="border-b border-border-subtle bg-surface-subtle">
-          <div className="mx-auto max-w-5xl px-6 py-8">
-            <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.label}>
-                  <dt className="text-3xl font-black text-text-brand">{s.value}</dt>
-                  <dd className="mt-1 text-sm font-medium text-text-secondary">{s.label}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
+        {/* Stats bar — live totals from the API */}
+        <PlatformStatsBand />
 
         {/* Three pillars */}
         <section className="mx-auto max-w-5xl px-6 py-16">
