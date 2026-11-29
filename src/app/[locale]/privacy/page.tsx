@@ -4,8 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import JsonLd from '@/components/seo/JsonLd';
 import { BASE, SITE_NAME, buildAlternates, publicRobots, ogImages } from '@/lib/seo';
 
-const LAST_UPDATED = '2026-11-28';
-const LAST_UPDATED_DISPLAY = 'November 28, 2026';
+const LAST_UPDATED = '2026-11-29';
+const LAST_UPDATED_DISPLAY = 'November 29, 2026';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -114,6 +114,12 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
     title: t('searchVisibility.title'),
     body: t('searchVisibility.body'),
   };
+  // Added 2026-11-29: what the People directory / member search shows.
+  const memberDirectorySection: PolicySection = {
+    id: 'member-directory',
+    title: t('memberDirectory.title'),
+    body: t('memberDirectory.body'),
+  };
   const applicationsSection: PolicySection = {
     id: 'applications',
     title: t('applications.title'),
@@ -137,7 +143,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
     s.id === 'use'
       ? [s, notificationsSection]
       : s.id === 'sharing'
-        ? [s, applicationsSection, searchVisibilitySection, aiSummariesSection]
+        ? [s, applicationsSection, searchVisibilitySection, memberDirectorySection, aiSummariesSection]
         : s.id === 'cookies'
           ? [s, postDraftsSection]
           : [s],
