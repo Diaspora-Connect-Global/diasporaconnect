@@ -98,7 +98,11 @@ export interface SharePostModalProps {
   onClose: () => void;
   postId: string;
   initialShareLink?: string | null;
-  /** Unused since sharing stopped creating a repost; kept so callers still compile. */
+  /**
+   * Called once per opening, after the first share that actually happened
+   * (link copied, message sent, native/external share opened). Callers use it
+   * to record the SHARE engagement; it never creates a post.
+   */
   onShared?: () => void;
 }
 
@@ -107,6 +111,7 @@ export default function SharePostModal({
   onClose,
   postId,
   initialShareLink = null,
+  onShared,
 }: SharePostModalProps) {
   const t = useTranslations('actions');
   // Root-scoped on purpose: `refusalMessageKey` returns a FULLY QUALIFIED
@@ -123,6 +128,14 @@ export default function SharePostModal({
   const [canNativeShare, setCanNativeShare] = useState(false);
 
   const isCopyingRef = useRef(false);
+
+  // Record the share once per opening, never per click.
+  const sharedReportedRef = useRef(false);
+  const reportShared = useCallback(() => {
+    if (sharedReportedRef.current) return;
+    sharedReportedRef.current = true;
+    onShared?.();
+  }, [onShared]);
 
   const [sendMessageMutation] = useMutation<SendMessageData>(SEND_MESSAGE);
   const [createConversationMutation] = useMutation<CreateConversationData>(CREATE_CONVERSATION);
@@ -183,6 +196,7 @@ export default function SharePostModal({
 
   useEffect(() => {
     if (open) {
+      sharedReportedRef.current = false;
       setCopied(false);
       setSentTo(new Set());
       setSearchQuery('');
@@ -202,6 +216,7 @@ export default function SharePostModal({
       await navigator.clipboard.writeText(withBaseUrl(shareLink));
       setCopied(true);
       toast.success(t('copied'));
+      reportShared();
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error(t('shareLinkFailed'));
@@ -209,15 +224,16 @@ export default function SharePostModal({
       isCopyingRef.current = false;
       setIsCopying(false);
     }
-  }, [shareLink, t]);
+  }, [shareLink, reportShared, t]);
 
   const handleNativeShare = useCallback(async () => {
     try {
       await navigator.share({ url: withBaseUrl(shareLink), title: 'Check this out on Diaspoplug' });
+      reportShared();
     } catch {
       // user cancelled — no error needed
     }
-  }, [shareLink]);
+  }, [shareLink, reportShared]);
 
   const sendToConversation = useCallback(async (conversationId: string, link: string) => {
     return await sendMessageMutation({
@@ -257,6 +273,7 @@ export default function SharePostModal({
         }
         setSentTo((prev) => new Set([...prev, friendUserId]));
         toast.success(t('shareLinkSent'));
+        reportShared();
       } else {
         toast.error(t('shareLinkFailed'));
       }
@@ -265,7 +282,7 @@ export default function SharePostModal({
     } finally {
       setSendingTo(null);
     }
-  }, [sendingTo, shareLink, conversations, createConversationMutation, sendToConversation, tRoot, t]);
+  }, [sendingTo, shareLink, conversations, createConversationMutation, sendToConversation, reportShared, tRoot, t]);
 
   const handleShareToGroup = useCallback(async (groupId: string) => {
     if (sendingTo) return;
@@ -282,6 +299,7 @@ export default function SharePostModal({
         }
         setSentTo((prev) => new Set([...prev, groupId]));
         toast.success(t('shareLinkSent'));
+        reportShared();
       } catch {
         toast.error(t('shareLinkFailed'));
       } finally {
@@ -291,11 +309,12 @@ export default function SharePostModal({
       setSendingTo(null);
       toast.error(t('noConversations'));
     }
-  }, [sendingTo, shareLink, conversations, sendToConversation, tRoot, t]);
+  }, [sendingTo, shareLink, conversations, sendToConversation, reportShared, tRoot, t]);
 
   const handleExternalShare = useCallback(async (getUrl: (u: string) => string) => {
     window.open(getUrl(withBaseUrl(shareLink)), '_blank', 'noopener,noreferrer');
-  }, [shareLink]);
+    reportShared();
+  }, [shareLink, reportShared]);
 
   if (!open) return null;
 
