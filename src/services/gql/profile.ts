@@ -106,7 +106,7 @@ export const GET_USER_PROFILE = gql`
         avatarUrl
         connectionCount
         trustScore
-        updatedAt
+        createdAt
       }
     connectionStatus
     connectionId
@@ -139,7 +139,7 @@ export const GET_PROFILE_BY_USERNAME = gql`
         avatarUrl
         connectionCount
         trustScore
-        updatedAt
+        createdAt
       }
       connectionStatus
       connectionId

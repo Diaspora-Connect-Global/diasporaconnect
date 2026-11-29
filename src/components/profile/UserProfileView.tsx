@@ -97,7 +97,10 @@ export function UserProfileView({ result, loading, error, onRefetch }: UserProfi
             {/* Right Column */}
             <div className="lg:w-[25vw] space-y-2 mb-4">
                 <div className="min-h-0">
-                    <PersonalDetails data={profile.updatedAt} />
+                    {/* "When joined" = account creation. `updatedAt` moves on every
+                        profile write (accepting a connection bumps it), so it
+                        showed a join date later than the person's own posts. */}
+                    <PersonalDetails data={profile.createdAt} />
                 </div>
 
                 <div className="mb-5">
