@@ -27,6 +27,9 @@ export function useAiSummaryPreferences(options: { skip?: boolean } = {}) {
   const { data, loading, error } = useQuery<MyAiSummaryPreferencesData>(MY_AI_SUMMARY_PREFERENCES, {
     skip: options.skip,
     fetchPolicy: "cache-first",
+    // Callers mount together (settings page + its section; chat sidebar + group
+    // chat) before the first answer is cached; share that one request.
+    context: { queryDeduplication: true },
   });
   const [mutate, { loading: saving }] = useMutation<
     UpdateAiSummaryPreferencesData,

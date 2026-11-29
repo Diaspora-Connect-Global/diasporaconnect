@@ -33,7 +33,10 @@ import { useUserStore } from "@/store/useUserStore";
 export default function UsernameSection() {
   const client = useApolloClient();
   const storeUser = useUserStore((s) => s.user);
-  const { data, refetch } = useQuery<GetProfileResponse>(GET_MY_PROFILE);
+  // Shares one in-flight request with the settings page's identical query.
+  const { data, refetch } = useQuery<GetProfileResponse>(GET_MY_PROFILE, {
+    context: { queryDeduplication: true },
+  });
   const [updateUsername] = useMutation<UpdateUsernameResponse>(UPDATE_USERNAME);
 
   const profile = data?.getProfile?.success ? data.getProfile.profile : null;

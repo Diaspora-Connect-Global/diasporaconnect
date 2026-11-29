@@ -1,8 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams, useParams } from 'next/navigation';
-import { useLazyQuery } from '@apollo/client/react';
+import { useApolloClient } from '@apollo/client/react';
+import {
+  Kind, OperationTypeNode, visit,
+  type DocumentNode, type FragmentDefinitionNode, type SelectionNode, type VariableDefinitionNode,
+} from 'graphql';
 import { useTranslations } from 'next-intl';
 import { useCountryName } from '@/lib/countryName';
 import { Link } from '@/i18n/navigation';
@@ -91,6 +95,128 @@ function generateVariants(query: string): string[] {
     }
   }
   return out.slice(0, 10);
+}
+
+// ─── Search requests: one per wave ───────────────────────────────────────────
+//
+// Each search used to be its own request (8 on "All"), and a query that matched
+// nothing walked up to 9 typo variants one WAVE at a time: up to 80 requests in
+// 10 serial waves behind the loader (measured on production: ~1.4 s per wave of
+// 8, ~14 s for 10). A wave is now ONE request carrying every search it needs —
+// the same documents, merged — which the gateway answers in ~0.5 s.
+
+type SearchField = 'users' | 'groups' | 'comms' | 'assocs' | 'products' | 'services' | 'events' | 'opps';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type FieldResults = Partial<Record<SearchField, any>>;
+
+const FIELD_DOCS: Record<SearchField, DocumentNode> = {
+  users: SEARCH_USERS,
+  groups: SEARCH_GROUPS,
+  comms: SEARCH_COMMUNITIES,
+  assocs: SEARCH_ASSOCIATIONS,
+  products: SEARCH_PRODUCTS,
+  services: SEARCH_MARKETPLACE_SERVICES,
+  events: SEARCH_EVENTS,
+  opps: SEARCH_OPPORTUNITIES,
+};
+
+/** Root field of each document, and the list inside it. */
+const ROOT_FIELD: Record<SearchField, string> = {
+  users: 'searchUsers',
+  groups: 'searchGroups',
+  comms: 'searchCommunities',
+  assocs: 'searchAssociations',
+  products: 'searchProducts',
+  services: 'searchMarketplaceServices',
+  events: 'searchEvents',
+  opps: 'searchOpportunities',
+};
+const LIST_KEY: Record<SearchField, string> = {
+  users: 'profiles',
+  groups: 'groups',
+  comms: 'communities',
+  assocs: 'associations',
+  products: 'products',
+  services: 'services',
+  events: 'events',
+  opps: 'opportunities',
+};
+
+/** The searches each tab runs (same sets as before). */
+const TAB_FIELDS: Record<SearchTab, SearchField[]> = {
+  all: ['users', 'groups', 'comms', 'assocs', 'products', 'services', 'events', 'opps'],
+  people: ['users'],
+  opportunities: ['opps'],
+  groups: ['groups'],
+  events: ['events'],
+  marketplace: ['products', 'services'],
+  communities: ['comms'],
+  associations: ['assocs'],
+};
+
+/** Each document's own variables — unchanged from the per-search requests. */
+function fieldVariables(f: SearchField, q: string, limit: number, offset: number, page: number): Record<string, unknown> {
+  switch (f) {
+    case 'users':    return { searchUsersInput: { query: q, limit, offset } };
+    case 'groups':   return { query: q, searchLimit: limit, searchOffset: offset };
+    case 'comms':    return { input: { searchTerm: q, page, limit } };
+    case 'assocs':   return { input: { page, limit } };
+    case 'products': return { input: { query: q, page, limit } };
+    case 'services': return { input: { query: q, page, limit } };
+    case 'events':   return { input: { searchTerm: q, limit, offset } };
+    case 'opps':     return { input: { searchTerm: q, limit, offset } };
+  }
+}
+
+const mergedDocs = new Map<string, DocumentNode>();
+
+/**
+ * One operation holding the given searches' root fields. Variables are prefixed
+ * with the field (`$input` → `$comms_input`) so the documents can't clash.
+ */
+function mergedDocument(fields: SearchField[]): DocumentNode {
+  const cacheKey = fields.join(',');
+  const hit = mergedDocs.get(cacheKey);
+  if (hit) return hit;
+  const variableDefinitions: VariableDefinitionNode[] = [];
+  const selections: SelectionNode[] = [];
+  const fragments = new Map<string, FragmentDefinitionNode>();
+  for (const f of fields) {
+    const renamed = visit(FIELD_DOCS[f], {
+      Variable: (node) => ({ ...node, name: { ...node.name, value: `${f}_${node.name.value}` } }),
+    });
+    for (const def of renamed.definitions) {
+      if (def.kind === Kind.OPERATION_DEFINITION) {
+        variableDefinitions.push(...(def.variableDefinitions ?? []));
+        selections.push(...def.selectionSet.selections);
+      } else if (def.kind === Kind.FRAGMENT_DEFINITION) {
+        fragments.set(def.name.value, def);
+      }
+    }
+  }
+  const doc: DocumentNode = {
+    kind: Kind.DOCUMENT,
+    definitions: [
+      {
+        kind: Kind.OPERATION_DEFINITION,
+        operation: OperationTypeNode.QUERY,
+        name: { kind: Kind.NAME, value: `SearchPage_${fields.join('_')}` },
+        variableDefinitions,
+        selectionSet: { kind: Kind.SELECTION_SET, selections },
+      },
+      ...fragments.values(),
+    ],
+  };
+  mergedDocs.set(cacheKey, doc);
+  return doc;
+}
+
+/** Typo variants asked at the same time while looking for "similar" results. */
+const FALLBACK_BATCH = 3;
+
+/** True when none of `fields` found anything (the old `exactEmpty` / `fbEmpty`). */
+function isEmptyFor(fields: SearchField[], results: FieldResults | null | undefined): boolean {
+  return fields.every((f) => !results?.[f]?.[LIST_KEY[f]]?.length);
 }
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -422,103 +548,129 @@ export default function SearchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlQuery]);
 
-  // ── Lazy queries ────────────────────────────────────────────────────────────
-  const [fallbackQuery, setFallbackQuery] = useState<string | null>(null);
+  // ── Searches ────────────────────────────────────────────────────────────────
+  // Like the per-search hooks they replace, each search keeps its latest answer
+  // until it is asked again (so the sidebar keeps every tab's count while one
+  // tab is open), but only for the query it was asked with.
+  const client = useApolloClient();
+  const [results, setResults] = useState<Partial<Record<SearchField, { q: string; data: unknown }>>>({});
+  const [primaryRun, setPrimaryRun] = useState<{ key: string; loading: boolean }>({ key: '', loading: false });
+  // The typo-variant fallback for one query|tab: `variant` + `data` once a
+  // variant found something, `running` while the walk is under way.
+  const [fallback, setFallback] = useState<{ key: string; variant: string | null; data: FieldResults | null; running: boolean }>(
+    { key: '', variant: null, data: null, running: false },
+  );
+  const seqRef = useRef(0); // the newest search wins; older ones stop at their next await
 
-  // Primary queries
-  const [searchUsers,         usersResult]    = useLazyQuery(SEARCH_USERS);
-  const [searchGroups,        groupsResult]   = useLazyQuery(SEARCH_GROUPS);
-  const [searchCommunities,   commsResult]    = useLazyQuery(SEARCH_COMMUNITIES);
-  const [searchAssociations,  assocsResult]   = useLazyQuery(SEARCH_ASSOCIATIONS);
-  const [searchProducts,      productsResult] = useLazyQuery(SEARCH_PRODUCTS);
-  const [searchServices,      servicesResult] = useLazyQuery(SEARCH_MARKETPLACE_SERVICES);
-  const [searchEvents,        eventsResult]   = useLazyQuery(SEARCH_EVENTS);
-  const [searchOpportunities, oppsResult]     = useLazyQuery(SEARCH_OPPORTUNITIES);
+  /** One request for `fields` (search results are not written to the persisted Apollo cache). */
+  const fetchWave = useCallback(
+    async (fields: SearchField[], q: string, limit: number, offset: number, page: number): Promise<FieldResults> => {
+      const ask = (f: SearchField) =>
+        client
+          .query({ query: FIELD_DOCS[f], variables: fieldVariables(f, q, limit, offset, page), fetchPolicy: 'no-cache' })
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .then((r) => ({ [f]: (r.data as any)?.[ROOT_FIELD[f]] }) as FieldResults)
+          .catch(() => ({}) as FieldResults);
+      if (fields.length === 1) return ask(fields[0]);
 
-  // Fallback queries — fired automatically when exact results are empty
-  const [searchUsersFb,        usersFbResult]    = useLazyQuery(SEARCH_USERS);
-  const [searchGroupsFb,       groupsFbResult]   = useLazyQuery(SEARCH_GROUPS);
-  const [searchCommsFb,        commsFbResult]    = useLazyQuery(SEARCH_COMMUNITIES);
-  const [searchAssocsFb,       assocsFbResult]   = useLazyQuery(SEARCH_ASSOCIATIONS);
-  const [searchProductsFb,     productsFbResult] = useLazyQuery(SEARCH_PRODUCTS);
-  const [searchServicesFb,     servicesFbResult] = useLazyQuery(SEARCH_MARKETPLACE_SERVICES);
-  const [searchEventsFb,       eventsFbResult]   = useLazyQuery(SEARCH_EVENTS);
-  const [searchOppsFb,         oppsFbResult]     = useLazyQuery(SEARCH_OPPORTUNITIES);
+      const variables: Record<string, unknown> = {};
+      for (const f of fields) {
+        for (const [k, v] of Object.entries(fieldVariables(f, q, limit, offset, page))) variables[`${f}_${k}`] = v;
+      }
+      try {
+        const r = await client.query({ query: mergedDocument(fields), variables, fetchPolicy: 'no-cache' });
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const data = r.data as any;
+        if (data) {
+          const out: FieldResults = {};
+          for (const f of fields) out[f] = data[ROOT_FIELD[f]];
+          return out;
+        }
+      } catch {
+        /* fall through */
+      }
+      // Every root search field is non-null, so ONE failing search nulls the whole
+      // merged answer. Then ask each search on its own, as before, so one failing
+      // service never blanks the other sections.
+      return Object.assign({}, ...(await Promise.all(fields.map(ask))));
+    },
+    [client],
+  );
 
-  const runAll = (q: string, tab: SearchTab, pg: typeof pages) => {
-    if (!q.trim()) return;
+  const runSearch = async (q: string, tab: SearchTab, pg: typeof pages) => {
+    const seq = ++seqRef.current;
+    const key = `${q}|${tab}`;
+    setFallback({ key, variant: null, data: null, running: false });
+    if (!q.trim()) {
+      setPrimaryRun({ key, loading: false });
+      return;
+    }
     const isAll = tab === 'all';
     const limit = isAll ? ALL_LIMIT : PAGE_SIZE;
     const offset = isAll ? 0 : (pg[tab] - 1) * PAGE_SIZE;
     const page   = isAll ? 1 : pg[tab];
+    const fields = TAB_FIELDS[tab];
 
-    if (isAll || tab === 'people') {
-      searchUsers({ variables: { searchUsersInput: { query: q, limit, offset } } });
+    setPrimaryRun({ key, loading: true });
+    const exact = await fetchWave(fields, q, limit, offset, page);
+    if (seq !== seqRef.current) return;
+    setResults((prev) => {
+      const next = { ...prev };
+      for (const f of fields) next[f] = { q, data: exact[f] };
+      return next;
+    });
+    if (!isEmptyFor(fields, exact)) {
+      setPrimaryRun({ key, loading: false });
+      return;
     }
-    if (isAll || tab === 'groups') {
-      searchGroups({ variables: { query: q, searchLimit: limit, searchOffset: offset } });
-    }
-    if (isAll || tab === 'communities') {
-      searchCommunities({ variables: { input: { searchTerm: q, page, limit } } });
-    }
-    if (isAll || tab === 'associations') {
-      searchAssociations({ variables: { input: { page, limit } } });
-    }
-    if (isAll || tab === 'marketplace') {
-      searchProducts({ variables: { input: { query: q, page, limit } } });
-      searchServices({ variables: { input: { query: q, page, limit } } });
-    }
-    if (isAll || tab === 'events') {
-      searchEvents({ variables: { input: { searchTerm: q, limit, offset } } });
-    }
-    if (isAll || tab === 'opportunities') {
-      searchOpportunities({ variables: { input: { searchTerm: q, limit, offset } } });
-    }
-  };
 
-  const runFallbackWith = (fbQ: string, tab: SearchTab) => {
-    const limit = PAGE_SIZE; const offset = 0; const page = 1;
-    if (tab === 'all' || tab === 'people')        searchUsersFb({ variables: { searchUsersInput: { query: fbQ, limit, offset } } });
-    if (tab === 'all' || tab === 'groups')        searchGroupsFb({ variables: { query: fbQ, searchLimit: limit, searchOffset: offset } });
-    if (tab === 'all' || tab === 'communities')   searchCommsFb({ variables: { input: { searchTerm: fbQ, page, limit } } });
-    if (tab === 'all' || tab === 'associations')  searchAssocsFb({ variables: { input: { page, limit } } });
-    if (tab === 'all' || tab === 'marketplace') {
-      searchProductsFb({ variables: { input: { query: fbQ, page, limit } } });
-      searchServicesFb({ variables: { input: { query: fbQ, page, limit } } });
+    // Nothing matched exactly: the typo variants, IN ORDER — the first that finds
+    // anything wins (the same rule as before). One request per variant, three
+    // variants at a time (measured: a 9-variant walk ~4.3 s one by one, ~2.9 s
+    // in threes); a later variant is only taken when every earlier one is empty.
+    // Associations ignore the query, so asking them again could only repeat the
+    // empty answer above — they are left out of the walk.
+    const variants = generateVariants(q).slice(1);
+    const fbFields = fields.filter((f) => f !== 'assocs');
+    if (variants.length === 0 || fbFields.length === 0) {
+      setPrimaryRun({ key, loading: false });
+      return;
     }
-    if (tab === 'all' || tab === 'events')        searchEventsFb({ variables: { input: { searchTerm: fbQ, limit, offset } } });
-    if (tab === 'all' || tab === 'opportunities') searchOppsFb({ variables: { input: { searchTerm: fbQ, limit, offset } } });
-  };
-
-  const runFallback = (q: string, tab: SearchTab) => {
-    const candidates = generateVariants(q).slice(1);
-    if (candidates.length === 0) return;
-    fallbackVariantsRef.current = candidates;
-    fallbackAttemptRef.current = 0;
-    setFallbackQuery(candidates[0]);
-    runFallbackWith(candidates[0], tab);
+    setFallback({ key, variant: null, data: null, running: true });
+    setPrimaryRun({ key, loading: false });
+    for (let i = 0; i < variants.length; i += FALLBACK_BATCH) {
+      const batch = variants.slice(i, i + FALLBACK_BATCH);
+      const answers = await Promise.all(batch.map((v) => fetchWave(fbFields, v, PAGE_SIZE, 0, 1)));
+      if (seq !== seqRef.current) return;
+      const hit = answers.findIndex((a) => !isEmptyFor(fbFields, a));
+      if (hit >= 0) {
+        setFallback({ key, variant: batch[hit], data: answers[hit], running: false });
+        return;
+      }
+    }
+    setFallback({ key, variant: null, data: null, running: false });
   };
 
   const runDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const fallbackVariantsRef = useRef<string[]>([]);
-  const fallbackAttemptRef = useRef(0);
   // The query|tab the searches were last actually fired for. Until it matches
-  // the current one (the 300 ms debounce window) the results on screen belong
-  // to nothing yet, so the page must not claim "no results".
+  // the current one (the short coalescing window below) the results on screen
+  // belong to nothing yet, so the page must not claim "no results".
   const [ranKey, setRanKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (runDebounceRef.current) clearTimeout(runDebounceRef.current);
+    // Only coalesces the URL → store sync on mount and same-tick tab changes:
+    // queries come from the URL or a click here, never from keystrokes.
     runDebounceRef.current = setTimeout(() => {
-      runAll(query, activeTab, pages);
       setRanKey(`${query}|${activeTab}`);
-      setFallbackQuery(null);
-      fallbackVariantsRef.current = [];
-      fallbackAttemptRef.current = 0;
-    }, 300);
+      void runSearch(query, activeTab, pages);
+    }, 50);
     return () => { if (runDebounceRef.current) clearTimeout(runDebounceRef.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, activeTab]);
+
+  // Stop an unfinished walk from updating state after the page has gone.
+  useEffect(() => () => { seqRef.current++; }, []);
 
   const handleTabChange = (tab: SearchTab) => {
     setActiveTab(tab);
@@ -526,139 +678,48 @@ export default function SearchPage() {
   };
 
   const handleLoadMore = () => {
-    const nextPage = pages[activeTab] + 1;
-    setPages((p) => ({ ...p, [activeTab]: nextPage }));
-    const q = query;
-    const limit = PAGE_SIZE;
-    const offset = (nextPage - 1) * PAGE_SIZE;
-    const page = nextPage;
-    switch (activeTab) {
-      case 'people':        searchUsers({ variables: { searchUsersInput: { query: q, limit, offset } } }); break;
-      case 'groups':        searchGroups({ variables: { query: q, searchLimit: limit, searchOffset: offset } }); break;
-      case 'communities':   searchCommunities({ variables: { input: { searchTerm: q, page, limit } } }); break;
-      case 'associations':  searchAssociations({ variables: { input: { page, limit } } }); break;
-      case 'marketplace':
-        searchProducts({ variables: { input: { query: q, page, limit } } });
-        searchServices({ variables: { input: { query: q, page, limit } } });
-        break;
-      case 'events':        searchEvents({ variables: { input: { searchTerm: q, limit, offset } } }); break;
-      case 'opportunities': searchOpportunities({ variables: { input: { searchTerm: q, limit, offset } } }); break;
-    }
+    const nextPages = { ...pages, [activeTab]: pages[activeTab] + 1 };
+    setPages(nextPages);
+    void runSearch(query, activeTab, nextPages);
   };
 
   // ── Data extraction ─────────────────────────────────────────────────────────
+  const currentKey = `${query}|${activeTab}`;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const d = (r: { data?: any }) => r.data as any;
-  const users:    UserProfile[] = d(usersResult)?.searchUsers?.profiles ?? [];
-  const groups:   Group[]       = d(groupsResult)?.searchGroups?.groups ?? [];
-  const comms:    Community[]   = d(commsResult)?.searchCommunities?.communities ?? [];
-  const assocs:   Association[] = d(assocsResult)?.searchAssociations?.associations ?? [];
-  const products:  Product[]     = d(productsResult)?.searchProducts?.products ?? [];
-  const services:  Service[]    = d(servicesResult)?.searchMarketplaceServices?.services ?? [];
-  const events:    Event[]       = d(eventsResult)?.searchEvents?.events ?? [];
-  const opps:     Opportunity[] = d(oppsResult)?.searchOpportunities?.opportunities ?? [];
+  const d = (f: SearchField): any => { const r = results[f]; return r && r.q === query ? r.data : undefined; };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const fb = (f: SearchField): any => (fallback.key === currentKey ? fallback.data?.[f] : undefined);
+  const fallbackQuery = fallback.key === currentKey && fallback.data ? fallback.variant : null;
+
+  const users:    UserProfile[] = d('users')?.profiles ?? [];
+  const groups:   Group[]       = d('groups')?.groups ?? [];
+  const comms:    Community[]   = d('comms')?.communities ?? [];
+  const assocs:   Association[] = d('assocs')?.associations ?? [];
+  const products:  Product[]     = d('products')?.products ?? [];
+  const services:  Service[]    = d('services')?.services ?? [];
+  const events:    Event[]       = d('events')?.events ?? [];
+  const opps:     Opportunity[] = d('opps')?.opportunities ?? [];
 
   // Fallback data
-  const fbUsers:    UserProfile[] = d(usersFbResult)?.searchUsers?.profiles ?? [];
-  const fbGroups:   Group[]       = d(groupsFbResult)?.searchGroups?.groups ?? [];
-  const fbComms:    Community[]   = d(commsFbResult)?.searchCommunities?.communities ?? [];
-  const fbAssocs:   Association[] = d(assocsFbResult)?.searchAssociations?.associations ?? [];
-  const fbProducts:  Product[]     = d(productsFbResult)?.searchProducts?.products ?? [];
-  const fbServices:  Service[]    = d(servicesFbResult)?.searchMarketplaceServices?.services ?? [];
-  const fbEvents:    Event[]       = d(eventsFbResult)?.searchEvents?.events ?? [];
-  const fbOpps:     Opportunity[] = d(oppsFbResult)?.searchOpportunities?.opportunities ?? [];
+  const fbUsers:    UserProfile[] = fb('users')?.profiles ?? [];
+  const fbGroups:   Group[]       = fb('groups')?.groups ?? [];
+  const fbComms:    Community[]   = fb('comms')?.communities ?? [];
+  const fbAssocs:   Association[] = fb('assocs')?.associations ?? [];
+  const fbProducts:  Product[]     = fb('products')?.products ?? [];
+  const fbServices:  Service[]    = fb('services')?.services ?? [];
+  const fbEvents:    Event[]       = fb('events')?.events ?? [];
+  const fbOpps:     Opportunity[] = fb('opps')?.opportunities ?? [];
 
   const totals: Record<SearchTab, number> = {
     all:           0,
-    people:        d(usersResult)?.searchUsers?.total ?? 0,
-    groups:        d(groupsResult)?.searchGroups?.total ?? 0,
-    communities:   d(commsResult)?.searchCommunities?.total ?? 0,
-    associations:  d(assocsResult)?.searchAssociations?.total ?? 0,
-    marketplace:   d(productsResult)?.searchProducts?.total ?? 0,
-    events:        d(eventsResult)?.searchEvents?.total ?? 0,
-    opportunities: d(oppsResult)?.searchOpportunities?.total ?? 0,
+    people:        d('users')?.total ?? 0,
+    groups:        d('groups')?.total ?? 0,
+    communities:   d('comms')?.total ?? 0,
+    associations:  d('assocs')?.total ?? 0,
+    marketplace:   d('products')?.total ?? 0,
+    events:        d('events')?.total ?? 0,
+    opportunities: d('opps')?.total ?? 0,
   };
-
-  const isLoading = (tab: SearchTab): boolean => {
-    if (tab === 'all' || tab === 'people')        if (usersResult.loading)    return true;
-    if (tab === 'all' || tab === 'groups')        if (groupsResult.loading)   return true;
-    if (tab === 'all' || tab === 'communities')   if (commsResult.loading)    return true;
-    if (tab === 'all' || tab === 'associations')  if (assocsResult.loading)   return true;
-    if (tab === 'all' || tab === 'marketplace')   if (productsResult.loading || servicesResult.loading) return true;
-    if (tab === 'all' || tab === 'events')        if (eventsResult.loading)   return true;
-    if (tab === 'all' || tab === 'opportunities') if (oppsResult.loading)     return true;
-    return false;
-  };
-
-  const isFbLoading = (tab: SearchTab): boolean => {
-    if (tab === 'all' || tab === 'people')        if (usersFbResult.loading)    return true;
-    if (tab === 'all' || tab === 'groups')        if (groupsFbResult.loading)   return true;
-    if (tab === 'all' || tab === 'communities')   if (commsFbResult.loading)    return true;
-    if (tab === 'all' || tab === 'associations')  if (assocsFbResult.loading)   return true;
-    if (tab === 'all' || tab === 'marketplace')   if (productsFbResult.loading || servicesFbResult.loading) return true;
-    if (tab === 'all' || tab === 'events')        if (eventsFbResult.loading)   return true;
-    if (tab === 'all' || tab === 'opportunities') if (oppsFbResult.loading)     return true;
-    return false;
-  };
-
-  const exactEmpty =
-    (activeTab === 'all' && !users.length && !groups.length && !comms.length && !assocs.length && !products.length && !services.length && !events.length && !opps.length) ||
-    (activeTab === 'people' && !users.length) ||
-    (activeTab === 'groups' && !groups.length) ||
-    (activeTab === 'communities' && !comms.length) ||
-    (activeTab === 'associations' && !assocs.length) ||
-    (activeTab === 'marketplace' && !products.length && !services.length) ||
-    (activeTab === 'events' && !events.length) ||
-    (activeTab === 'opportunities' && !opps.length);
-
-  const fbEmpty =
-    (activeTab === 'all' && !fbUsers.length && !fbGroups.length && !fbComms.length && !fbAssocs.length && !fbProducts.length && !fbServices.length && !fbEvents.length && !fbOpps.length) ||
-    (activeTab === 'people' && !fbUsers.length) ||
-    (activeTab === 'groups' && !fbGroups.length) ||
-    (activeTab === 'communities' && !fbComms.length) ||
-    (activeTab === 'associations' && !fbAssocs.length) ||
-    (activeTab === 'marketplace' && !fbProducts.length && !fbServices.length) ||
-    (activeTab === 'events' && !fbEvents.length) ||
-    (activeTab === 'opportunities' && !fbOpps.length);
-
-  // Trigger fallback queries when exact results are empty after loading finishes.
-  // Cycles through all generated variants until one returns results.
-  useEffect(() => {
-    if (!query.trim()) return;
-    if (isLoading(activeTab)) return;
-
-    if (!exactEmpty) {
-      setFallbackQuery(null);
-      fallbackVariantsRef.current = [];
-      fallbackAttemptRef.current = 0;
-      return;
-    }
-
-    if (!fallbackQuery) {
-      runFallback(query, activeTab);
-      return;
-    }
-
-    // Primary empty + fallback already running/ran — check if fallback also empty
-    if (isFbLoading(activeTab)) return;
-
-    if (fbEmpty) {
-      const next = fallbackAttemptRef.current + 1;
-      if (next < fallbackVariantsRef.current.length) {
-        fallbackAttemptRef.current = next;
-        const nextQ = fallbackVariantsRef.current[next];
-        setFallbackQuery(nextQ);
-        runFallbackWith(nextQ, activeTab);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    usersResult.loading, groupsResult.loading, commsResult.loading, assocsResult.loading,
-    productsResult.loading, servicesResult.loading, eventsResult.loading, oppsResult.loading,
-    usersFbResult.loading, groupsFbResult.loading, commsFbResult.loading, assocsFbResult.loading,
-    productsFbResult.loading, servicesFbResult.loading, eventsFbResult.loading, oppsFbResult.loading,
-    activeTab, query, fallbackQuery,
-  ]);
 
   const hasMore = (): boolean => {
     const total = totals[activeTab];
@@ -712,25 +773,20 @@ export default function SearchPage() {
     );
   };
 
-  const loading = isLoading(activeTab);
+  const loading = primaryRun.key === currentKey && primaryRun.loading;
 
   // ── One loading gate for the whole result set ─────────────────────────────
   // The page shows <PageLoader /> until the searches for the current query are
   // in AND — when they came back empty — the automatic fallback variants have
   // settled. Only then do all sections render together, so neither a section
   // popping in nor a "no results" that the fallback then contradicts is ever
-  // shown. Mirrors the effect above: it walks `variants` in order.
-  const fallbackVariants = useMemo(() => generateVariants(query).slice(1), [query]);
-  const fallbackIdx = fallbackQuery ? fallbackVariants.indexOf(fallbackQuery) : -1;
+  // shown.
   const resultsPending =
     !!query.trim() &&
-    (ranKey !== `${query}|${activeTab}` ||
+    (ranKey !== currentKey ||
+      primaryRun.key !== currentKey ||
       loading ||
-      (exactEmpty &&
-        fallbackVariants.length > 0 &&
-        (fallbackQuery === null ||
-          isFbLoading(activeTab) ||
-          (fbEmpty && fallbackIdx < fallbackVariants.length - 1))));
+      (fallback.key === currentKey && fallback.running));
 
   // ── Tab sidebar / pill ──────────────────────────────────────────────────────
   function TabItem({ tab }: { tab: typeof TABS[number] }) {

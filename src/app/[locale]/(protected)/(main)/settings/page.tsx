@@ -43,15 +43,20 @@ export default function SettingsPage() {
 
   // The sections below each load their own data and used to pop in one by one
   // (username, AI-summary toggles, the deletion banner, the theme picker).
-  // These are the SAME queries with the SAME options, so Apollo shares one
-  // request per query with the sections; the page only watches them to know
-  // when everything is ready, and reveals the whole page at once.
+  // These are the SAME queries with the SAME options as the sections'; the page
+  // only watches them to know when everything is ready, and reveals the whole
+  // page at once. The client has request de-duplication OFF by default, so each
+  // pair opts in (`queryDeduplication`, here AND in the section) to share ONE
+  // request instead of sending two.
   const { data: profileData, loading: profileLoading } =
-    useQuery<GetProfileResponse>(GET_MY_PROFILE);
+    useQuery<GetProfileResponse>(GET_MY_PROFILE, {
+      context: { queryDeduplication: true },
+    });
   const { prefs: aiPrefs, loading: aiPrefsLoading } = useAiSummaryPreferences();
   const { data: deletionData, loading: deletionLoading } =
     useQuery<MyAccountDeletionStatusData>(MY_ACCOUNT_DELETION_STATUS, {
       fetchPolicy: "network-only",
+      context: { queryDeduplication: true },
     });
   const ready =
     mounted &&

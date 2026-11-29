@@ -74,7 +74,8 @@ export default function DeleteAccountSection() {
 
   const { data: statusData, refetch } = useQuery<MyAccountDeletionStatusData>(
     MY_ACCOUNT_DELETION_STATUS,
-    { fetchPolicy: "network-only" },
+    // Shares one in-flight request with the settings page's identical query.
+    { fetchPolicy: "network-only", context: { queryDeduplication: true } },
   );
 
   const [requestDeletion, { loading: deleting }] =
