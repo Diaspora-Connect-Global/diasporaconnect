@@ -1,0 +1,75 @@
+'use client';
+
+import { AlertCircle, CheckCircle2, Clock, FileSearch, MailQuestion, PenLine, XCircle, Ban } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { STATUS_STEPS } from '@/lib/orgApplication';
+import type { OrgApplicationStatus } from '@/services/gql/orgApplications';
+
+const STYLE: Record<OrgApplicationStatus, { icon: typeof Clock; tone: string }> = {
+  EMAIL_UNVERIFIED: { icon: MailQuestion, tone: 'bg-surface-warning' },
+  SUBMITTED: { icon: Clock, tone: 'bg-surface-info' },
+  UNDER_REVIEW: { icon: FileSearch, tone: 'bg-surface-info' },
+  CHANGES_REQUESTED: { icon: PenLine, tone: 'bg-surface-warning' },
+  APPROVED: { icon: CheckCircle2, tone: 'bg-surface-success' },
+  REJECTED: { icon: XCircle, tone: 'bg-surface-danger' },
+  WITHDRAWN: { icon: Ban, tone: 'bg-surface-subtle' },
+  SPAM: { icon: AlertCircle, tone: 'bg-surface-subtle' },
+};
+
+/** Status as icon + text on a tinted background (colour is never the only signal). */
+export function StatusBadge({ status }: { status: OrgApplicationStatus }) {
+  const t = useTranslations('orgApply.status');
+  const { icon: Icon, tone } = STYLE[status];
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-text-primary ${tone}`}>
+      <Icon className="size-4 shrink-0" aria-hidden />
+      {t(`${status}.label`)}
+    </span>
+  );
+}
+
+function stepIndex(status: OrgApplicationStatus): number {
+  switch (status) {
+    case 'EMAIL_UNVERIFIED': return 0;
+    case 'SUBMITTED': return 1;
+    case 'UNDER_REVIEW':
+    case 'CHANGES_REQUESTED': return 2;
+    case 'APPROVED':
+    case 'REJECTED': return 3;
+    default: return -1;
+  }
+}
+
+/** Where the application stands, as an ordered list. Withdrawn / not-accepted ones have no timeline. */
+export function StatusTimeline({ status }: { status: OrgApplicationStatus }) {
+  const t = useTranslations('orgApply.timeline');
+  const current = stepIndex(status);
+  if (current < 0) return null;
+  const labelFor = (step: OrgApplicationStatus, i: number) => {
+    if (i === 2 && status === 'CHANGES_REQUESTED') return t('changes');
+    if (i === 3 && status === 'REJECTED') return t('rejected');
+    return t(step);
+  };
+  return (
+    <ol className="space-y-2" aria-label={t('label')}>
+      {STATUS_STEPS.map((step, i) => {
+        const done = i < current || (i === current && (status === 'APPROVED' || status === 'REJECTED'));
+        const active = i === current && !done;
+        return (
+          <li key={step} className="flex items-center gap-3 text-sm" aria-current={active ? 'step' : undefined}>
+            <span
+              aria-hidden
+              className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? 'bg-surface-brand text-white' : active ? 'border-2 border-text-brand text-text-brand' : 'border border-border-subtle text-text-tertiary'}`}
+            >
+              {done ? <CheckCircle2 className="size-4" /> : i + 1}
+            </span>
+            <span className={`min-w-0 ${active ? 'font-semibold text-text-primary' : done ? 'text-text-primary' : 'text-text-tertiary'}`}>
+              {labelFor(step, i)}
+              <span className="sr-only">{done ? ` (${t('done')})` : active ? ` (${t('current')})` : ` (${t('pending')})`}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

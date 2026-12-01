@@ -433,7 +433,8 @@
     "terms": "Conditions",
     "privacyPolicy": "Politique de confidentialité",
     "contact": "Contactez-nous",
-    "and": "et"
+    "and": "et",
+    "startOrganisation": "Créer une communauté ou une association"
   },
   "passwordReset": {
     "confirmVerification": {
@@ -7758,6 +7759,251 @@
       "ticket": "Billet",
       "quantity": "Quantité",
       "registered": "Inscrit le"
+    }
+  },
+  "orgApply": {
+    "verified": {
+      "label": "Vérifié",
+      "tooltip": "L’équipe DiaspoPlug a vérifié les documents de cette organisation."
+    },
+    "cta": {
+      "title": "Vous dirigez une communauté ou une association ?",
+      "body": "Déposez une demande pour accueillir votre groupe sur DiaspoPlug. Cela prend quelques minutes et l’équipe examine chaque demande.",
+      "button": "Créer une communauté ou une association"
+    },
+    "kind": {
+      "COMMUNITY": {
+        "label": "Communauté",
+        "hint": "Des personnes réunies par un lieu, un intérêt, une foi, une profession ou une origine commune."
+      },
+      "ASSOCIATION": {
+        "label": "Association",
+        "hint": "Une structure formellement organisée, comme une association à but non lucratif déclarée, un club ou un organisme professionnel."
+      }
+    },
+    "fields": {
+      "kind": "Que souhaitez-vous créer ?",
+      "name": "Nom",
+      "country": "Pays",
+      "countryPlaceholder": "Choisir un pays",
+      "city": "Ville (facultatif)",
+      "description": "Description",
+      "publicLink": "Lien public (facultatif)",
+      "contactName": "Votre nom",
+      "contactRole": "Votre rôle",
+      "contactEmail": "E-mail de contact",
+      "contactPhone": "Téléphone (facultatif)",
+      "requestVerifiedBadge": "Je souhaite le badge Vérifié"
+    },
+    "hints": {
+      "name": "De {min} à {max} caractères. Le nom ne doit pas déjà être pris.",
+      "description": "À qui cela s’adresse et ce que cela fait. De {min} à {max} caractères, 2 liens au maximum.",
+      "publicLink": "Un site web ou une page de réseau social qui montre que votre groupe existe. Il doit commencer par https://",
+      "contactRole": "Par exemple fondateur, président ou secrétaire.",
+      "contactEmail": "Nous envoyons un lien de confirmation à cette adresse et nous l’utilisons pour vous écrire au sujet de la demande.",
+      "emailLocked": "L’adresse e-mail ne peut pas être modifiée ici.",
+      "contactPhone": "Format international, par exemple +233201234567.",
+      "requestVerifiedBadge": "Facultatif. Après avoir confirmé votre e-mail, vous pourrez téléverser jusqu’à 3 documents, comme un certificat d’enregistrement, pour que l’équipe vérifie votre organisation."
+    },
+    "counter": "{count} / {max}",
+    "validation": {
+      "required": "Ce champ est obligatoire.",
+      "tooShort": "Veuillez saisir au moins {min} caractères.",
+      "tooLong": "Veuillez utiliser {max} caractères au maximum.",
+      "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
+      "invalidUrl": "Veuillez saisir une seule adresse web commençant par https://",
+      "invalidPhone": "Veuillez utiliser le format international, par exemple +233201234567.",
+      "tooManyUrls": "Veuillez inclure {max} liens au maximum dans la description.",
+      "privacyRequired": "Veuillez confirmer que vous avez lu l’avis de confidentialité."
+    },
+    "errors": {
+      "notEnabled": "Les demandes ouvrent bientôt. Revenez dans quelques instants.",
+      "nameTaken": "Une organisation ou une demande portant ce nom existe déjà. Veuillez choisir un autre nom.",
+      "openApplicationExists": "Une demande est déjà ouverte pour cette adresse e-mail. Cherchez son lien dans votre boîte de réception ou utilisez une autre adresse.",
+      "emailNotAllowed": "Cette adresse e-mail ne peut pas être utilisée. Veuillez utiliser une autre adresse e-mail permanente.",
+      "cannotAccept": "Nous ne pouvons pas accepter cette demande.",
+      "rateLimited": "Trop de tentatives. Veuillez patienter un moment puis réessayer.",
+      "invalidFormToken": "Le formulaire a expiré. Veuillez réessayer.",
+      "tokenInvalid": "Ce lien n’est plus valide.",
+      "tokenExpired": "Ce lien a expiré.",
+      "alreadyDecided": "Une décision a déjà été prise sur cette demande, elle ne peut donc plus être modifiée.",
+      "validationFailed": "Certaines informations n’ont pas été acceptées. Veuillez vérifier le formulaire et réessayer.",
+      "documentLimit": "Vous pouvez téléverser jusqu’à 3 documents.",
+      "notFound": "Nous n’avons pas trouvé cette demande.",
+      "generic": "Une erreur s’est produite. Veuillez réessayer."
+    },
+    "form": {
+      "title": "Créer une communauté ou une association",
+      "intro": "Parlez-nous de votre groupe. Un membre de l’équipe DiaspoPlug examine chaque demande. Vous compléterez votre profil (logo, description, paramètres) après l’approbation.",
+      "fixErrors": "Veuillez corriger les champs signalés et réessayer.",
+      "submit": "Envoyer la demande",
+      "preparing": "Préparation…",
+      "sending": "Envoi…",
+      "preparingHint": "Une courte vérification de sécurité est en cours. Votre demande sera envoyée dans un instant."
+    },
+    "privacy": {
+      "title": "Comment nous utilisons vos informations",
+      "body": "Nous utilisons ce que vous saisissez ici uniquement pour examiner votre demande et vous contacter à son sujet. L’équipe d’examen de DiaspoPlug peut le consulter. Si vous demandez le badge Vérifié, les documents téléversés sont conservés de façon privée et servent uniquement à cette vérification. Les demandes non confirmées sont supprimées après 48 heures, celles qui sont rejetées ou retirées après 6 mois. Vous pouvez retirer et supprimer votre demande à tout moment depuis sa page de suivi.",
+      "accept": "J’ai lu cet avis et la <link>Politique de confidentialité</link>."
+    },
+    "sent": {
+      "title": "Vérifiez votre e-mail pour confirmer",
+      "body": "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le pour transmettre votre demande à l’équipe.",
+      "reference": "Votre référence : {reference}",
+      "expires": "Le lien est valable 48 heures. Si vous ne voyez pas l’e-mail, regardez dans vos courriers indésirables ou renvoyez-le."
+    },
+    "resend": {
+      "title": "Vous n’avez pas reçu l’e-mail ?",
+      "emailLabel": "E-mail de contact utilisé pour la demande",
+      "button": "Renvoyer l’e-mail",
+      "sending": "Envoi…",
+      "wait": "Renvoyer dans {seconds} s",
+      "sent": "Si cette adresse correspond à la demande, un nouvel e-mail de confirmation est en route."
+    },
+    "status": {
+      "loading": "Chargement de votre demande…",
+      "reference": "Référence {reference}",
+      "EMAIL_UNVERIFIED": {
+        "label": "En attente de confirmation de l’e-mail",
+        "hint": "Ouvrez le lien de l’e-mail de confirmation pour transmettre votre demande à l’équipe."
+      },
+      "SUBMITTED": {
+        "label": "Envoyée",
+        "hint": "Nous avons bien reçu votre demande. Un membre de l’équipe commencera bientôt l’examen."
+      },
+      "UNDER_REVIEW": {
+        "label": "En cours d’examen",
+        "hint": "L’équipe examine votre demande. Nous vous écrirons dès qu’une décision sera prise."
+      },
+      "CHANGES_REQUESTED": {
+        "label": "Modifications demandées",
+        "hint": "L’équipe demande quelques modifications. Mettez votre demande à jour et renvoyez-la."
+      },
+      "APPROVED": {
+        "label": "Approuvée",
+        "hint": "Votre demande a été approuvée et votre page est en ligne."
+      },
+      "REJECTED": {
+        "label": "Non approuvée",
+        "hint": "L’équipe n’a pas pu approuver cette demande. Vous pouvez en déposer une nouvelle."
+      },
+      "WITHDRAWN": {
+        "label": "Retirée",
+        "hint": "Vous avez retiré cette demande."
+      },
+      "SPAM": {
+        "label": "Non acceptée",
+        "hint": "Nous ne pouvons pas accepter cette demande."
+      }
+    },
+    "timeline": {
+      "label": "Avancement de la demande",
+      "done": "terminé",
+      "current": "étape en cours",
+      "pending": "pas encore",
+      "changes": "Modifications demandées",
+      "rejected": "Non approuvée",
+      "EMAIL_UNVERIFIED": "E-mail confirmé",
+      "SUBMITTED": "Envoyée",
+      "UNDER_REVIEW": "En cours d’examen",
+      "APPROVED": "Décision"
+    },
+    "note": {
+      "changesTitle": "Ce que l’équipe demande",
+      "rejectedTitle": "Motif de l’équipe"
+    },
+    "approved": {
+      "openCommunity": "Ouvrir votre communauté",
+      "openAssociation": "Ouvrir votre association",
+      "adminEmail": "Vous recevrez un e-mail distinct pour configurer l’accès à la console d’administration."
+    },
+    "summary": {
+      "title": "Votre demande",
+      "submitted": "Envoyée le",
+      "decided": "Décision le",
+      "badge": "Badge Vérifié",
+      "badgeGranted": "Accordé",
+      "badgeRequested": "Demandé",
+      "badgeNo": "Non demandé",
+      "opensNewTab": "(s’ouvre dans un nouvel onglet)"
+    },
+    "edit": {
+      "open": "Modifier et renvoyer",
+      "title": "Modifier votre demande",
+      "submit": "Renvoyer la demande",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler"
+    },
+    "withdraw": {
+      "title": "Retirer la demande",
+      "intro": "Vous avez changé d’avis ? Vous pouvez retirer la demande à tout moment.",
+      "open": "Retirer la demande",
+      "confirm": "Retirer cette demande ? L’équipe cessera de l’examiner.",
+      "deleteData": "Supprimer aussi mes données de demande maintenant",
+      "submit": "Oui, retirer",
+      "working": "Retrait en cours…",
+      "keep": "Garder la demande"
+    },
+    "documents": {
+      "title": "Documents pour le badge Vérifié",
+      "intro": "Téléversez jusqu’à {max} documents, par exemple un certificat d’enregistrement, vos statuts ou une lettre officielle. Seule l’équipe d’examen peut les voir.",
+      "afterConfirm": "Vous pourrez téléverser des documents pour le badge Vérifié après avoir confirmé votre e-mail.",
+      "typeLabel": "Type de document",
+      "types": {
+        "REGISTRATION_CERTIFICATE": "Certificat d’enregistrement",
+        "CONSTITUTION": "Statuts",
+        "OFFICIAL_LETTER": "Lettre officielle",
+        "OTHER": "Autre"
+      },
+      "fileLabel": "Fichier",
+      "fileHint": "PDF, JPEG ou PNG, jusqu’à {mb} Mo.",
+      "upload": "Téléverser le document",
+      "uploading": "Téléversement…",
+      "limitReached": "Vous avez téléversé le maximum de {max} documents. Supprimez-en un pour en ajouter un autre.",
+      "removeNamed": "Supprimer {name}",
+      "errors": {
+        "noFile": "Veuillez d’abord choisir un fichier.",
+        "limit": "Vous pouvez téléverser jusqu’à 3 documents.",
+        "type": "Seuls les fichiers PDF, JPEG ou PNG sont acceptés.",
+        "tooBig": "Ce fichier dépasse 10 Mo.",
+        "empty": "Ce fichier est vide.",
+        "transfer": "Le téléversement n’a pas abouti. Veuillez réessayer."
+      },
+      "notices": {
+        "uploaded": "Document téléversé.",
+        "removed": "Document supprimé."
+      }
+    },
+    "gone": {
+      "title": "Demande retirée",
+      "deleted": "Votre demande et les informations fournies ont été supprimées.",
+      "applyAgain": "Déposer une nouvelle demande"
+    },
+    "unavailable": {
+      "title": "Nous ne pouvons pas afficher cette demande",
+      "body": "Le lien est peut-être ancien ou incomplet. Ouvrez le dernier lien reçu par e-mail, ou connectez-vous si vous avez fait la demande avec un compte.",
+      "cta": "Déposer une demande"
+    },
+    "none": {
+      "title": "Retrouver votre demande",
+      "body": "Ouvrez le lien de suivi de votre e-mail de confirmation, ou connectez-vous pour voir les demandes faites avec votre compte.",
+      "cta": "Déposer une demande"
+    },
+    "mine": {
+      "title": "Mes demandes",
+      "empty": "Vous n’avez pas encore déposé de demande.",
+      "noOthers": "Vous n’avez pas d’autre demande.",
+      "view": "Voir la demande",
+      "startAnother": "Déposer une autre demande"
+    },
+    "verify": {
+      "working": "Confirmation de votre e-mail…",
+      "confirmed": "Merci, votre e-mail est confirmé et votre demande a été transmise à l’équipe.",
+      "uploadPrompt": "Vous avez demandé le badge Vérifié. Téléversez vos documents ci-dessous.",
+      "expiredTitle": "Ce lien a expiré",
+      "failedTitle": "Nous n’avons pas pu confirmer votre e-mail",
+      "alreadyConfirmed": "Si vous avez déjà confirmé votre e-mail, vous pouvez consulter votre demande à la place.",
+      "viewStatus": "Voir l’état de la demande"
     }
   }
 }

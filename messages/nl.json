@@ -433,7 +433,8 @@
     "terms": "Voorwaarden",
     "privacyPolicy": "Privacybeleid",
     "contact": "Neem contact op",
-    "and": "en"
+    "and": "en",
+    "startOrganisation": "Start een gemeenschap of vereniging"
   },
   "passwordReset": {
     "step3": {
@@ -7758,6 +7759,251 @@
       "ticket": "Ticket",
       "quantity": "Aantal",
       "registered": "Ingeschreven op"
+    }
+  },
+  "orgApply": {
+    "verified": {
+      "label": "Geverifieerd",
+      "tooltip": "Het DiaspoPlug-team heeft de documenten van deze organisatie gecontroleerd."
+    },
+    "cta": {
+      "title": "Leid je een gemeenschap of vereniging?",
+      "body": "Dien een aanvraag in om je groep op DiaspoPlug te brengen. Het kost een paar minuten en het team beoordeelt elke aanvraag.",
+      "button": "Start een gemeenschap of vereniging"
+    },
+    "kind": {
+      "COMMUNITY": {
+        "label": "Gemeenschap",
+        "hint": "Mensen die verbonden zijn door een plaats, interesse, geloof, beroep of gedeelde achtergrond."
+      },
+      "ASSOCIATION": {
+        "label": "Vereniging",
+        "hint": "Een formeel georganiseerde organisatie, zoals een geregistreerde non-profit, club of beroepsvereniging."
+      }
+    },
+    "fields": {
+      "kind": "Waarvoor dien je een aanvraag in?",
+      "name": "Naam",
+      "country": "Land",
+      "countryPlaceholder": "Kies een land",
+      "city": "Plaats (optioneel)",
+      "description": "Beschrijving",
+      "publicLink": "Openbare link (optioneel)",
+      "contactName": "Je naam",
+      "contactRole": "Je rol",
+      "contactEmail": "Contact-e-mail",
+      "contactPhone": "Telefoon (optioneel)",
+      "requestVerifiedBadge": "Ik wil graag de badge Geverifieerd"
+    },
+    "hints": {
+      "name": "{min} tot {max} tekens. De naam mag nog niet in gebruik zijn.",
+      "description": "Voor wie het is en wat het doet. {min} tot {max} tekens, maximaal 2 links.",
+      "publicLink": "Een website of socialemediapagina die laat zien dat je groep bestaat. De link moet beginnen met https://",
+      "contactRole": "Bijvoorbeeld oprichter, voorzitter of secretaris.",
+      "contactEmail": "We sturen een bevestigingslink naar dit adres en gebruiken het om je over de aanvraag te mailen.",
+      "emailLocked": "Het e-mailadres kan hier niet worden gewijzigd.",
+      "contactPhone": "Internationaal formaat, bijvoorbeeld +233201234567.",
+      "requestVerifiedBadge": "Optioneel. Nadat je je e-mail hebt bevestigd, kun je tot 3 documenten uploaden, zoals een inschrijvingsbewijs, zodat het team je organisatie kan verifiëren."
+    },
+    "counter": "{count} / {max}",
+    "validation": {
+      "required": "Dit veld is verplicht.",
+      "tooShort": "Voer minstens {min} tekens in.",
+      "tooLong": "Gebruik maximaal {max} tekens.",
+      "invalidEmail": "Voer een geldig e-mailadres in.",
+      "invalidUrl": "Voer één webadres in dat begint met https://",
+      "invalidPhone": "Gebruik het internationale formaat, bijvoorbeeld +233201234567.",
+      "tooManyUrls": "Neem maximaal {max} links op in de beschrijving.",
+      "privacyRequired": "Bevestig dat je de privacyverklaring hebt gelezen."
+    },
+    "errors": {
+      "notEnabled": "Aanvragen openen binnenkort. Kom straks nog eens terug.",
+      "nameTaken": "Er bestaat al een organisatie of aanvraag met deze naam. Kies een andere naam.",
+      "openApplicationExists": "Voor dit e-mailadres staat al een aanvraag open. Zoek de link in je inbox of gebruik een ander e-mailadres.",
+      "emailNotAllowed": "Dit e-mailadres kan niet worden gebruikt. Gebruik een ander, vast e-mailadres.",
+      "cannotAccept": "We kunnen deze aanvraag niet accepteren.",
+      "rateLimited": "Te veel pogingen. Wacht even en probeer het opnieuw.",
+      "invalidFormToken": "Het formulier is verlopen. Probeer het opnieuw.",
+      "tokenInvalid": "Deze link is niet meer geldig.",
+      "tokenExpired": "Deze link is verlopen.",
+      "alreadyDecided": "Over deze aanvraag is al beslist, dus ze kan niet meer worden gewijzigd.",
+      "validationFailed": "Sommige gegevens zijn niet geaccepteerd. Controleer het formulier en probeer het opnieuw.",
+      "documentLimit": "Je kunt tot 3 documenten uploaden.",
+      "notFound": "We konden deze aanvraag niet vinden.",
+      "generic": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "form": {
+      "title": "Start een gemeenschap of vereniging",
+      "intro": "Vertel ons over je groep. Een teamlid van DiaspoPlug beoordeelt elke aanvraag. Je vult je profiel (logo, beschrijving, instellingen) aan na goedkeuring.",
+      "fixErrors": "Corrigeer de gemarkeerde velden en probeer het opnieuw.",
+      "submit": "Aanvraag versturen",
+      "preparing": "Voorbereiden…",
+      "sending": "Versturen…",
+      "preparingHint": "Er loopt een korte beveiligingscontrole. Je aanvraag wordt zo verstuurd."
+    },
+    "privacy": {
+      "title": "Hoe we je gegevens gebruiken",
+      "body": "We gebruiken wat je hier invult alleen om je aanvraag te beoordelen en je erover te mailen. Het beoordelingsteam van DiaspoPlug kan het zien. Als je de badge Geverifieerd aanvraagt, worden de documenten die je uploadt privé bewaard en alleen voor die controle gebruikt. Niet-bevestigde aanvragen worden na 48 uur verwijderd, afgewezen of ingetrokken aanvragen na 6 maanden. Je kunt je aanvraag op elk moment intrekken en verwijderen via de statuspagina.",
+      "accept": "Ik heb deze verklaring en het <link>privacybeleid</link> gelezen."
+    },
+    "sent": {
+      "title": "Controleer je e-mail om te bevestigen",
+      "body": "We hebben een bevestigingslink gestuurd naar {email}. Open de link om je aanvraag naar het team te sturen.",
+      "reference": "Je referentie: {reference}",
+      "expires": "De link werkt 48 uur. Zie je de e-mail niet, kijk dan in je spammap of verstuur hem opnieuw."
+    },
+    "resend": {
+      "title": "Geen e-mail ontvangen?",
+      "emailLabel": "Contact-e-mail die voor de aanvraag is gebruikt",
+      "button": "E-mail opnieuw versturen",
+      "sending": "Versturen…",
+      "wait": "Opnieuw versturen over {seconds} s",
+      "sent": "Als dit adres bij de aanvraag hoort, is er een nieuwe bevestigingsmail onderweg."
+    },
+    "status": {
+      "loading": "Je aanvraag wordt geladen…",
+      "reference": "Referentie {reference}",
+      "EMAIL_UNVERIFIED": {
+        "label": "Wacht op bevestiging van e-mail",
+        "hint": "Open de link in de bevestigingsmail om je aanvraag naar het team te sturen."
+      },
+      "SUBMITTED": {
+        "label": "Ingediend",
+        "hint": "We hebben je aanvraag ontvangen. Een teamlid begint binnenkort met de beoordeling."
+      },
+      "UNDER_REVIEW": {
+        "label": "In beoordeling",
+        "hint": "Het team beoordeelt je aanvraag. We mailen je zodra er een beslissing is."
+      },
+      "CHANGES_REQUESTED": {
+        "label": "Wijzigingen gevraagd",
+        "hint": "Het team vraagt om een paar wijzigingen. Pas je aanvraag aan en verstuur hem opnieuw."
+      },
+      "APPROVED": {
+        "label": "Goedgekeurd",
+        "hint": "Je aanvraag is goedgekeurd en je pagina staat online."
+      },
+      "REJECTED": {
+        "label": "Niet goedgekeurd",
+        "hint": "Het team kon deze aanvraag niet goedkeuren. Je mag opnieuw een aanvraag indienen."
+      },
+      "WITHDRAWN": {
+        "label": "Ingetrokken",
+        "hint": "Je hebt deze aanvraag ingetrokken."
+      },
+      "SPAM": {
+        "label": "Niet geaccepteerd",
+        "hint": "We kunnen deze aanvraag niet accepteren."
+      }
+    },
+    "timeline": {
+      "label": "Voortgang van de aanvraag",
+      "done": "klaar",
+      "current": "huidige stap",
+      "pending": "nog niet",
+      "changes": "Wijzigingen gevraagd",
+      "rejected": "Niet goedgekeurd",
+      "EMAIL_UNVERIFIED": "E-mail bevestigd",
+      "SUBMITTED": "Ingediend",
+      "UNDER_REVIEW": "In beoordeling",
+      "APPROVED": "Beslissing"
+    },
+    "note": {
+      "changesTitle": "Wat het team vraagt",
+      "rejectedTitle": "Reden van het team"
+    },
+    "approved": {
+      "openCommunity": "Open je gemeenschap",
+      "openAssociation": "Open je vereniging",
+      "adminEmail": "Je ontvangt een aparte e-mail om toegang tot de beheerconsole in te stellen."
+    },
+    "summary": {
+      "title": "Je aanvraag",
+      "submitted": "Ingediend op",
+      "decided": "Beslist op",
+      "badge": "Badge Geverifieerd",
+      "badgeGranted": "Toegekend",
+      "badgeRequested": "Aangevraagd",
+      "badgeNo": "Niet aangevraagd",
+      "opensNewTab": "(opent in een nieuw tabblad)"
+    },
+    "edit": {
+      "open": "Bewerken en opnieuw indienen",
+      "title": "Je aanvraag bewerken",
+      "submit": "Aanvraag opnieuw indienen",
+      "saving": "Opslaan…",
+      "cancel": "Annuleren"
+    },
+    "withdraw": {
+      "title": "Aanvraag intrekken",
+      "intro": "Bedacht je je? Je kunt de aanvraag op elk moment intrekken.",
+      "open": "Aanvraag intrekken",
+      "confirm": "Deze aanvraag intrekken? Het team stopt dan met de beoordeling.",
+      "deleteData": "Verwijder ook nu mijn aanvraaggegevens",
+      "submit": "Ja, intrekken",
+      "working": "Intrekken…",
+      "keep": "Aanvraag behouden"
+    },
+    "documents": {
+      "title": "Documenten voor de badge Geverifieerd",
+      "intro": "Upload tot {max} documenten, bijvoorbeeld een inschrijvingsbewijs, je statuten of een officiële brief. Alleen het beoordelingsteam kan ze zien.",
+      "afterConfirm": "Je kunt documenten voor de badge Geverifieerd uploaden nadat je je e-mail hebt bevestigd.",
+      "typeLabel": "Soort document",
+      "types": {
+        "REGISTRATION_CERTIFICATE": "Inschrijvingsbewijs",
+        "CONSTITUTION": "Statuten",
+        "OFFICIAL_LETTER": "Officiële brief",
+        "OTHER": "Overig"
+      },
+      "fileLabel": "Bestand",
+      "fileHint": "PDF, JPEG of PNG, tot {mb} MB.",
+      "upload": "Document uploaden",
+      "uploading": "Uploaden…",
+      "limitReached": "Je hebt het maximum van {max} documenten geüpload. Verwijder er een om een ander toe te voegen.",
+      "removeNamed": "{name} verwijderen",
+      "errors": {
+        "noFile": "Kies eerst een bestand.",
+        "limit": "Je kunt tot 3 documenten uploaden.",
+        "type": "Alleen PDF-, JPEG- of PNG-bestanden worden geaccepteerd.",
+        "tooBig": "Dit bestand is groter dan 10 MB.",
+        "empty": "Dit bestand is leeg.",
+        "transfer": "De upload is niet voltooid. Probeer het opnieuw."
+      },
+      "notices": {
+        "uploaded": "Document geüpload.",
+        "removed": "Document verwijderd."
+      }
+    },
+    "gone": {
+      "title": "Aanvraag ingetrokken",
+      "deleted": "Je aanvraag en de gegevens die je hebt opgegeven zijn verwijderd.",
+      "applyAgain": "Nieuwe aanvraag starten"
+    },
+    "unavailable": {
+      "title": "We kunnen deze aanvraag niet tonen",
+      "body": "De link is mogelijk verouderd of onvolledig. Open de nieuwste link uit je e-mail, of log in als je met een account hebt aangevraagd.",
+      "cta": "Aanvraag starten"
+    },
+    "none": {
+      "title": "Je aanvraag terugvinden",
+      "body": "Open de statuslink uit je bevestigingsmail, of log in om de aanvragen te zien die je met je account hebt gedaan.",
+      "cta": "Aanvraag starten"
+    },
+    "mine": {
+      "title": "Mijn aanvragen",
+      "empty": "Je hebt nog geen aanvraag ingediend.",
+      "noOthers": "Je hebt geen andere aanvragen.",
+      "view": "Aanvraag bekijken",
+      "startAnother": "Nog een aanvraag starten"
+    },
+    "verify": {
+      "working": "Je e-mail wordt bevestigd…",
+      "confirmed": "Bedankt, je e-mail is bevestigd en je aanvraag is naar het team gestuurd.",
+      "uploadPrompt": "Je hebt de badge Geverifieerd aangevraagd. Upload hieronder je documenten.",
+      "expiredTitle": "Deze link is verlopen",
+      "failedTitle": "We konden je e-mail niet bevestigen",
+      "alreadyConfirmed": "Als je je e-mail al hebt bevestigd, kun je in plaats daarvan je aanvraag bekijken.",
+      "viewStatus": "Aanvraagstatus bekijken"
     }
   }
 }
