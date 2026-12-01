@@ -95,6 +95,15 @@ test('server error codes map to friendly keys; BLOCKED is the generic refusal', 
   expect(serverErrorField('RATE_LIMITED')).toBeNull();
 });
 
+test('the gateway auth failure (INTERNAL_SERVER_ERROR + "Authentication required") counts as UNAUTHENTICATED', () => {
+  // Exact shape the live gateway returned for a signed-out call (2026-12-01).
+  const live = { errors: [{ message: 'Authentication required', path: ['orgApplicationFormToken'], extensions: { code: 'INTERNAL_SERVER_ERROR' } }] };
+  expect(extractErrorCode(live)).toBe('UNAUTHENTICATED');
+  expect(extractErrorCode({ graphQLErrors: [{ message: 'Unauthorized', extensions: { code: 'INTERNAL_SERVER_ERROR' } }] })).toBe('UNAUTHENTICATED');
+  // A real server error with another message stays what it is.
+  expect(extractErrorCode({ errors: [{ message: 'Something went wrong', extensions: { code: 'INTERNAL_SERVER_ERROR' } }] })).toBe('INTERNAL_SERVER_ERROR');
+});
+
 test('error codes come out of Apollo-shaped errors and results', () => {
   expect(extractErrorCode({ errors: [{ extensions: { code: 'NAME_TAKEN' } }] })).toBe('NAME_TAKEN');
   expect(extractErrorCode({ graphQLErrors: [{ extensions: { code: 'BLOCKED' } }] })).toBe('BLOCKED');

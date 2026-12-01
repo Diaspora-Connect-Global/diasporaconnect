@@ -200,15 +200,26 @@ export const KNOWN_ERROR_CODES = [
 ] as const;
 
 /** Pull the contract `extensions.code` out of an Apollo error / result / plain object. Unknown -> null. */
+/**
+ * The gateway's auth guard answers a signed-out / expired session with the message "Authentication required"
+ * but extensions.code INTERNAL_SERVER_ERROR (gateway-wide behaviour). Treat that as UNAUTHENTICATED so the form
+ * sends the person to sign in instead of showing a generic error.
+ */
+const AUTH_REQUIRED_MESSAGE = /^(authentication required|unauthorized)$/i;
+
 export function extractErrorCode(err: unknown): string | null {
   const e = err as {
-    errors?: Array<{ extensions?: { code?: unknown } }>;
-    graphQLErrors?: Array<{ extensions?: { code?: unknown } }>;
+    errors?: Array<{ message?: unknown; extensions?: { code?: unknown } }>;
+    graphQLErrors?: Array<{ message?: unknown; extensions?: { code?: unknown } }>;
+    message?: unknown;
     extensions?: { code?: unknown };
     error?: unknown;
   } | null | undefined;
   if (!e) return null;
   const list = e.errors ?? e.graphQLErrors;
+  const authFailure = list?.some((x) => typeof x?.message === 'string' && AUTH_REQUIRED_MESSAGE.test(x.message.trim()))
+    || (typeof e.message === 'string' && AUTH_REQUIRED_MESSAGE.test(e.message.trim()));
+  if (authFailure) return 'UNAUTHENTICATED';
   const code = list?.find((x) => typeof x?.extensions?.code === 'string')?.extensions?.code ?? e.extensions?.code;
   if (typeof code === 'string') return code;
   return e.error ? extractErrorCode(e.error) : null;
