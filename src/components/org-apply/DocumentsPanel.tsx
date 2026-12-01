@@ -18,7 +18,7 @@ import { INPUT_CLASS } from './OrgFormFields';
 import { useOrgClient } from './useOrgClient';
 
 /** Verified-badge documents: list, upload (PDF / JPEG / PNG, 10 MB, max 3) and remove. Lazy-loaded. */
-export default function DocumentsPanel({ view, token, onView }: { view: OrgApplicationStatusView; token: string | null; onView: (v: OrgApplicationStatusView) => void }) {
+export default function DocumentsPanel({ view, onView }: { view: OrgApplicationStatusView; onView: (v: OrgApplicationStatusView) => void }) {
   const t = useTranslations('orgApply.documents');
   const tErr = useTranslations('orgApply.errors');
   const fmt = useFormatter();
@@ -29,7 +29,6 @@ export default function DocumentsPanel({ view, token, onView }: { view: OrgAppli
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const tok = token ?? undefined;
 
   const upload = async () => {
     const file = fileRef.current?.files?.[0];
@@ -45,9 +44,9 @@ export default function DocumentsPanel({ view, token, onView }: { view: OrgAppli
       docType,
       existingCount: view.documents.length,
       requestTicket: (v) =>
-        orgMutate(client, REQUEST_ORG_APPLICATION_DOCUMENT_UPLOAD, { reference: view.reference, token: tok, ...v }, (d) => d.requestOrgApplicationDocumentUpload as OrgDocumentUploadTicket | null),
+        orgMutate(client, REQUEST_ORG_APPLICATION_DOCUMENT_UPLOAD, { reference: view.reference, ...v }, (d) => d.requestOrgApplicationDocumentUpload as OrgDocumentUploadTicket | null),
       confirm: (documentRef) =>
-        orgMutate(client, CONFIRM_ORG_APPLICATION_DOCUMENT, { reference: view.reference, token: tok, documentRef }, (d) => d.confirmOrgApplicationDocument as OrgApplicationDocument | null),
+        orgMutate(client, CONFIRM_ORG_APPLICATION_DOCUMENT, { reference: view.reference, documentRef }, (d) => d.confirmOrgApplicationDocument as OrgApplicationDocument | null),
     });
     setBusy(null);
     if (out.ok) {
@@ -63,7 +62,7 @@ export default function DocumentsPanel({ view, token, onView }: { view: OrgAppli
     setBusy(doc.documentRef);
     setError(null);
     setNotice(null);
-    const res = await orgMutate(client, REMOVE_ORG_APPLICATION_DOCUMENT, { reference: view.reference, token: tok, documentRef: doc.documentRef }, (d) => d.removeOrgApplicationDocument as boolean | null);
+    const res = await orgMutate(client, REMOVE_ORG_APPLICATION_DOCUMENT, { reference: view.reference, documentRef: doc.documentRef }, (d) => d.removeOrgApplicationDocument as boolean | null);
     setBusy(null);
     if (res.ok && res.data) {
       onView({ ...view, documents: view.documents.filter((d) => d.documentRef !== doc.documentRef) });

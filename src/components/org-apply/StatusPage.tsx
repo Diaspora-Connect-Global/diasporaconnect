@@ -1,12 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { MY_ORG_APPLICATIONS, ORG_APPLICATION_STATUS, type OrgApplicationStatusView } from '@/services/gql/orgApplications';
-import { cleanReference, cleanToken } from '@/lib/orgApplication';
-import { clearStatusToken, loadLastReference, loadStatusToken, orgQuery, saveStatusToken } from '@/lib/orgApplicationClient';
+import { applyGate, cleanReference } from '@/lib/orgApplication';
+import { orgQuery } from '@/lib/orgApplicationClient';
+import { SignInPrompt } from './SignInPrompt';
 import { StatusBadge } from './StatusBadge';
 import { StatusView } from './StatusView';
 import { useAuthReady } from './useAuthReady';
@@ -19,7 +20,7 @@ type Load =
   | { kind: 'gone'; deleted: boolean }
   | { kind: 'view'; view: OrgApplicationStatusView };
 
-/** `/apply/status`: the link from the emails (`?r=&t=`), plus "My applications" when signed in. */
+/** `/apply/status`: the link from the emails (`?r=`); sign-in required. Also lists "My applications". */
 export default function StatusPage() {
   const t = useTranslations('orgApply');
   const client = useOrgClient();
@@ -27,40 +28,28 @@ export default function StatusPage() {
   const { ready, authed } = useAuthReady();
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [mine, setMine] = useState<OrgApplicationStatusView[] | null>(null);
-  const credentials = useRef<{ reference: string | null; token: string | null } | null>(null);
-
-  // Resolve reference + token ONCE: URL first, then this tab's session. The token is kept in sessionStorage
-  // only and removed from the address bar.
-  const initialised = useRef(false);
-  const resolve = useCallback(() => {
-    const urlRef = cleanReference(params.get('r'));
-    const urlToken = cleanToken(params.get('t'));
-    const reference = urlRef ?? cleanReference(loadLastReference());
-    if (reference && urlToken) {
-      saveStatusToken(reference, urlToken);
-      window.history.replaceState(null, '', `${window.location.pathname}?r=${encodeURIComponent(reference)}`);
-    }
-    credentials.current = { reference, token: urlToken ?? (reference ? loadStatusToken(reference) : null) };
-  }, [params]);
+  const reference = cleanReference(params.get('r'));
 
   const fetchView = useCallback(async () => {
-    const c = credentials.current;
-    if (!c?.reference) return setLoad({ kind: 'none' });
-    const res = await orgQuery(client, ORG_APPLICATION_STATUS, { reference: c.reference, token: c.token ?? undefined }, (d) => d.orgApplicationStatus as OrgApplicationStatusView | null);
+    if (!reference) return setLoad({ kind: 'none' });
+    const res = await orgQuery(client, ORG_APPLICATION_STATUS, { reference }, (d) => d.orgApplicationStatus as OrgApplicationStatusView | null);
     setLoad(res.ok ? { kind: 'view', view: res.data } : { kind: 'unavailable' });
-  }, [client]);
+  }, [client, reference]);
 
   useEffect(() => {
-    if (!ready || initialised.current) return;
-    initialised.current = true;
-    resolve();
+    if (!authed) return;
+    setLoad({ kind: 'loading' });
     void fetchView();
-  }, [ready, resolve, fetchView]);
+  }, [authed, fetchView]);
 
   useEffect(() => {
     if (!authed) return;
     void orgQuery(client, MY_ORG_APPLICATIONS, undefined, (d) => d.myOrgApplications as OrgApplicationStatusView[] | null).then((r) => setMine(r.ok ? r.data : []));
   }, [authed, client]);
+
+  const gate = applyGate(ready, authed);
+  if (gate === 'wait') return null;
+  if (gate === 'signin') return <SignInPrompt returnTo="/apply/status" />;
 
   const current = load.kind === 'view' ? load.view : null;
   const others = (mine ?? []).filter((a) => a.reference !== current?.reference);
@@ -72,12 +61,9 @@ export default function StatusPage() {
       {load.kind === 'view' && (
         <StatusView
           view={load.view}
-          token={credentials.current?.token ?? null}
           onView={(view) => setLoad({ kind: 'view', view })}
           onGone={(deleted) => {
-            const ref = load.view.reference;
             if (deleted) {
-              clearStatusToken(ref);
               setLoad({ kind: 'gone', deleted: true });
             } else void fetchView();
           }}
@@ -100,7 +86,7 @@ export default function StatusPage() {
         </section>
       )}
 
-      {load.kind === 'none' && !authed && (
+      {load.kind === 'none' && (
         <section className="space-y-3 rounded-2xl border border-border-subtle bg-surface-default p-5">
           <h1 className="text-xl font-bold text-text-primary">{t('none.title')}</h1>
           <p className="text-base text-text-secondary">{t('none.body')}</p>

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
-// Application and status pages carry tokens and personal details: never indexed, and the address
-// (which may still hold a token while the page loads) is never sent on as a referrer.
+// Application and status pages carry personal details: never indexed, and the address is never sent on as a referrer.
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
   referrer: 'no-referrer',

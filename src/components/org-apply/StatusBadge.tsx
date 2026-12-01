@@ -1,12 +1,11 @@
 'use client';
 
-import { AlertCircle, CheckCircle2, Clock, FileSearch, MailQuestion, PenLine, XCircle, Ban } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, FileSearch, PenLine, XCircle, Ban } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { STATUS_STEPS } from '@/lib/orgApplication';
 import type { OrgApplicationStatus } from '@/services/gql/orgApplications';
 
 const STYLE: Record<OrgApplicationStatus, { icon: typeof Clock; tone: string }> = {
-  EMAIL_UNVERIFIED: { icon: MailQuestion, tone: 'bg-surface-warning' },
   SUBMITTED: { icon: Clock, tone: 'bg-surface-info' },
   UNDER_REVIEW: { icon: FileSearch, tone: 'bg-surface-info' },
   CHANGES_REQUESTED: { icon: PenLine, tone: 'bg-surface-warning' },
@@ -30,12 +29,11 @@ export function StatusBadge({ status }: { status: OrgApplicationStatus }) {
 
 function stepIndex(status: OrgApplicationStatus): number {
   switch (status) {
-    case 'EMAIL_UNVERIFIED': return 0;
-    case 'SUBMITTED': return 1;
+    case 'SUBMITTED': return 0;
     case 'UNDER_REVIEW':
-    case 'CHANGES_REQUESTED': return 2;
+    case 'CHANGES_REQUESTED': return 1;
     case 'APPROVED':
-    case 'REJECTED': return 3;
+    case 'REJECTED': return 2;
     default: return -1;
   }
 }
@@ -46,8 +44,8 @@ export function StatusTimeline({ status }: { status: OrgApplicationStatus }) {
   const current = stepIndex(status);
   if (current < 0) return null;
   const labelFor = (step: OrgApplicationStatus, i: number) => {
-    if (i === 2 && status === 'CHANGES_REQUESTED') return t('changes');
-    if (i === 3 && status === 'REJECTED') return t('rejected');
+    if (i === 1 && status === 'CHANGES_REQUESTED') return t('changes');
+    if (i === 2 && status === 'REJECTED') return t('rejected');
     return t(step);
   };
   return (

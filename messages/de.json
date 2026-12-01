@@ -7800,17 +7800,15 @@
       "description": "Für wen es da ist und was es tut. {min} bis {max} Zeichen, höchstens 2 Links.",
       "publicLink": "Eine Website oder Social-Media-Seite, die zeigt, dass Ihre Gruppe existiert. Sie muss mit https:// beginnen.",
       "contactRole": "Zum Beispiel Gründer, Vorsitzende oder Schriftführer.",
-      "contactEmail": "An diese Adresse senden wir einen Bestätigungslink und kontaktieren Sie zur Bewerbung.",
-      "emailLocked": "Die E-Mail-Adresse kann hier nicht geändert werden.",
       "contactPhone": "Internationales Format, zum Beispiel +233201234567.",
-      "requestVerifiedBadge": "Optional. Nach der Bestätigung Ihrer E-Mail können Sie bis zu 3 Dokumente hochladen, etwa eine Registrierungsurkunde, damit das Team Ihre Organisation verifizieren kann."
+      "requestVerifiedBadge": "Optional. Nach dem Absenden können Sie bis zu 3 Dokumente hochladen, etwa eine Registrierungsurkunde, damit das Team Ihre Organisation verifizieren kann.",
+      "accountEmail": "Wir kontaktieren Sie unter dieser Adresse. Es ist die E-Mail-Adresse Ihres Kontos."
     },
     "counter": "{count} / {max}",
     "validation": {
       "required": "Dieses Feld ist erforderlich.",
       "tooShort": "Bitte geben Sie mindestens {min} Zeichen ein.",
       "tooLong": "Bitte verwenden Sie höchstens {max} Zeichen.",
-      "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
       "invalidUrl": "Bitte geben Sie eine einzelne Webadresse ein, die mit https:// beginnt.",
       "invalidPhone": "Bitte verwenden Sie das internationale Format, zum Beispiel +233201234567.",
       "tooManyUrls": "Bitte fügen Sie höchstens {max} Links in die Beschreibung ein.",
@@ -7819,18 +7817,19 @@
     "errors": {
       "notEnabled": "Bewerbungen öffnen bald. Bitte schauen Sie in Kürze wieder vorbei.",
       "nameTaken": "Eine Organisation oder Bewerbung mit diesem Namen gibt es bereits. Bitte wählen Sie einen anderen Namen.",
-      "openApplicationExists": "Für diese E-Mail-Adresse gibt es bereits eine offene Bewerbung. Suchen Sie den Link in Ihrem Posteingang oder verwenden Sie eine andere E-Mail-Adresse.",
+      "openApplicationExists": "Sie haben bereits eine offene Bewerbung. Schließen Sie sie ab oder ziehen Sie sie zurück, bevor Sie eine neue starten.",
       "emailNotAllowed": "Diese E-Mail-Adresse kann nicht verwendet werden. Bitte nutzen Sie eine andere, dauerhafte E-Mail-Adresse.",
       "cannotAccept": "Wir können diese Bewerbung nicht annehmen.",
       "rateLimited": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.",
       "invalidFormToken": "Das Formular ist abgelaufen. Bitte versuchen Sie es erneut.",
-      "tokenInvalid": "Dieser Link ist nicht mehr gültig.",
-      "tokenExpired": "Dieser Link ist abgelaufen.",
       "alreadyDecided": "Über diese Bewerbung wurde bereits entschieden, daher kann sie nicht mehr geändert werden.",
       "validationFailed": "Einige Angaben wurden nicht akzeptiert. Bitte prüfen Sie das Formular und versuchen Sie es erneut.",
       "documentLimit": "Sie können bis zu 3 Dokumente hochladen.",
       "notFound": "Wir konnten diese Bewerbung nicht finden.",
-      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "unauthenticated": "Bitte melden Sie sich an, um fortzufahren.",
+      "accountEmailNotVerified": "Bitte bestätigen Sie zuerst die E-Mail-Adresse Ihres Kontos und bewerben Sie sich dann erneut.",
+      "verifyEmailLink": "Zu den Einstellungen"
     },
     "form": {
       "title": "Community oder Verein gründen",
@@ -7843,30 +7842,12 @@
     },
     "privacy": {
       "title": "Wie wir Ihre Angaben verwenden",
-      "body": "Wir verwenden Ihre Angaben nur, um Ihre Bewerbung zu prüfen und Sie dazu zu kontaktieren. Das Prüfteam von DiaspoPlug kann sie einsehen. Wenn Sie das Verifiziert-Abzeichen beantragen, werden die hochgeladenen Dokumente privat gespeichert und nur für diese Prüfung verwendet. Nicht bestätigte Bewerbungen werden nach 48 Stunden gelöscht, abgelehnte oder zurückgezogene nach 6 Monaten. Sie können Ihre Bewerbung jederzeit auf der Statusseite zurückziehen und löschen.",
+      "body": "Wir verwenden Ihre Angaben nur, um Ihre Bewerbung zu prüfen und Sie dazu unter der E-Mail-Adresse Ihres Kontos zu kontaktieren. Das Prüfteam von DiaspoPlug kann sie einsehen. Wenn Sie das Verifiziert-Abzeichen beantragen, werden die hochgeladenen Dokumente privat gespeichert und nur für diese Prüfung verwendet. Abgelehnte oder zurückgezogene Bewerbungen werden nach 6 Monaten gelöscht. Sie können Ihre Bewerbung jederzeit auf der Statusseite zurückziehen und löschen.",
       "accept": "Ich habe diesen Hinweis und die <link>Datenschutzrichtlinie</link> gelesen."
-    },
-    "sent": {
-      "title": "Bitte bestätigen Sie Ihre E-Mail",
-      "body": "Wir haben einen Bestätigungslink an {email} gesendet. Öffnen Sie ihn, um Ihre Bewerbung an das Team zu senden.",
-      "reference": "Ihre Referenz: {reference}",
-      "expires": "Der Link ist 48 Stunden gültig. Wenn Sie die E-Mail nicht finden, prüfen Sie Ihren Spam-Ordner oder senden Sie sie erneut."
-    },
-    "resend": {
-      "title": "Keine E-Mail erhalten?",
-      "emailLabel": "Für die Bewerbung angegebene Kontakt-E-Mail",
-      "button": "E-Mail erneut senden",
-      "sending": "Wird gesendet…",
-      "wait": "Erneut senden in {seconds} s",
-      "sent": "Wenn diese Adresse zur Bewerbung gehört, ist eine neue Bestätigungs-E-Mail unterwegs."
     },
     "status": {
       "loading": "Ihre Bewerbung wird geladen…",
       "reference": "Referenz {reference}",
-      "EMAIL_UNVERIFIED": {
-        "label": "Wartet auf E-Mail-Bestätigung",
-        "hint": "Öffnen Sie den Link in der Bestätigungs-E-Mail, um Ihre Bewerbung an das Team zu senden."
-      },
       "SUBMITTED": {
         "label": "Eingereicht",
         "hint": "Ihre Bewerbung ist bei uns eingegangen. Ein Teammitglied beginnt bald mit der Prüfung."
@@ -7903,7 +7884,6 @@
       "pending": "noch nicht",
       "changes": "Änderungen erbeten",
       "rejected": "Nicht freigegeben",
-      "EMAIL_UNVERIFIED": "E-Mail bestätigt",
       "SUBMITTED": "Eingereicht",
       "UNDER_REVIEW": "In Prüfung",
       "APPROVED": "Entscheidung"
@@ -7947,7 +7927,6 @@
     "documents": {
       "title": "Dokumente für das Verifiziert-Abzeichen",
       "intro": "Laden Sie bis zu {max} Dokumente hoch, zum Beispiel eine Registrierungsurkunde, Ihre Satzung oder ein offizielles Schreiben. Nur das Prüfteam kann sie sehen.",
-      "afterConfirm": "Dokumente für das Verifiziert-Abzeichen können Sie hochladen, sobald Sie Ihre E-Mail bestätigt haben.",
       "typeLabel": "Dokumenttyp",
       "types": {
         "REGISTRATION_CERTIFICATE": "Registrierungsurkunde",
@@ -7981,12 +7960,12 @@
     },
     "unavailable": {
       "title": "Diese Bewerbung kann nicht angezeigt werden",
-      "body": "Der Link ist möglicherweise veraltet oder unvollständig. Öffnen Sie den neuesten Link aus Ihrer E-Mail oder melden Sie sich an, wenn Sie sich mit einem Konto beworben haben.",
+      "body": "Wir konnten diese Bewerbung in Ihrem Konto nicht finden. Prüfen Sie den Link oder wählen Sie unten eine Ihrer Bewerbungen.",
       "cta": "Bewerbung starten"
     },
     "none": {
-      "title": "Ihre Bewerbung finden",
-      "body": "Öffnen Sie den Statuslink aus Ihrer Bestätigungs-E-Mail oder melden Sie sich an, um die mit Ihrem Konto eingereichten Bewerbungen zu sehen.",
+      "title": "Ihre Bewerbungen",
+      "body": "Wählen Sie unten eine Ihrer Bewerbungen oder starten Sie eine neue.",
       "cta": "Bewerbung starten"
     },
     "mine": {
@@ -7996,14 +7975,11 @@
       "view": "Bewerbung ansehen",
       "startAnother": "Weitere Bewerbung starten"
     },
-    "verify": {
-      "working": "Ihre E-Mail wird bestätigt…",
-      "confirmed": "Vielen Dank, Ihre E-Mail ist bestätigt und Ihre Bewerbung wurde an das Team gesendet.",
-      "uploadPrompt": "Sie haben das Verifiziert-Abzeichen beantragt. Laden Sie unten Ihre Dokumente hoch.",
-      "expiredTitle": "Dieser Link ist abgelaufen",
-      "failedTitle": "Wir konnten Ihre E-Mail nicht bestätigen",
-      "alreadyConfirmed": "Wenn Sie Ihre E-Mail bereits bestätigt haben, können Sie stattdessen Ihre Bewerbung ansehen.",
-      "viewStatus": "Bewerbungsstatus ansehen"
+    "signIn": {
+      "title": "Um sich zu bewerben, melden Sie sich an oder erstellen Sie zuerst ein Konto",
+      "body": "Mit einem Konto können wir Sie zu Ihrer Bewerbung kontaktieren, und sie bleibt nur für Sie sichtbar. Es dauert nur eine Minute, und Sie kommen direkt hierher zurück.",
+      "signIn": "Anmelden",
+      "signUp": "Konto erstellen"
     }
   }
 }

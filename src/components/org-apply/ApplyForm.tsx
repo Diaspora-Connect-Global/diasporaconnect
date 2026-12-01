@@ -3,17 +3,13 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@apollo/client/react';
-import { MailCheck } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
-import { useAuthStore } from '@/store/useAuthStore';
 import { GET_MY_PROFILE } from '@/services/gql/profile';
-import {
-  ORG_APPLICATION_FORM_TOKEN,
-  SUBMIT_ORG_APPLICATION,
-  type OrgApplicationSubmitResult,
-} from '@/services/gql/orgApplications';
+import { ORG_APPLICATION_FORM_TOKEN, SUBMIT_ORG_APPLICATION, type OrgApplicationSubmitResult } from '@/services/gql/orgApplications';
+import { saveRedirectUrl } from '@/lib/authRedirect';
 import {
   EMPTY_FORM,
+  applyGate,
   PRIVACY_NOTICE_VERSION,
   firstErrorField,
   formTokenWait,
@@ -28,17 +24,18 @@ import {
 import { orgMutate, orgQuery } from '@/lib/orgApplicationClient';
 import { HoneypotField } from './HoneypotField';
 import { OrgFormFields, fieldId } from './OrgFormFields';
-import { ResendVerification } from './ResendVerification';
+import { SignInPrompt } from './SignInPrompt';
+import { useAuthReady } from './useAuthReady';
 import { useOrgClient } from './useOrgClient';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Public application form (works signed-out). */
+/** Application form. v2: an account is required; signed-out visitors see the sign-in prompt instead. */
 export default function ApplyForm() {
   const t = useTranslations('orgApply');
   const client = useOrgClient();
   const router = useRouter();
-  const authed = useAuthStore((s) => s.isAuthenticated());
+  const { ready, authed } = useAuthReady();
 
   const [values, setValues] = useState<OrgFormValues>(EMPTY_FORM);
   const [honeypot, setHoneypot] = useState('');
@@ -46,7 +43,6 @@ export default function ApplyForm() {
   const [serverErrors, setServerErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [phase, setPhase] = useState<'idle' | 'preparing' | 'sending'>('idle');
-  const [done, setDone] = useState<{ result: OrgApplicationSubmitResult; email: string } | null>(null);
   const token = useRef<{ value: string; at: number } | null>(null);
   const touched = useRef<Set<FieldKey>>(new Set());
   const alertRef = useRef<HTMLDivElement>(null);
@@ -60,21 +56,21 @@ export default function ApplyForm() {
 
   // The form token must be at least 4 s old when submitted: fetch it as soon as the form opens.
   useEffect(() => {
-    void fetchToken();
-  }, [fetchToken]);
+    if (authed) void fetchToken();
+  }, [authed, fetchToken]);
 
-  // Signed-in: pre-fill contact name + email (never overwrite what the person already typed).
+  // Contact name is pre-filled from the profile (editable); the account email is shown read-only.
   const { data: profile } = useQuery<{ getProfile?: { profile?: { firstName?: string | null; lastName?: string | null; email?: string | null } | null } }>(
     GET_MY_PROFILE,
     { skip: !authed, context: { silentErrors: true } },
   );
+  const accountEmail = (profile?.getProfile?.profile?.email ?? '').trim();
   useEffect(() => {
     const p = profile?.getProfile?.profile;
     if (!p) return;
     setValues((v) => ({
       ...v,
       contactName: touched.current.has('contactName') || v.contactName ? v.contactName : [p.firstName, p.lastName].filter(Boolean).join(' ').trim(),
-      contactEmail: touched.current.has('contactEmail') || v.contactEmail ? v.contactEmail : (p.email ?? '').trim(),
     }));
   }, [profile]);
 
@@ -115,7 +111,6 @@ export default function ApplyForm() {
         input: {
           kind: values.kind,
           ...toSubmitFields(values),
-          contactEmail: values.contactEmail.trim(),
           privacyNoticeAccepted: values.privacyAccepted,
           formToken: tok.value,
           website: honeypot,
@@ -124,8 +119,12 @@ export default function ApplyForm() {
       (d) => d.submitOrgApplication as OrgApplicationSubmitResult | null,
     );
     if (res.ok) {
-      if (res.data.emailVerificationRequired) setDone({ result: res.data, email: values.contactEmail.trim() });
-      else router.push(`/apply/status?r=${encodeURIComponent(res.data.reference)}`);
+      router.push(`/apply/status?r=${encodeURIComponent(res.data.reference)}`);
+      return;
+    }
+    if (res.code === 'UNAUTHENTICATED') {
+      saveRedirectUrl('/apply');
+      router.push('/signin');
       return;
     }
     if (res.code === 'INVALID_FORM_TOKEN' && !retried) {
@@ -162,20 +161,9 @@ export default function ApplyForm() {
     }
   };
 
-  if (done) {
-    return (
-      <section aria-labelledby="org-apply-sent" className="space-y-4 rounded-2xl border border-border-subtle bg-surface-default p-5">
-        <div className="flex size-12 items-center justify-center rounded-full bg-surface-brand-subtle text-text-brand">
-          <MailCheck className="size-6" aria-hidden />
-        </div>
-        <h1 id="org-apply-sent" className="text-xl font-bold text-text-primary">{t('sent.title')}</h1>
-        <p className="text-base text-text-secondary">{t('sent.body', { email: done.email })}</p>
-        <p className="text-sm text-text-secondary">{t('sent.reference', { reference: done.result.reference })}</p>
-        <p className="text-sm text-text-secondary">{t('sent.expires')}</p>
-        <ResendVerification reference={done.result.reference} knownEmail={done.email} />
-      </section>
-    );
-  }
+  const gate = applyGate(ready, authed);
+  if (gate === 'wait') return null;
+  if (gate === 'signin') return <SignInPrompt returnTo="/apply" />;
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6" aria-busy={submitting}>
@@ -188,11 +176,21 @@ export default function ApplyForm() {
         <p role="alert" className="rounded-lg bg-surface-danger p-3 text-sm text-text-primary">{t('form.fixErrors')}</p>
       )}
       <div ref={alertRef} tabIndex={-1} role="alert" aria-live="assertive" className="outline-none">
-        {formError && <p className="rounded-lg bg-surface-danger p-3 text-sm text-text-primary">{t(formError)}</p>}
+        {formError && (
+          <p className="rounded-lg bg-surface-danger p-3 text-sm text-text-primary">
+            {t(formError)}
+            {formError === 'errors.accountEmailNotVerified' && (
+              <>
+                {' '}
+                <Link href="/settings" className="font-semibold text-text-brand underline">{t('errors.verifyEmailLink')}</Link>
+              </>
+            )}
+          </p>
+        )}
       </div>
 
       <div className="relative">
-        <OrgFormFields mode="submit" values={values} errors={errors} serverErrors={serverErrors} disabled={submitting} onChange={onChange} />
+        <OrgFormFields mode="submit" values={values} errors={errors} serverErrors={serverErrors} disabled={submitting} email={accountEmail} onChange={onChange} />
         <HoneypotField value={honeypot} onChange={setHoneypot} />
       </div>
 

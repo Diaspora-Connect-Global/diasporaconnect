@@ -16,7 +16,7 @@ const CTX = { silentErrors: true };
 /**
  * The app's Apollo client uses errorPolicy 'all': a refused operation RESOLVES with an `error` (and
  * usually `data: null`). Nothing is written to the Apollo cache ('no-cache'): the app persists that cache to
- * localStorage, and these results hold personal details and the status token (a query argument). Success is only reported when there is no error AND `pick` finds a value.
+ * localStorage, and these results hold personal details and the application reference. Success is only reported when there is no error AND `pick` finds a value.
  */
 function read<T>(result: unknown, pick: (d: GqlData) => T | null | undefined): OrgCallResult<T> {
   const r = result as { data?: unknown; error?: unknown; errors?: unknown } | null | undefined;
@@ -39,42 +39,5 @@ export async function orgMutate<T>(client: OrgGqlClient, mutation: DocumentNode,
     return read(await client.mutate({ mutation, variables, context: CTX, errorPolicy: 'all', fetchPolicy: 'no-cache' }), pick);
   } catch (e) {
     return { ok: false, code: extractErrorCode(e) };
-  }
-}
-
-/* Status tokens live in sessionStorage for the tab's session only (never localStorage, never logged). */
-const KEY = (ref: string) => `orgapp:${ref}`;
-
-export function saveStatusToken(reference: string, token: string): void {
-  try {
-    window.sessionStorage.setItem(KEY(reference), token);
-    window.sessionStorage.setItem('orgapp:last', reference);
-  } catch {
-    /* storage blocked: the link in the email still works */
-  }
-}
-
-export function loadStatusToken(reference: string): string | null {
-  try {
-    return window.sessionStorage.getItem(KEY(reference));
-  } catch {
-    return null;
-  }
-}
-
-export function loadLastReference(): string | null {
-  try {
-    return window.sessionStorage.getItem('orgapp:last');
-  } catch {
-    return null;
-  }
-}
-
-export function clearStatusToken(reference: string): void {
-  try {
-    window.sessionStorage.removeItem(KEY(reference));
-    if (window.sessionStorage.getItem('orgapp:last') === reference) window.sessionStorage.removeItem('orgapp:last');
-  } catch {
-    /* ignore */
   }
 }

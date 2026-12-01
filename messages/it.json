@@ -7800,17 +7800,15 @@
       "description": "A chi si rivolge e cosa fa. Da {min} a {max} caratteri, al massimo 2 link.",
       "publicLink": "Un sito web o una pagina social che dimostri che il gruppo esiste. Deve iniziare con https://",
       "contactRole": "Per esempio fondatore, presidente o segretario.",
-      "contactEmail": "A questo indirizzo inviamo un link di conferma e lo usiamo per contattarti riguardo alla richiesta.",
-      "emailLocked": "L’indirizzo email non può essere modificato qui.",
       "contactPhone": "Formato internazionale, per esempio +233201234567.",
-      "requestVerifiedBadge": "Facoltativo. Dopo aver confermato l’email potrai caricare fino a 3 documenti, come un certificato di registrazione, così il team potrà verificare la tua organizzazione."
+      "requestVerifiedBadge": "Facoltativo. Dopo l’invio potrai caricare fino a 3 documenti, come un certificato di registrazione, così il team potrà verificare la tua organizzazione.",
+      "accountEmail": "Ti contatteremo a questo indirizzo. È l’email del tuo account."
     },
     "counter": "{count} / {max}",
     "validation": {
       "required": "Questo campo è obbligatorio.",
       "tooShort": "Inserisci almeno {min} caratteri.",
       "tooLong": "Usa al massimo {max} caratteri.",
-      "invalidEmail": "Inserisci un indirizzo email valido.",
       "invalidUrl": "Inserisci un solo indirizzo web che inizi con https://",
       "invalidPhone": "Usa il formato internazionale, per esempio +233201234567.",
       "tooManyUrls": "Inserisci al massimo {max} link nella descrizione.",
@@ -7819,18 +7817,19 @@
     "errors": {
       "notEnabled": "Le richieste apriranno presto. Riprova tra poco.",
       "nameTaken": "Esiste già un’organizzazione o una richiesta con questo nome. Scegli un altro nome.",
-      "openApplicationExists": "Per questo indirizzo email c’è già una richiesta aperta. Cerca il link nella tua posta in arrivo oppure usa un’altra email.",
+      "openApplicationExists": "Hai già una richiesta aperta. Completala o ritirala prima di avviarne un’altra.",
       "emailNotAllowed": "Questo indirizzo email non può essere usato. Usa un altro indirizzo email permanente.",
       "cannotAccept": "Non possiamo accettare questa richiesta.",
       "rateLimited": "Troppi tentativi. Attendi un po’ e riprova.",
       "invalidFormToken": "Il modulo è scaduto. Riprova.",
-      "tokenInvalid": "Questo link non è più valido.",
-      "tokenExpired": "Questo link è scaduto.",
       "alreadyDecided": "Su questa richiesta è già stata presa una decisione, quindi non può più essere modificata.",
       "validationFailed": "Alcuni dati non sono stati accettati. Controlla il modulo e riprova.",
       "documentLimit": "Puoi caricare fino a 3 documenti.",
       "notFound": "Non abbiamo trovato questa richiesta.",
-      "generic": "Qualcosa è andato storto. Riprova."
+      "generic": "Qualcosa è andato storto. Riprova.",
+      "unauthenticated": "Accedi per continuare.",
+      "accountEmailNotVerified": "Verifica prima l’indirizzo email del tuo account, poi invia di nuovo la richiesta.",
+      "verifyEmailLink": "Vai alle impostazioni"
     },
     "form": {
       "title": "Avvia una comunità o un’associazione",
@@ -7843,30 +7842,12 @@
     },
     "privacy": {
       "title": "Come usiamo i tuoi dati",
-      "body": "Usiamo ciò che inserisci qui solo per esaminare la richiesta e contattarti in merito. Il team di revisione di DiaspoPlug può vederlo. Se richiedi il badge Verificato, i documenti caricati vengono conservati in modo privato e usati solo per quel controllo. Le richieste non confermate vengono eliminate dopo 48 ore, quelle rifiutate o ritirate dopo 6 mesi. Puoi ritirare ed eliminare la richiesta in qualsiasi momento dalla sua pagina di stato.",
+      "body": "Usiamo ciò che inserisci qui solo per esaminare la richiesta e contattarti in merito, all’email del tuo account. Il team di revisione di DiaspoPlug può vederlo. Se richiedi il badge Verificato, i documenti caricati vengono conservati in modo privato e usati solo per quel controllo. Le richieste rifiutate o ritirate vengono eliminate dopo 6 mesi. Puoi ritirare ed eliminare la richiesta in qualsiasi momento dalla sua pagina di stato.",
       "accept": "Ho letto questa informativa e la <link>Privacy Policy</link>."
-    },
-    "sent": {
-      "title": "Controlla la tua email per confermare",
-      "body": "Abbiamo inviato un link di conferma a {email}. Aprilo per inviare la richiesta al team.",
-      "reference": "Il tuo riferimento: {reference}",
-      "expires": "Il link è valido per 48 ore. Se non vedi l’email, controlla la cartella dello spam o inviala di nuovo."
-    },
-    "resend": {
-      "title": "Non hai ricevuto l’email?",
-      "emailLabel": "Email di contatto usata per la richiesta",
-      "button": "Invia di nuovo l’email",
-      "sending": "Invio…",
-      "wait": "Invia di nuovo tra {seconds} s",
-      "sent": "Se questo indirizzo corrisponde alla richiesta, una nuova email di conferma è in arrivo."
     },
     "status": {
       "loading": "Caricamento della richiesta…",
       "reference": "Riferimento {reference}",
-      "EMAIL_UNVERIFIED": {
-        "label": "In attesa della conferma dell’email",
-        "hint": "Apri il link nell’email di conferma per inviare la richiesta al team."
-      },
       "SUBMITTED": {
         "label": "Inviata",
         "hint": "Abbiamo ricevuto la tua richiesta. Un membro del team inizierà presto l’esame."
@@ -7903,7 +7884,6 @@
       "pending": "non ancora",
       "changes": "Modifiche richieste",
       "rejected": "Non approvata",
-      "EMAIL_UNVERIFIED": "Email confermata",
       "SUBMITTED": "Inviata",
       "UNDER_REVIEW": "In esame",
       "APPROVED": "Decisione"
@@ -7947,7 +7927,6 @@
     "documents": {
       "title": "Documenti per il badge Verificato",
       "intro": "Carica fino a {max} documenti, per esempio un certificato di registrazione, lo statuto o una lettera ufficiale. Solo il team di revisione può vederli.",
-      "afterConfirm": "Potrai caricare i documenti per il badge Verificato dopo aver confermato l’email.",
       "typeLabel": "Tipo di documento",
       "types": {
         "REGISTRATION_CERTIFICATE": "Certificato di registrazione",
@@ -7981,12 +7960,12 @@
     },
     "unavailable": {
       "title": "Non possiamo mostrare questa richiesta",
-      "body": "Il link potrebbe essere vecchio o incompleto. Apri l’ultimo link ricevuto per email oppure accedi se hai fatto la richiesta con un account.",
+      "body": "Non abbiamo trovato questa richiesta nel tuo account. Controlla il link o scegli una delle tue richieste qui sotto.",
       "cta": "Avvia una richiesta"
     },
     "none": {
-      "title": "Trova la tua richiesta",
-      "body": "Apri il link di stato nell’email di conferma oppure accedi per vedere le richieste fatte con il tuo account.",
+      "title": "Le tue richieste",
+      "body": "Scegli una delle tue richieste qui sotto oppure avviane una nuova.",
       "cta": "Avvia una richiesta"
     },
     "mine": {
@@ -7996,14 +7975,11 @@
       "view": "Vedi la richiesta",
       "startAnother": "Avvia un’altra richiesta"
     },
-    "verify": {
-      "working": "Conferma dell’email in corso…",
-      "confirmed": "Grazie, l’email è confermata e la tua richiesta è stata inviata al team.",
-      "uploadPrompt": "Hai richiesto il badge Verificato. Carica i tuoi documenti qui sotto.",
-      "expiredTitle": "Questo link è scaduto",
-      "failedTitle": "Non siamo riusciti a confermare l’email",
-      "alreadyConfirmed": "Se hai già confermato l’email, puoi guardare invece la tua richiesta.",
-      "viewStatus": "Vedi lo stato della richiesta"
+    "signIn": {
+      "title": "Per fare richiesta, accedi o crea prima un account",
+      "body": "Un account ci permette di contattarti sulla richiesta e la mantiene privata. Ci vuole un minuto e tornerai subito qui.",
+      "signIn": "Accedi",
+      "signUp": "Crea un account"
     }
   }
 }

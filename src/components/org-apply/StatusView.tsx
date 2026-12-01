@@ -11,7 +11,6 @@ import { isHttpsUrl, serverErrorKey, statusPanels } from '@/lib/orgApplication';
 import { countryName } from '@/lib/countryName';
 import { orgMutate } from '@/lib/orgApplicationClient';
 import { StatusBadge, StatusTimeline } from './StatusBadge';
-import { ResendVerification } from './ResendVerification';
 import { useOrgClient } from './useOrgClient';
 
 // Upload and edit code are only needed by the people who use them.
@@ -19,7 +18,7 @@ const DocumentsPanel = dynamic(() => import('./DocumentsPanel'), { ssr: false })
 const EditApplication = dynamic(() => import('./EditApplication'), { ssr: false });
 
 /** One application: where it stands, what the team said, and what the applicant can do next. */
-export function StatusView({ view, token, onView, onGone }: { view: OrgApplicationStatusView; token: string | null; onView: (v: OrgApplicationStatusView) => void; onGone: (deleted: boolean) => void }) {
+export function StatusView({ view, onView, onGone }: { view: OrgApplicationStatusView; onView: (v: OrgApplicationStatusView) => void; onGone: (deleted: boolean) => void }) {
   const t = useTranslations('orgApply');
   const fmt = useFormatter();
   const locale = useLocale();
@@ -35,7 +34,7 @@ export function StatusView({ view, token, onView, onGone }: { view: OrgApplicati
     if (busy) return;
     setBusy(true);
     setError(null);
-    const res = await orgMutate(client, WITHDRAW_ORG_APPLICATION, { reference: view.reference, token: token ?? undefined, deleteData }, (d) => d.withdrawOrgApplication as boolean | null);
+    const res = await orgMutate(client, WITHDRAW_ORG_APPLICATION, { reference: view.reference, deleteData }, (d) => d.withdrawOrgApplication as boolean | null);
     setBusy(false);
     if (res.ok && res.data) onGone(deleteData);
     else setError(`errors.${serverErrorKey(res.ok ? null : res.code)}`);
@@ -44,7 +43,7 @@ export function StatusView({ view, token, onView, onGone }: { view: OrgApplicati
   const date = (iso?: string | null) => (iso ? fmt.dateTime(new Date(iso), { dateStyle: 'medium' }) : null);
 
   if (editing && panels.showEdit) {
-    return <EditApplication view={view} token={token} onCancel={() => setEditing(false)} onSaved={(v) => { setEditing(false); onView(v); }} />;
+    return <EditApplication view={view} onCancel={() => setEditing(false)} onSaved={(v) => { setEditing(false); onView(v); }} />;
   }
 
   return (
@@ -77,13 +76,6 @@ export function StatusView({ view, token, onView, onGone }: { view: OrgApplicati
       )}
       {view.status === 'APPROVED' && <p className="text-sm text-text-secondary">{t('approved.adminEmail')}</p>}
 
-      {view.status === 'EMAIL_UNVERIFIED' && (
-        <section className="space-y-2 rounded-xl border border-border-subtle p-4">
-          <h2 className="text-sm font-semibold text-text-primary">{t('resend.title')}</h2>
-          <ResendVerification reference={view.reference} />
-        </section>
-      )}
-
       {panels.terminal === false && <StatusTimeline status={view.status} />}
 
       <section aria-labelledby="org-summary-title" className="space-y-3 rounded-2xl border border-border-subtle bg-surface-default p-4">
@@ -92,7 +84,7 @@ export function StatusView({ view, token, onView, onGone }: { view: OrgApplicati
           <Row label={t('fields.country')} value={countryName(view.country, locale)} />
           {view.city && <Row label={t('fields.city')} value={view.city} />}
           <Row label={t('fields.contactName')} value={`${view.contactName} (${view.contactRole})`} />
-          <Row label={t('fields.contactEmail')} value={view.contactEmailMasked} />
+          <Row label={t('fields.contactEmail')} value={view.contactEmail} />
           {view.contactPhone && <Row label={t('fields.contactPhone')} value={view.contactPhone} />}
           {date(view.submittedAt) && <Row label={t('summary.submitted')} value={date(view.submittedAt)!} />}
           {date(view.decidedAt) && <Row label={t('summary.decided')} value={date(view.decidedAt)!} />}
@@ -117,10 +109,7 @@ export function StatusView({ view, token, onView, onGone }: { view: OrgApplicati
         </button>
       )}
 
-      {panels.showDocuments && <DocumentsPanel view={view} token={token} onView={onView} />}
-      {view.requestVerifiedBadge && !panels.showDocuments && view.status === 'EMAIL_UNVERIFIED' && (
-        <p className="text-sm text-text-secondary">{t('documents.afterConfirm')}</p>
-      )}
+      {panels.showDocuments && <DocumentsPanel view={view} onView={onView} />}
 
       {panels.showWithdraw && (
         <section aria-labelledby="org-withdraw-title" className="space-y-3 rounded-2xl border border-border-subtle p-4">

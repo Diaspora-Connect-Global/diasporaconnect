@@ -24,7 +24,6 @@ export const LIMITS = {
   roleMin: 2,
   roleMax: 60,
   phoneMax: 20,
-  emailMax: 254,
   docMaxBytes: 10 * 1024 * 1024,
   docMaxCount: 3,
 } as const;
@@ -41,6 +40,12 @@ export const FORM_TOKEN_MAX_AGE_MS = 100 * 60_000; // refresh well inside the 2 
 /** Version of the collection notice shown on the form (the server stores what was accepted). */
 export const PRIVACY_NOTICE_VERSION = '2026-12-draft';
 
+/** v2: an account is required. What a screen shows before/after auth state is known. */
+export function applyGate(ready: boolean, authed: boolean): 'wait' | 'signin' | 'content' {
+  if (!ready) return 'wait';
+  return authed ? 'content' : 'signin';
+}
+
 export const ORG_KINDS = ['COMMUNITY', 'ASSOCIATION'] as const;
 export const DOC_TYPES: readonly OrgDocumentType[] = ['REGISTRATION_CERTIFICATE', 'CONSTITUTION', 'OFFICIAL_LETTER', 'OTHER'];
 export const ALLOWED_DOC_MIMES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
@@ -56,7 +61,6 @@ export interface OrgFormValues {
   description: string;
   publicLink: string;
   contactName: string;
-  contactEmail: string;
   contactRole: string;
   contactPhone: string;
   requestVerifiedBadge: boolean;
@@ -71,7 +75,6 @@ export const EMPTY_FORM: OrgFormValues = {
   description: '',
   publicLink: '',
   contactName: '',
-  contactEmail: '',
   contactRole: '',
   contactPhone: '',
   requestVerifiedBadge: false,
@@ -81,7 +84,7 @@ export const EMPTY_FORM: OrgFormValues = {
 export type FieldKey = keyof OrgFormValues;
 /** `code` is a key under `orgApply.validation.*`; min/max feed the message. */
 export interface FieldError {
-  code: 'required' | 'tooShort' | 'tooLong' | 'invalidEmail' | 'invalidUrl' | 'invalidPhone' | 'tooManyUrls' | 'privacyRequired';
+  code: 'required' | 'tooShort' | 'tooLong' | 'invalidUrl' | 'invalidPhone' | 'tooManyUrls' | 'privacyRequired';
   min?: number;
   max?: number;
 }
@@ -90,10 +93,8 @@ export type FormErrors = Partial<Record<FieldKey, FieldError>>;
 /** Field order on screen: focus moves to the first of these that has an error. */
 export const FIELD_ORDER: readonly FieldKey[] = [
   'kind', 'name', 'country', 'city', 'description', 'publicLink',
-  'contactName', 'contactEmail', 'contactRole', 'contactPhone', 'requestVerifiedBadge', 'privacyAccepted',
+  'contactName', 'contactRole', 'contactPhone', 'requestVerifiedBadge', 'privacyAccepted',
 ];
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function normalizePhone(raw: string): string {
   return raw.replace(/[\s().-]/g, '');
@@ -133,7 +134,6 @@ export function validateOrgForm(values: OrgFormValues, mode: OrgFormMode = 'subm
     description: values.description.trim(),
     publicLink: values.publicLink.trim(),
     contactName: values.contactName.trim(),
-    contactEmail: values.contactEmail.trim(),
     contactRole: values.contactRole.trim(),
     contactPhone: normalizePhone(values.contactPhone.trim()),
   };
@@ -148,10 +148,6 @@ export function validateOrgForm(values: OrgFormValues, mode: OrgFormMode = 'subm
   if (v.publicLink && !isHttpsUrl(v.publicLink)) set('publicLink', { code: 'invalidUrl' });
   set('contactName', lengthError(v.contactName, LIMITS.contactNameMin, LIMITS.contactNameMax));
   set('contactRole', lengthError(v.contactRole, LIMITS.roleMin, LIMITS.roleMax));
-  if (mode === 'submit') {
-    if (!v.contactEmail) set('contactEmail', { code: 'required' });
-    else if (v.contactEmail.length > LIMITS.emailMax || !EMAIL_RE.test(v.contactEmail)) set('contactEmail', { code: 'invalidEmail' });
-  }
   if (v.contactPhone && (!/^\+[1-9]\d{6,18}$/.test(v.contactPhone) || v.contactPhone.length > LIMITS.phoneMax)) {
     set('contactPhone', { code: 'invalidPhone' });
   }
@@ -198,8 +194,8 @@ export function toUpdateFields(values: OrgFormValues) {
 /* ------------------------------------------------------------------ */
 
 export const KNOWN_ERROR_CODES = [
-  'NOT_ENABLED', 'NAME_TAKEN', 'OPEN_APPLICATION_EXISTS', 'EMAIL_NOT_ALLOWED', 'BLOCKED', 'RATE_LIMITED',
-  'INVALID_FORM_TOKEN', 'TOKEN_INVALID', 'TOKEN_EXPIRED', 'ALREADY_DECIDED', 'VALIDATION_FAILED',
+  'UNAUTHENTICATED', 'ACCOUNT_EMAIL_NOT_VERIFIED', 'NOT_ENABLED', 'NAME_TAKEN', 'OPEN_APPLICATION_EXISTS', 'EMAIL_NOT_ALLOWED', 'BLOCKED', 'RATE_LIMITED',
+  'INVALID_FORM_TOKEN', 'ALREADY_DECIDED', 'VALIDATION_FAILED',
   'DOCUMENT_LIMIT', 'NOT_FOUND',
 ] as const;
 
@@ -228,8 +224,8 @@ export function serverErrorKey(code: string | null | undefined): string {
     case 'BLOCKED': return 'cannotAccept';
     case 'RATE_LIMITED': return 'rateLimited';
     case 'INVALID_FORM_TOKEN': return 'invalidFormToken';
-    case 'TOKEN_INVALID': return 'tokenInvalid';
-    case 'TOKEN_EXPIRED': return 'tokenExpired';
+    case 'UNAUTHENTICATED': return 'unauthenticated';
+    case 'ACCOUNT_EMAIL_NOT_VERIFIED': return 'accountEmailNotVerified';
     case 'ALREADY_DECIDED': return 'alreadyDecided';
     case 'VALIDATION_FAILED': return 'validationFailed';
     case 'DOCUMENT_LIMIT': return 'documentLimit';
@@ -241,7 +237,6 @@ export function serverErrorKey(code: string | null | undefined): string {
 /** Which field a server code points at (so focus and the message land there). */
 export function serverErrorField(code: string | null | undefined): FieldKey | null {
   if (code === 'NAME_TAKEN') return 'name';
-  if (code === 'EMAIL_NOT_ALLOWED' || code === 'OPEN_APPLICATION_EXISTS') return 'contactEmail';
   return null;
 }
 
@@ -256,10 +251,10 @@ export function formTokenWait(fetchedAt: number, now: number): number {
 /* Status view state                                                   */
 /* ------------------------------------------------------------------ */
 
-export const STATUS_STEPS: readonly OrgApplicationStatus[] = ['EMAIL_UNVERIFIED', 'SUBMITTED', 'UNDER_REVIEW', 'APPROVED'];
+export const STATUS_STEPS: readonly OrgApplicationStatus[] = ['SUBMITTED', 'UNDER_REVIEW', 'APPROVED'];
 
 export function isOpenStatus(s: OrgApplicationStatus): boolean {
-  return s === 'EMAIL_UNVERIFIED' || s === 'SUBMITTED' || s === 'UNDER_REVIEW' || s === 'CHANGES_REQUESTED';
+  return s === 'SUBMITTED' || s === 'UNDER_REVIEW' || s === 'CHANGES_REQUESTED';
 }
 
 /** What the status screen should offer, derived only from the server's flags and status. */
@@ -287,12 +282,6 @@ export function entityPath(kind: 'COMMUNITY' | 'ASSOCIATION', id: string): strin
 export function cleanReference(raw: string | null | undefined): string | null {
   const r = (raw ?? '').trim().toUpperCase();
   return /^ORG-[0-9A-Z]{6,16}$/.test(r) ? r : null;
-}
-
-/** Tokens in links are opaque base64url strings; reject anything else. */
-export function cleanToken(raw: string | null | undefined): string | null {
-  const t = (raw ?? '').trim();
-  return /^[A-Za-z0-9._~-]{16,600}$/.test(t) ? t : null;
 }
 
 /* ------------------------------------------------------------------ */

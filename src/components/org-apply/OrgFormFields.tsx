@@ -16,8 +16,8 @@ interface Props {
   /** Server-side refusals tied to a field: i18n keys under `orgApply.errors`. */
   serverErrors?: Partial<Record<FieldKey, string>>;
   disabled?: boolean;
-  /** Edit mode shows the masked email read-only. */
-  maskedEmail?: string;
+  /** The account's email, shown read-only (never an input). */
+  email?: string;
   /** Submit mode only: contact name / email were pre-filled from the signed-in account. */
   onChange: <K extends FieldKey>(key: K, value: OrgFormValues[K]) => void;
   children?: ReactNode;
@@ -58,7 +58,7 @@ function Field({
 }
 
 /** All applicant-editable fields. Kind, email and the privacy checkbox only appear when submitting. */
-export function OrgFormFields({ mode, values, errors, serverErrors = {}, disabled, maskedEmail, onChange }: Props) {
+export function OrgFormFields({ mode, values, errors, serverErrors = {}, disabled, email, onChange }: Props) {
   const t = useTranslations('orgApply');
   const locale = useLocale();
   const uid = useId();
@@ -179,21 +179,11 @@ export function OrgFormFields({ mode, values, errors, serverErrors = {}, disable
         </Field>
       </div>
 
-      {mode === 'submit' ? (
-        <Field name="contactEmail" label={t('fields.contactEmail')} required error={msg('contactEmail')} hint={t('hints.contactEmail')}>
-          {({ id, describedBy, invalid }) => (
-            <input id={id} type="email" inputMode="email" value={values.contactEmail} maxLength={LIMITS.emailMax} disabled={disabled} autoComplete="email"
-              aria-invalid={invalid} aria-describedby={describedBy} className={`${INPUT_CLASS} ${border(invalid)}`}
-              onChange={(e) => onChange('contactEmail', e.target.value)} />
-          )}
-        </Field>
-      ) : (
-        <div className="space-y-1.5">
-          <p className="text-sm font-medium text-text-primary">{t('fields.contactEmail')}</p>
-          <p className="break-all text-sm text-text-secondary">{maskedEmail}</p>
-          <p className="text-sm text-text-secondary">{t('hints.emailLocked')}</p>
-        </div>
-      )}
+      <div className="space-y-1">
+        <p className="text-sm font-medium text-text-primary">{t('fields.contactEmail')}</p>
+        <p className="break-all text-base text-text-primary md:text-sm" data-testid="org-contact-email">{email}</p>
+        <p className="text-sm text-text-secondary">{t('hints.accountEmail')}</p>
+      </div>
 
       <Field name="contactPhone" label={t('fields.contactPhone')} error={msg('contactPhone')} hint={t('hints.contactPhone')}>
         {({ id, describedBy, invalid }) => (

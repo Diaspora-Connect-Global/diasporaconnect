@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 import {
   EMPTY_FORM,
+  applyGate,
   HONEYPOT_INPUT_PROPS,
   HONEYPOT_WRAPPER_STYLE,
   LIMITS,
   cleanReference,
-  cleanToken,
   entityPath,
   extractErrorCode,
   firstErrorField,
@@ -31,7 +31,6 @@ const good: OrgFormValues = {
   country: 'GH',
   description: 'A community for Ghanaians living in Berlin: events, newcomer help and cultural evenings.',
   contactName: 'Ama Mensah',
-  contactEmail: 'ama@example.org',
   contactRole: 'Chair',
   privacyAccepted: true,
 };
@@ -41,16 +40,15 @@ test('a complete form has no errors; limits mirror the contract', () => {
   expect(LIMITS).toMatchObject({ nameMin: 3, nameMax: 80, descMin: 30, descMax: 600, linkMax: 300, docMaxCount: 3 });
 });
 
-test('required fields, lengths, email, https link, phone, URL count, privacy', () => {
+test('required fields, lengths, https link, phone, URL count, privacy', () => {
   const e = validateOrgForm({ ...EMPTY_FORM });
-  expect(Object.keys(e).sort()).toEqual(['contactEmail', 'contactName', 'contactRole', 'country', 'description', 'kind', 'name', 'privacyAccepted']);
+  expect(Object.keys(e).sort()).toEqual(['contactName', 'contactRole', 'country', 'description', 'kind', 'name', 'privacyAccepted']);
   expect(validateOrgForm({ ...good, name: 'ab' }).name).toEqual({ code: 'tooShort', min: 3 });
   expect(validateOrgForm({ ...good, name: 'x'.repeat(81) }).name).toEqual({ code: 'tooLong', max: 80 });
   expect(validateOrgForm({ ...good, name: '   ab   ' }).name?.code).toBe('tooShort'); // trimmed
   expect(validateOrgForm({ ...good, description: 'too short' }).description?.code).toBe('tooShort');
   expect(validateOrgForm({ ...good, description: 'x'.repeat(601) }).description?.code).toBe('tooLong');
   expect(validateOrgForm({ ...good, description: good.description + ' https://a.org https://b.org https://c.org' }).description?.code).toBe('tooManyUrls');
-  expect(validateOrgForm({ ...good, contactEmail: 'nope' }).contactEmail?.code).toBe('invalidEmail');
   expect(validateOrgForm({ ...good, publicLink: 'http://insecure.org' }).publicLink?.code).toBe('invalidUrl');
   expect(validateOrgForm({ ...good, publicLink: 'https://u:p@evil.org' }).publicLink?.code).toBe('invalidUrl');
   expect(validateOrgForm({ ...good, publicLink: 'https://' + 'a'.repeat(300) + '.org' }).publicLink?.code).toBe('invalidUrl');
@@ -60,12 +58,12 @@ test('required fields, lengths, email, https link, phone, URL count, privacy', (
   expect(validateOrgForm({ ...good, privacyAccepted: false }).privacyAccepted?.code).toBe('privacyRequired');
 });
 
-test('edit mode ignores kind, email and the privacy box', () => {
-  expect(validateOrgForm({ ...good, kind: '', contactEmail: '', privacyAccepted: false }, 'edit')).toEqual({});
+test('edit mode ignores kind and the privacy box', () => {
+  expect(validateOrgForm({ ...good, kind: '', privacyAccepted: false }, 'edit')).toEqual({});
 });
 
 test('first error follows the on-screen order (for focus)', () => {
-  const e = validateOrgForm({ ...good, contactEmail: 'bad', name: '' });
+  const e = validateOrgForm({ ...good, contactPhone: 'bad', name: '' });
   expect(firstErrorField(e)).toBe('name');
   expect(firstErrorField({})).toBeNull();
 });
@@ -87,7 +85,7 @@ test('server error codes map to friendly keys; BLOCKED is the generic refusal', 
   const pairs: Array<[string, string]> = [
     ['NAME_TAKEN', 'nameTaken'], ['OPEN_APPLICATION_EXISTS', 'openApplicationExists'], ['EMAIL_NOT_ALLOWED', 'emailNotAllowed'],
     ['BLOCKED', 'cannotAccept'], ['RATE_LIMITED', 'rateLimited'], ['INVALID_FORM_TOKEN', 'invalidFormToken'],
-    ['NOT_ENABLED', 'notEnabled'], ['VALIDATION_FAILED', 'validationFailed'], ['TOKEN_EXPIRED', 'tokenExpired'],
+    ['NOT_ENABLED', 'notEnabled'], ['VALIDATION_FAILED', 'validationFailed'], ['UNAUTHENTICATED', 'unauthenticated'], ['ACCOUNT_EMAIL_NOT_VERIFIED', 'accountEmailNotVerified'],
     ['ALREADY_DECIDED', 'alreadyDecided'], ['DOCUMENT_LIMIT', 'documentLimit'], ['NOT_FOUND', 'notFound'],
   ];
   for (const [code, key] of pairs) expect(serverErrorKey(code)).toBe(key);
@@ -111,14 +109,10 @@ test('form token: wait until 4 s old, refetch when too old', () => {
   expect(formTokenWait(0, 101 * 60_000)).toBe(-1);
 });
 
-test('references and tokens from the URL are sanity-checked', () => {
+test('references from the URL are sanity-checked', () => {
   expect(cleanReference('org-7k3d9qxm')).toBe('ORG-7K3D9QXM');
   expect(cleanReference('<script>')).toBeNull();
   expect(cleanReference(null)).toBeNull();
-  expect(cleanToken('abcdefghijklmnop.1.sig_-')).not.toBeNull();
-  expect(cleanToken('short')).toBeNull();
-  expect(cleanToken('has space in it 123456')).toBeNull();
-  expect(cleanToken('https://evil.example/' + 'a'.repeat(20))).toBeNull();
 });
 
 test('entity links are routes built from the id; odd ids give no link', () => {
@@ -230,13 +224,13 @@ test('honeypot: named website, off-screen (not display:none), out of tab order, 
 
 const view = (over: Partial<OrgApplicationStatusView>): OrgApplicationStatusView => ({
   reference: 'ORG-7K3D9QXM', kind: 'COMMUNITY', status: 'SUBMITTED', name: 'Ghana Union Berlin', country: 'GH', description: 'd'.repeat(40),
-  contactName: 'Ama', contactRole: 'Chair', contactEmailMasked: 'am•••@example.org', requestVerifiedBadge: false, documents: [],
+  contactName: 'Ama', contactRole: 'Chair', contactEmail: 'ama@example.org', requestVerifiedBadge: false, documents: [],
   verifiedBadgeGranted: false, canEdit: false, canWithdraw: true, canUploadDocuments: false, ...over,
 });
 
 test('status view states', () => {
-  const unverified = statusPanels(view({ status: 'EMAIL_UNVERIFIED' }));
-  expect(unverified).toMatchObject({ showEdit: false, showWithdraw: true, showDocuments: false, terminal: false, showNote: false });
+  const submitted = statusPanels(view({ status: 'SUBMITTED' }));
+  expect(submitted).toMatchObject({ showEdit: false, showWithdraw: true, showDocuments: false, terminal: false, showNote: false });
 
   const changes = statusPanels(view({ status: 'CHANGES_REQUESTED', canEdit: true, decisionNote: 'Please add a link.' }));
   expect(changes).toMatchObject({ showEdit: true, showNote: true, terminal: false });
@@ -255,4 +249,44 @@ test('status view states', () => {
   const approved = statusPanels(view({ status: 'APPROVED', canWithdraw: false, createdEntity: { kind: 'ASSOCIATION', id: 'abcdef123456', name: 'X' } }));
   expect(approved.createdPath).toBe('/association/abcdef123456');
   expect(approved.terminal).toBe(true);
+});
+
+// ---- contract v2: an account is required -------------------------------------------------------------
+import { readFileSync } from 'node:fs';
+import { FIELD_ORDER } from '../../src/lib/orgApplication';
+import * as docs from '../../src/services/gql/orgApplications';
+
+const src = (p: string) => readFileSync(`${process.cwd()}/src/${p}`, 'utf8');
+const body = (d: unknown) => (d as { loc: { source: { body: string } } }).loc.source.body;
+
+test('signed-out /apply shows the sign-in prompt, never the form', () => {
+  expect(applyGate(false, false)).toBe('wait'); // nothing flashes before the stored session is read
+  expect(applyGate(true, false)).toBe('signin');
+  expect(applyGate(true, true)).toBe('content');
+  const form = src('components/org-apply/ApplyForm.tsx');
+  expect(form).toContain("gate === 'signin') return <SignInPrompt");
+  expect(form.indexOf("gate === 'signin'")).toBeLessThan(form.indexOf('<OrgFormFields'));
+  const status = src('components/org-apply/StatusPage.tsx');
+  expect(status).toContain("gate === 'signin') return <SignInPrompt");
+});
+
+test('there is no contact-email input; the account email is shown read-only', () => {
+  expect(FIELD_ORDER as readonly string[]).not.toContain('contactEmail');
+  expect(Object.keys(EMPTY_FORM)).not.toContain('contactEmail');
+  expect(Object.keys(toSubmitFields(good))).not.toContain('contactEmail');
+  expect(src('components/org-apply/OrgFormFields.tsx')).not.toMatch(/type="email"/);
+  expect(body(docs.SUBMIT_ORG_APPLICATION)).not.toContain('contactEmail');
+});
+
+test('no token arguments or removed operations anywhere in the applicant documents', () => {
+  for (const [name, d] of Object.entries(docs)) {
+    if (typeof d !== 'object' || d === null || !('loc' in d)) continue;
+    const b = body(d);
+    expect(b.replace('orgApplicationFormToken', '').replace('OrgApplicationFormToken', ''), name).not.toMatch(/\$token|token:/i);
+    expect(b, name).not.toContain('contactEmailMasked');
+    expect(b, name).not.toContain('emailVerificationRequired');
+  }
+  expect('CONFIRM_ORG_APPLICATION_EMAIL' in docs).toBe(false);
+  expect('RESEND_ORG_APPLICATION_VERIFICATION' in docs).toBe(false);
+  expect(body(docs.ORG_APPLICATION_STATUS)).toContain('orgApplicationStatus(reference: $reference)');
 });

@@ -21,7 +21,6 @@ export const APP_ROUTE_PATTERNS: readonly string[] = [
   '/about',
   '/apply',
   '/apply/status',
-  '/apply/verify',
   '/association',
   '/association/[id]',
   '/becomeavendor',
