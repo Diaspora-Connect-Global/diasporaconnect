@@ -22,6 +22,8 @@ export interface AssociationSummary {
   memberCount?: number;
   joinPolicy?: AssociationJoinPolicy;
   avatarUrl?: string | null;
+  /** The team checked this association's documents (shows the Verified badge). */
+  isVerified?: boolean | null;
   visibility?: AssociationVisibility;
   paymentType?: AssociationPaymentType | null;
   priceAmount?: number | null;
@@ -79,6 +81,7 @@ export const SEARCH_ASSOCIATIONS = gql`
         priceAmount
         priceCurrency
         defaultGroupId
+        isVerified
         associationType {
           id
           name
@@ -112,6 +115,7 @@ export const GET_ASSOCIATION = gql`
       createdAt
       membershipStatus
       enabledServices
+      isVerified
       associationType {
         id
         name
@@ -139,6 +143,7 @@ export const GET_ASSOCIATION_DETAILS = gql`
       membershipStatus
       isContentLocked
       enabledServices
+      isVerified
       associationType {
         id
         name

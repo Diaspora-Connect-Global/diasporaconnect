@@ -1,5 +1,6 @@
 'use client';
 
+import { VerifiedBadge } from '@/components/custom/VerifiedBadge';
 import { useState, useEffect } from 'react';
 import { formatDateProximity } from '@/macros/time';
 import AboutCommunity from '@/components/cards/community/AboutCommunity';
@@ -62,6 +63,7 @@ import { isCommunityContentLockedError } from '@/lib/communityLock';
 interface CommunityDetails {
   id: string;
   name: string;
+  isVerified?: boolean | null;
   description?: string;
   communityRules?: string | null;
   avatarUrl?: string;
@@ -720,7 +722,10 @@ export default function CommunityDetailPage() {
             className="w-12 h-12 rounded-full object-cover border border-border-subtle flex-shrink-0"
           />
           <div className="min-w-0">
-            <p className="font-semibold text-text-primary truncate">{community.name}</p>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <p className="min-w-0 truncate font-semibold text-text-primary">{community.name}</p>
+              {community.isVerified && <VerifiedBadge iconOnly />}
+            </div>
             <p className="text-xs text-text-secondary truncate">
               {memberCount === 1
                 ? tJoinModal('membersOne')

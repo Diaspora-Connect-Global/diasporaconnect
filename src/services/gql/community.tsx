@@ -23,6 +23,8 @@ export interface CommunitySummary {
   joinPolicy?: CommunityJoinPolicy;
   avatarUrl?: string | null;
   bannerUrl?: string | null;
+  /** The team checked this community's documents (shows the Verified badge). */
+  isVerified?: boolean | null;
   visibility?: CommunityVisibility;
   paymentType?: CommunityPaymentType | null;
   priceAmount?: number | null;
@@ -72,6 +74,7 @@ export const SEARCH_COMMUNITIES = gql`
         paymentType
         priceAmount
         priceCurrency
+        isVerified
         communityType {
           name
           isEmbassy
@@ -104,6 +107,7 @@ export const GET_COMMUNITY = gql`
       createdAt
       membershipStatus
       enabledServices
+      isVerified
       communityType {
         name
         isEmbassy
@@ -136,6 +140,7 @@ export const GET_COMMUNITY_DETAILS = gql`
       contactPhone
       address
       locationCountry
+      isVerified
       communityType {
         name
         isEmbassy
@@ -392,6 +397,7 @@ export const DISCOVER_COMMUNITIES = gql`
         avatarUrl
         memberCount
         membershipStatus
+        isVerified
         communityType {
           name
           isEmbassy
@@ -413,6 +419,7 @@ export const LIST_AVAILABLE_COMMUNITIES = gql`
         avatarUrl
         memberCount
         membershipStatus
+        isVerified
         communityType {
           name
           isEmbassy

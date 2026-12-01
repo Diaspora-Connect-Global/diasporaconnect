@@ -14,6 +14,7 @@ export interface AssociationForEmbassy {
   createdAt?: string | null;
   membershipStatus?: string | null;
   enabledServices?: string[] | null;
+  isVerified?: boolean | null;
 }
 
 /**
@@ -42,6 +43,7 @@ export function associationToEmbassyCommunity(a: AssociationForEmbassy): Embassy
     createdAt: a.createdAt ?? undefined,
     membershipStatus: a.membershipStatus ?? null,
     enabledServices: a.enabledServices ?? null,
+    isVerified: a.isVerified ?? false,
     contactEmail: null,
     contactPhone: null,
     address: null,
