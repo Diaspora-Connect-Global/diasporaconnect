@@ -10,6 +10,7 @@ import { PageHero } from '@/components/redesign/PageHero';
 import { CategoryTileRow } from '@/components/redesign/CategoryTileRow';
 import { DiscoverHelpCard, RefinePanel } from './RefinePanel';
 import { DiscoverFeed } from './DiscoverFeed';
+import { StartOrganisationCta } from './StartOrganisationCta';
 import { DISCOVER_CATEGORY_KEYS, DISCOVER_ICONS, DISCOVER_TONES, parseCategories, parseSort, type DiscoverCategoryKey, type DiscoverSort, type DiscoverViewKey } from './discoverCategories';
 
 /**
@@ -94,6 +95,8 @@ export function DiscoverView() {
           tiles={DISCOVER_CATEGORY_KEYS.map((k) => ({ key: k, label: t(`categories.${k}`), icon: DISCOVER_ICONS[k], tone: DISCOVER_TONES[k], active: categories.includes(k) }))}
           onSelect={(k) => toggle(k as DiscoverCategoryKey)}
         />
+
+        <StartOrganisationCta />
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
           {/* Phones: the refine panel sits above the sections; desktop: right rail. */}

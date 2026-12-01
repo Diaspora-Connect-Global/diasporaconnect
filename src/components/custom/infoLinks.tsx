@@ -38,6 +38,14 @@ export default function InfoLinks() {
                 </BodySmall>
             </Link>
             <span>·</span>
+            <Link href="/apply" className="hover:underline text-foreground">
+                <BodySmall>
+                    <TextPrimary>
+                        {t('startOrganisation')}
+                    </TextPrimary>
+                </BodySmall>
+            </Link>
+            <span>·</span>
             <Link href="/contact" className="hover:underline text-foreground" target="_blank" rel="noopener noreferrer">
                 <BodySmall>
                     <TextPrimary>
