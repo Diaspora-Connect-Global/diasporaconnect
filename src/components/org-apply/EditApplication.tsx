@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { UPDATE_ORG_APPLICATION, type OrgApplicationStatusView } from '@/services/gql/orgApplications';
-import { firstErrorField, serverErrorField, serverErrorKey, toSubmitFields, validateOrgForm, type FieldKey, type FormErrors, type OrgFormValues } from '@/lib/orgApplication';
+import { firstErrorField, serverErrorField, serverErrorKey, toUpdateFields, validateOrgForm, type FieldKey, type FormErrors, type OrgFormValues } from '@/lib/orgApplication';
 import { orgMutate } from '@/lib/orgApplicationClient';
 import { OrgFormFields, fieldId } from './OrgFormFields';
 import { useOrgClient } from './useOrgClient';
@@ -55,7 +55,7 @@ export default function EditApplication({ view, token, onSaved, onCancel }: { vi
       return;
     }
     setBusy(true);
-    const res = await orgMutate(client, UPDATE_ORG_APPLICATION, { reference: view.reference, token: token ?? undefined, input: toSubmitFields(values) }, (d) => d.updateOrgApplication as OrgApplicationStatusView | null);
+    const res = await orgMutate(client, UPDATE_ORG_APPLICATION, { reference: view.reference, token: token ?? undefined, input: toUpdateFields(values) }, (d) => d.updateOrgApplication as OrgApplicationStatusView | null);
     setBusy(false);
     if (res.ok) return onSaved(res.data);
     const key = serverErrorKey(res.code);

@@ -179,6 +179,20 @@ export function toSubmitFields(values: OrgFormValues) {
   };
 }
 
+/**
+ * Edit form → UpdateOrgApplicationInput. Contract §7: null = unchanged, "" = clear. The edit form always sends the
+ * whole form, so an optional the user emptied must be "" (clear), never null (which would keep the old value).
+ */
+export function toUpdateFields(values: OrgFormValues) {
+  const base = toSubmitFields(values);
+  return {
+    ...base,
+    city: base.city ?? '',
+    publicLink: base.publicLink ?? '',
+    contactPhone: base.contactPhone ?? '',
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* Server errors                                                       */
 /* ------------------------------------------------------------------ */

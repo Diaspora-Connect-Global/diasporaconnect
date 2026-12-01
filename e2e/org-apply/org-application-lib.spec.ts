@@ -15,6 +15,7 @@ import {
   serverErrorKey,
   statusPanels,
   toSubmitFields,
+  toUpdateFields,
   uploadOrgDocument,
   validateDocumentFile,
   validateOrgForm,
@@ -72,6 +73,14 @@ test('first error follows the on-screen order (for focus)', () => {
 test('submit fields are trimmed, empty optionals become null, phone is normalised', () => {
   const f = toSubmitFields({ ...good, name: '  Ghana Union  ', city: ' ', publicLink: '', contactPhone: '+233 (20) 123-4567', requestVerifiedBadge: true });
   expect(f).toMatchObject({ name: 'Ghana Union', city: null, publicLink: null, contactPhone: '+233201234567', requestVerifiedBadge: true });
+});
+
+test('edit fields send "" (clear) for emptied optionals, never null (= unchanged)', () => {
+  const f = toUpdateFields({ ...good, city: ' ', publicLink: '', contactPhone: '' });
+  expect(f).toMatchObject({ city: '', publicLink: '', contactPhone: '' });
+  expect(Object.values(f)).not.toContain(null);
+  const kept = toUpdateFields({ ...good, city: 'Accra', contactPhone: '+233 20 123 4567' });
+  expect(kept).toMatchObject({ city: 'Accra', contactPhone: '+233201234567' });
 });
 
 test('server error codes map to friendly keys; BLOCKED is the generic refusal', () => {
