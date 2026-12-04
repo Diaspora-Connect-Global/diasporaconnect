@@ -7980,6 +7980,40 @@
       "body": "An account lets us contact you about your application and keeps it private to you. It only takes a minute, and you'll come straight back here.",
       "signIn": "Sign in",
       "signUp": "Create an account"
+    },
+    "intro": {
+      "eyebrow": "For organisers",
+      "title": "Start a community or association",
+      "lede": "Give your group a home on DiaspoPlug. People can find your page and join, and you can share posts and events with your members.",
+      "createAccount": "Create an account",
+      "signIn": "Sign in",
+      "comeBack": "Applying needs an account. After you sign in, you come straight back here.",
+      "kindsTitle": "Which one fits your group?",
+      "kindsNote": "You pick one on the form.",
+      "stepsTitle": "How it works",
+      "steps": {
+        "account": {
+          "title": "Sign in or create an account",
+          "body": "We use it to contact you. Only you and the review team can see your application."
+        },
+        "apply": {
+          "title": "Tell us about your group",
+          "body": "Fill in a short form. It takes a few minutes."
+        },
+        "review": {
+          "title": "We review it",
+          "body": "A DiaspoPlug team member checks every application and emails you the decision. After approval, you add your logo and finish your page."
+        }
+      },
+      "needTitle": "Have these ready",
+      "need": {
+        "basics": "Your group's name and country",
+        "description": "A short description of who it serves and what it does",
+        "role": "Your name and your role in the group, for example founder or chair",
+        "optional": "Optional: a website or social page, a phone number, and documents for the Verified badge, such as a registration certificate"
+      },
+      "readyTitle": "Ready to apply?",
+      "readyBody": "Sign in or create an account to open the application form."
     }
   }
 }

@@ -7980,6 +7980,40 @@
       "body": "Met een account kunnen we je over je aanvraag mailen en blijft ze privé. Het kost een minuut en je komt direct hier terug.",
       "signIn": "Inloggen",
       "signUp": "Account aanmaken"
+    },
+    "intro": {
+      "eyebrow": "Voor organisatoren",
+      "title": "Start een gemeenschap of vereniging",
+      "lede": "Geef je groep een thuis op DiaspoPlug. Mensen vinden je pagina en worden lid, en jij deelt berichten en evenementen met je leden.",
+      "createAccount": "Account aanmaken",
+      "signIn": "Inloggen",
+      "comeBack": "Voor een aanvraag heb je een account nodig. Na het inloggen kom je direct hier terug.",
+      "kindsTitle": "Wat past bij je groep?",
+      "kindsNote": "Je kiest er een in het formulier.",
+      "stepsTitle": "Zo werkt het",
+      "steps": {
+        "account": {
+          "title": "Log in of maak een account aan",
+          "body": "Daarmee nemen we contact met je op. Alleen jij en het beoordelingsteam zien je aanvraag."
+        },
+        "apply": {
+          "title": "Vertel ons over je groep",
+          "body": "Vul een kort formulier in. Dat duurt een paar minuten."
+        },
+        "review": {
+          "title": "Wij beoordelen het",
+          "body": "Een teamlid van DiaspoPlug beoordeelt elke aanvraag en mailt je het besluit. Na goedkeuring voeg je je logo toe en maak je je pagina af."
+        }
+      },
+      "needTitle": "Houd dit bij de hand",
+      "need": {
+        "basics": "De naam en het land van je groep",
+        "description": "Een korte beschrijving: voor wie de groep is en wat ze doet",
+        "role": "Je naam en je rol in de groep, bijvoorbeeld oprichter of voorzitter",
+        "optional": "Optioneel: een website of sociale-mediapagina, een telefoonnummer en documenten voor de badge Geverifieerd, zoals een registratiebewijs"
+      },
+      "readyTitle": "Klaar om aan te vragen?",
+      "readyBody": "Log in of maak een account aan om het aanvraagformulier te openen."
     }
   }
 }

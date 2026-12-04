@@ -24,13 +24,13 @@ import {
 import { orgMutate, orgQuery } from '@/lib/orgApplicationClient';
 import { HoneypotField } from './HoneypotField';
 import { OrgFormFields, fieldId } from './OrgFormFields';
-import { SignInPrompt } from './SignInPrompt';
+import { ApplyIntro } from './ApplyIntro';
 import { useAuthReady } from './useAuthReady';
 import { useOrgClient } from './useOrgClient';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Application form. v2: an account is required; signed-out visitors see the sign-in prompt instead. */
+/** Application form. v2: an account is required; signed-out visitors see what applying involves and how to sign in. */
 export default function ApplyForm() {
   const t = useTranslations('orgApply');
   const client = useOrgClient();
@@ -163,7 +163,7 @@ export default function ApplyForm() {
 
   const gate = applyGate(ready, authed);
   if (gate === 'wait') return null;
-  if (gate === 'signin') return <SignInPrompt returnTo="/apply" />;
+  if (gate === 'signin') return <ApplyIntro />;
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6" aria-busy={submitting}>

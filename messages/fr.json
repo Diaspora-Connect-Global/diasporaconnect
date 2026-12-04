@@ -7980,6 +7980,40 @@
       "body": "Un compte nous permet de vous contacter au sujet de votre demande et la garde privée. Cela prend une minute et vous reviendrez directement ici.",
       "signIn": "Se connecter",
       "signUp": "Créer un compte"
+    },
+    "intro": {
+      "eyebrow": "Pour les organisateurs",
+      "title": "Créer une communauté ou une association",
+      "lede": "Donnez une place à votre groupe sur DiaspoPlug. Les gens trouvent votre page et la rejoignent, et vous partagez des publications et des événements avec vos membres.",
+      "createAccount": "Créer un compte",
+      "signIn": "Se connecter",
+      "comeBack": "Il faut un compte pour déposer une demande. Après la connexion, vous revenez directement ici.",
+      "kindsTitle": "Laquelle correspond à votre groupe ?",
+      "kindsNote": "Vous en choisissez une dans le formulaire.",
+      "stepsTitle": "Comment ça marche",
+      "steps": {
+        "account": {
+          "title": "Connectez-vous ou créez un compte",
+          "body": "Il nous sert à vous contacter. Seuls vous et l’équipe d’examen voyez votre demande."
+        },
+        "apply": {
+          "title": "Parlez-nous de votre groupe",
+          "body": "Remplissez un court formulaire. Cela prend quelques minutes."
+        },
+        "review": {
+          "title": "Nous l’examinons",
+          "body": "Un membre de l’équipe DiaspoPlug examine chaque demande et vous envoie la décision par e-mail. Après l’approbation, vous ajoutez votre logo et complétez votre page."
+        }
+      },
+      "needTitle": "Préparez ces éléments",
+      "need": {
+        "basics": "Le nom et le pays de votre groupe",
+        "description": "Une courte description : à qui il s’adresse et ce qu’il fait",
+        "role": "Votre nom et votre rôle dans le groupe, par exemple fondateur ou président",
+        "optional": "Facultatif : un site web ou une page sur un réseau social, un numéro de téléphone et des documents pour le badge Vérifié, comme un certificat d’enregistrement"
+      },
+      "readyTitle": "Prêt à déposer votre demande ?",
+      "readyBody": "Connectez-vous ou créez un compte pour ouvrir le formulaire de demande."
     }
   }
 }

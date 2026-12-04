@@ -7980,6 +7980,40 @@
       "body": "Un account ci permette di contattarti sulla richiesta e la mantiene privata. Ci vuole un minuto e tornerai subito qui.",
       "signIn": "Accedi",
       "signUp": "Crea un account"
+    },
+    "intro": {
+      "eyebrow": "Per gli organizzatori",
+      "title": "Avvia una comunità o un’associazione",
+      "lede": "Dai al tuo gruppo una casa su DiaspoPlug. Le persone trovano la tua pagina e si uniscono, e tu condividi post ed eventi con i tuoi membri.",
+      "createAccount": "Crea un account",
+      "signIn": "Accedi",
+      "comeBack": "Per fare richiesta serve un account. Dopo l’accesso tornerai subito qui.",
+      "kindsTitle": "Quale fa per il tuo gruppo?",
+      "kindsNote": "Ne scegli una nel modulo.",
+      "stepsTitle": "Come funziona",
+      "steps": {
+        "account": {
+          "title": "Accedi o crea un account",
+          "body": "Ci serve per contattarti. Solo tu e il team di revisione vedete la tua richiesta."
+        },
+        "apply": {
+          "title": "Raccontaci del tuo gruppo",
+          "body": "Compila un breve modulo. Ci vogliono pochi minuti."
+        },
+        "review": {
+          "title": "La esaminiamo",
+          "body": "Un membro del team di DiaspoPlug esamina ogni richiesta e ti comunica la decisione via email. Dopo l’approvazione aggiungi il logo e completi la tua pagina."
+        }
+      },
+      "needTitle": "Tieni a portata di mano",
+      "need": {
+        "basics": "Il nome e il paese del tuo gruppo",
+        "description": "Una breve descrizione: a chi si rivolge e cosa fa",
+        "role": "Il tuo nome e il tuo ruolo nel gruppo, per esempio fondatore o presidente",
+        "optional": "Facoltativo: un sito web o una pagina social, un numero di telefono e documenti per il badge Verificato, come un certificato di registrazione"
+      },
+      "readyTitle": "Pronto a fare richiesta?",
+      "readyBody": "Accedi o crea un account per aprire il modulo di richiesta."
     }
   }
 }

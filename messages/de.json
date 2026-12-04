@@ -7980,6 +7980,40 @@
       "body": "Mit einem Konto können wir Sie zu Ihrer Bewerbung kontaktieren, und sie bleibt nur für Sie sichtbar. Es dauert nur eine Minute, und Sie kommen direkt hierher zurück.",
       "signIn": "Anmelden",
       "signUp": "Konto erstellen"
+    },
+    "intro": {
+      "eyebrow": "Für Organisatoren",
+      "title": "Community oder Verein gründen",
+      "lede": "Geben Sie Ihrer Gruppe ein Zuhause auf DiaspoPlug. Menschen finden Ihre Seite und treten bei, und Sie teilen Beiträge und Veranstaltungen mit Ihren Mitgliedern.",
+      "createAccount": "Konto erstellen",
+      "signIn": "Anmelden",
+      "comeBack": "Für die Bewerbung brauchen Sie ein Konto. Nach der Anmeldung kommen Sie direkt hierher zurück.",
+      "kindsTitle": "Was passt zu Ihrer Gruppe?",
+      "kindsNote": "Sie wählen eines davon im Formular.",
+      "stepsTitle": "So funktioniert es",
+      "steps": {
+        "account": {
+          "title": "Anmelden oder Konto erstellen",
+          "body": "Darüber kontaktieren wir Sie. Ihre Bewerbung sehen nur Sie und das Prüfteam."
+        },
+        "apply": {
+          "title": "Erzählen Sie uns von Ihrer Gruppe",
+          "body": "Füllen Sie ein kurzes Formular aus. Das dauert nur wenige Minuten."
+        },
+        "review": {
+          "title": "Wir prüfen die Bewerbung",
+          "body": "Ein Mitglied des DiaspoPlug-Teams prüft jede Bewerbung und teilt Ihnen die Entscheidung per E-Mail mit. Nach der Freigabe fügen Sie Ihr Logo hinzu und vervollständigen Ihre Seite."
+        }
+      },
+      "needTitle": "Halten Sie das bereit",
+      "need": {
+        "basics": "Name und Land Ihrer Gruppe",
+        "description": "Eine kurze Beschreibung: wen sie anspricht und was sie tut",
+        "role": "Ihr Name und Ihre Rolle in der Gruppe, zum Beispiel Gründer oder Vorsitzende",
+        "optional": "Optional: eine Website oder Social-Media-Seite, eine Telefonnummer und Dokumente für das Verifiziert-Abzeichen, etwa eine Registrierungsurkunde"
+      },
+      "readyTitle": "Bereit für die Bewerbung?",
+      "readyBody": "Melden Sie sich an oder erstellen Sie ein Konto, um das Bewerbungsformular zu öffnen."
     }
   }
 }
