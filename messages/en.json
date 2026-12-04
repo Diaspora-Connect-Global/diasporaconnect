@@ -1899,7 +1899,8 @@
         "liked": "Comment liked"
       },
       "community": {
-        "mentioned": "Community mentioned"
+        "mentioned": "Community mentioned",
+        "announcement": "Announcement"
       },
       "digest": {
         "whats_new": "What's new"
@@ -2047,7 +2048,9 @@
       "associations": "No association notifications at the moment",
       "communities": "No community notifications at the moment"
     },
-    "newNotifications": "{count, plural, =1 {1 new notification} other {# new notifications}} — tap to refresh"
+    "newNotifications": "{count, plural, =1 {1 new notification} other {# new notifications}} — tap to refresh",
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "privacy": {
     "public": "Public",
