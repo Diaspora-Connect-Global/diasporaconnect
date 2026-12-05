@@ -29,7 +29,9 @@ export const LIMITS = {
 } as const;
 
 /** Honeypot field name (contract section 5). Must stay empty. */
-export const HONEYPOT_NAME = 'website';
+// Deliberately meaningless: a name like "website" or "url" invites password managers and browser autofill to fill
+// the trap, and the server then quietly drops a real person's application. The GraphQL field is still `website`.
+export const HONEYPOT_NAME = 'hp_field_7';
 /** Parked off-screen (NOT display:none, which many bots skip) and clipped to 1px. */
 export const HONEYPOT_WRAPPER_STYLE = { position: 'absolute', left: '-10000px', top: 'auto', width: '1px', height: '1px', overflow: 'hidden' } as const;
 /** Out of the tab order, no autofill, hidden from assistive tech. */
@@ -38,7 +40,7 @@ export const HONEYPOT_INPUT_PROPS = { type: 'text', name: HONEYPOT_NAME, tabInde
 export const FORM_TOKEN_MIN_AGE_MS = 4_000;
 export const FORM_TOKEN_MAX_AGE_MS = 100 * 60_000; // refresh well inside the 2 h limit
 /** Version of the collection notice shown on the form (the server stores what was accepted). */
-export const PRIVACY_NOTICE_VERSION = '2026-12-draft';
+export const PRIVACY_NOTICE_VERSION = '2026-12-01'; // the same string the gateway records with each application
 
 /** v2: an account is required. What a screen shows before/after auth state is known. */
 export function applyGate(ready: boolean, authed: boolean): 'wait' | 'signin' | 'content' {
@@ -206,6 +208,8 @@ export const KNOWN_ERROR_CODES = [
  * sends the person to sign in instead of showing a generic error.
  */
 const AUTH_REQUIRED_MESSAGE = /^(authentication required|unauthorized)$/i;
+/** The gateway's throttler (submit is limited per hour) reaches the client as INTERNAL_SERVER_ERROR with this message. */
+const RATE_LIMIT_MESSAGE = /too many requests/i;
 
 export function extractErrorCode(err: unknown): string | null {
   const e = err as {
@@ -220,6 +224,9 @@ export function extractErrorCode(err: unknown): string | null {
   const authFailure = list?.some((x) => typeof x?.message === 'string' && AUTH_REQUIRED_MESSAGE.test(x.message.trim()))
     || (typeof e.message === 'string' && AUTH_REQUIRED_MESSAGE.test(e.message.trim()));
   if (authFailure) return 'UNAUTHENTICATED';
+  const rateLimited = list?.some((x) => typeof x?.message === 'string' && RATE_LIMIT_MESSAGE.test(x.message))
+    || (typeof e.message === 'string' && RATE_LIMIT_MESSAGE.test(e.message));
+  if (rateLimited) return 'RATE_LIMITED';
   const code = list?.find((x) => typeof x?.extensions?.code === 'string')?.extensions?.code ?? e.extensions?.code;
   if (typeof code === 'string') return code;
   return e.error ? extractErrorCode(e.error) : null;

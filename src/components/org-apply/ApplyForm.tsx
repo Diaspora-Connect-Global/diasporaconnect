@@ -43,6 +43,8 @@ export default function ApplyForm() {
   const [serverErrors, setServerErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [phase, setPhase] = useState<'idle' | 'preparing' | 'sending'>('idle');
+  // The gateway refuses the form token with NOT_ENABLED while applications are closed: say so instead of a form.
+  const [notOpen, setNotOpen] = useState(false);
   const token = useRef<{ value: string; at: number } | null>(null);
   const touched = useRef<Set<FieldKey>>(new Set());
   const alertRef = useRef<HTMLDivElement>(null);
@@ -51,12 +53,15 @@ export default function ApplyForm() {
   const fetchToken = useCallback(async () => {
     const res = await orgQuery(client, ORG_APPLICATION_FORM_TOKEN, undefined, (d) => d.orgApplicationFormToken as string | null);
     token.current = res.ok ? { value: res.data, at: Date.now() } : null;
-    return token.current;
+    return { tok: token.current, code: res.ok ? null : res.code };
   }, [client]);
 
   // The form token must be at least 4 s old when submitted: fetch it as soon as the form opens.
   useEffect(() => {
-    if (authed) void fetchToken();
+    if (!authed) return;
+    void fetchToken().then(({ code }) => {
+      if (code === 'NOT_ENABLED') setNotOpen(true);
+    });
   }, [authed, fetchToken]);
 
   // Contact name is pre-filled from the profile (editable); the account email is shown read-only.
@@ -95,8 +100,9 @@ export default function ApplyForm() {
     let tok = token.current;
     let wait = tok ? formTokenWait(tok.at, Date.now()) : -1;
     if (!tok || wait < 0) {
-      tok = await fetchToken();
-      if (!tok) return showFormError('errors.generic');
+      const fresh = await fetchToken();
+      if (!fresh.tok) return handleFailure(fresh.code);
+      tok = fresh.tok;
       wait = formTokenWait(tok.at, Date.now());
     }
     if (wait > 0) {
@@ -122,17 +128,22 @@ export default function ApplyForm() {
       router.push(`/apply/status?r=${encodeURIComponent(res.data.reference)}`);
       return;
     }
-    if (res.code === 'UNAUTHENTICATED') {
-      saveRedirectUrl('/apply');
-      router.push('/signin');
-      return;
-    }
     if (res.code === 'INVALID_FORM_TOKEN' && !retried) {
       token.current = null; // a fresh token is fetched, then waited for, then the submit is retried once
       return attempt(true);
     }
-    const key = serverErrorKey(res.code);
-    const field = serverErrorField(res.code);
+    handleFailure(res.code);
+  }
+
+  /** One place for every refusal, whether it came from fetching the form token or from submitting. */
+  function handleFailure(code: string | null) {
+    if (code === 'UNAUTHENTICATED') {
+      saveRedirectUrl('/apply');
+      router.push('/signin');
+      return;
+    }
+    const key = serverErrorKey(code);
+    const field = serverErrorField(code);
     if (field) {
       setServerErrors({ [field]: key });
       focusField(field);
@@ -164,6 +175,14 @@ export default function ApplyForm() {
   const gate = applyGate(ready, authed);
   if (gate === 'wait') return null;
   if (gate === 'signin') return <ApplyIntro />;
+  if (notOpen) {
+    return (
+      <div className="space-y-4" data-testid="org-apply-not-open">
+        <h1 className="text-2xl font-bold text-text-primary md:text-3xl">{t('form.title')}</h1>
+        <p role="status" className="rounded-xl border border-border-subtle bg-surface-subtle p-4 text-base text-text-primary">{t('errors.notEnabled')}</p>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6" aria-busy={submitting}>
@@ -196,7 +215,7 @@ export default function ApplyForm() {
 
       <section aria-labelledby="org-privacy-title" className="space-y-3 rounded-xl border border-border-subtle bg-surface-subtle p-4">
         <h2 id="org-privacy-title" className="text-sm font-semibold text-text-primary">{t('privacy.title')}</h2>
-        {/* DRAFT collection notice (version {PRIVACY_NOTICE_VERSION}): needs legal review before launch. */}
+        {/* Collection notice, version {PRIVACY_NOTICE_VERSION} (the gateway records the same string). The wording still awaits legal sign-off. */}
         <p className="text-sm text-text-secondary">{t('privacy.body')}</p>
         <label className="flex cursor-pointer items-start gap-3">
           <input

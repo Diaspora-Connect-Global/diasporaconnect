@@ -108,6 +108,9 @@ test('error codes come out of Apollo-shaped errors and results', () => {
   expect(extractErrorCode({ errors: [{ extensions: { code: 'NAME_TAKEN' } }] })).toBe('NAME_TAKEN');
   expect(extractErrorCode({ graphQLErrors: [{ extensions: { code: 'BLOCKED' } }] })).toBe('BLOCKED');
   expect(extractErrorCode({ error: { errors: [{ extensions: { code: 'RATE_LIMITED' } }] } })).toBe('RATE_LIMITED');
+  // The throttler's 429 arrives as INTERNAL_SERVER_ERROR: show "too many attempts", not "try again".
+  expect(extractErrorCode({ errors: [{ message: 'ThrottlerException: Too Many Requests', extensions: { code: 'INTERNAL_SERVER_ERROR' } }] })).toBe('RATE_LIMITED');
+  expect(extractErrorCode(new Error('Too Many Requests'))).toBe('RATE_LIMITED');
   expect(extractErrorCode(new Error('Failed to fetch'))).toBeNull();
   expect(extractErrorCode(null)).toBeNull();
 });
@@ -224,8 +227,9 @@ test('every call is silent and bypasses the persisted Apollo cache (tokens and p
   }
 });
 
-test('honeypot: named website, off-screen (not display:none), out of tab order, no autofill', () => {
-  expect(HONEYPOT_INPUT_PROPS).toMatchObject({ name: 'website', tabIndex: -1, autoComplete: 'off' });
+test('honeypot: a meaningless name autofill won\'t fill, off-screen (not display:none), out of tab order, no autofill', () => {
+  expect(HONEYPOT_INPUT_PROPS).toMatchObject({ name: 'hp_field_7', tabIndex: -1, autoComplete: 'off' });
+  expect(HONEYPOT_INPUT_PROPS.name).not.toMatch(/web|url|site|name|mail|phone|company|address/i);
   expect(HONEYPOT_WRAPPER_STYLE.left).toBe('-10000px');
   expect(HONEYPOT_WRAPPER_STYLE.position).toBe('absolute');
   expect(JSON.stringify(HONEYPOT_WRAPPER_STYLE)).not.toContain('none');
@@ -273,7 +277,8 @@ test('signed-out /apply shows the sign-in prompt, never the form', () => {
   expect(applyGate(true, false)).toBe('signin');
   expect(applyGate(true, true)).toBe('content');
   const form = src('components/org-apply/ApplyForm.tsx');
-  expect(form).toContain("gate === 'signin') return <SignInPrompt");
+  // Signed-out visitors get the /apply landing (what applying involves + sign in / create account).
+  expect(form).toContain("gate === 'signin') return <ApplyIntro");
   expect(form.indexOf("gate === 'signin'")).toBeLessThan(form.indexOf('<OrgFormFields'));
   const status = src('components/org-apply/StatusPage.tsx');
   expect(status).toContain("gate === 'signin') return <SignInPrompt");

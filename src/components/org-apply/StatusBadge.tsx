@@ -18,11 +18,13 @@ const STYLE: Record<OrgApplicationStatus, { icon: typeof Clock; tone: string }> 
 /** Status as icon + text on a tinted background (colour is never the only signal). */
 export function StatusBadge({ status }: { status: OrgApplicationStatus }) {
   const t = useTranslations('orgApply.status');
-  const { icon: Icon, tone } = STYLE[status];
+  // A status this build doesn't know (the gateway enum can grow) gets a neutral badge instead of a crash.
+  const { icon: Icon, tone } = STYLE[status] ?? { icon: Clock, tone: 'bg-surface-subtle' };
+  const label = t.has(`${status}.label`) ? t(`${status}.label`) : t('SUBMITTED.label');
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold text-text-primary ${tone}`}>
       <Icon className="size-4 shrink-0" aria-hidden />
-      {t(`${status}.label`)}
+      {label}
     </span>
   );
 }

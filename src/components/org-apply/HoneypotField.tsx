@@ -8,7 +8,7 @@ import { HONEYPOT_INPUT_PROPS, HONEYPOT_WRAPPER_STYLE } from '@/lib/orgApplicati
 export function HoneypotField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div aria-hidden="true" style={HONEYPOT_WRAPPER_STYLE}>
-      <input {...HONEYPOT_INPUT_PROPS} id="org-apply-website" value={value} onChange={(e) => onChange(e.target.value)} />
+      <input {...HONEYPOT_INPUT_PROPS} id="org-apply-hp" value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 }
