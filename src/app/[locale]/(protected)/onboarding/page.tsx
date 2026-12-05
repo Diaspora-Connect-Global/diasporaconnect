@@ -33,6 +33,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useUserStore } from '@/store/useUserStore';
 import { isNetworkError } from '@/lib/authErrorMessages';
 import LoadingScreen from '@/components/custom/LoadingScreen';
+import { getAndClearRedirectUrl } from '@/lib/authRedirect';
 
 export interface FormData {
   firstName: string;
@@ -265,8 +266,9 @@ export default function CompleteAccount() {
     sessionStorage.removeItem('otp_expires_at');
     sessionStorage.removeItem('otp_ttl_ms');
 
-    // Navigate to home
-    router.push('/home');
+    // Back to the page they started from (e.g. /apply), else home. The stored path is locale-less;
+    // the locale middleware adds the prefix, exactly as it does for '/home'.
+    router.push(getAndClearRedirectUrl() ?? '/home');
   };
 
   /* ------------------------------------------------------------------ */
