@@ -1,5 +1,5 @@
 'use client'
-import React from 'react';
+import React, { useId, useState } from 'react';
 import { MoreHorizontalIcon } from 'lucide-react';
 import {
     DropdownMenu,
@@ -62,6 +62,11 @@ interface NotificationCardProps {
     onMenuClick?: () => void;
     /** When set, the row is clickable and navigates (e.g. to post/event). */
     onClick?: () => void;
+    /**
+     * For long, human-written bodies (a message from an organisation): keep the line breaks and
+     * show a "Show more" control instead of cutting the text off for good.
+     */
+    expandable?: boolean;
 }
 
 export function NotificationCard({
@@ -79,8 +84,13 @@ export function NotificationCard({
     onMarkAsRead,
     onRemove,
     onClick,
+    expandable = false,
 }: NotificationCardProps) {
     const t = useTranslations('notification');
+    const [expanded, setExpanded] = useState(false);
+    const bodyId = useId();
+    // A short single-line body fits in the two-line clamp, so it needs no control.
+    const canExpand = expandable && (description.length > 90 || description.includes('\n'));
     const tCommon = useTranslations('common');
 
     // Two independent "this URL 404'd" flags, each reset when its own src
@@ -212,12 +222,13 @@ export function NotificationCard({
                             return avatar;
                         })()}
 
+                        <div className="flex flex-col min-w-0 flex-1">
                         <div
                             role={onClick ? 'button' : undefined}
                             tabIndex={onClick ? 0 : undefined}
                             onClick={onClick}
                             onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
-                            className={`flex flex-col min-w-0 flex-1 gap-0.5 ${onClick ? 'cursor-pointer' : ''}`}
+                            className={`flex flex-col min-w-0 gap-0.5 ${onClick ? 'cursor-pointer' : ''}`}
                         >
                             <div className="flex items-center gap-2 flex-wrap">
                                 {typeLabel && (
@@ -235,10 +246,27 @@ export function NotificationCard({
                                 </h2>
                             )}
                             {description && (
-                                <p className="text-text-primary body-small text-sm text-wrap break-words line-clamp-2">
+                                <p
+                                    id={bodyId}
+                                    className={`text-text-primary body-small text-sm text-wrap break-words ${
+                                        expandable ? 'whitespace-pre-line' : ''
+                                    } ${canExpand && expanded ? '' : 'line-clamp-2'}`}
+                                >
                                     {description}
                                 </p>
                             )}
+                        </div>
+                        {canExpand && (
+                            <button
+                                type="button"
+                                onClick={() => setExpanded((v) => !v)}
+                                aria-expanded={expanded}
+                                aria-controls={bodyId}
+                                className="self-start text-text-secondary caption-medium underline focus:outline-none focus-visible:ring-2 focus-visible:ring-surface-brand rounded-sm py-1"
+                            >
+                                {expanded ? t('showLess') : t('showMore')}
+                            </button>
+                        )}
                         </div>
                     </div>
 

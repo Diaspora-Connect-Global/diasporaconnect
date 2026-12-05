@@ -1900,7 +1900,8 @@
         "liked": "Commento apprezzato"
       },
       "community": {
-        "mentioned": "Comunità menzionata"
+        "mentioned": "Comunità menzionata",
+        "announcement": "Annuncio"
       },
       "digest": {
         "whats_new": "Novità"
@@ -2048,7 +2049,9 @@
       "associations": "Nessuna notifica di associazione al momento",
       "communities": "Nessuna notifica di community al momento"
     },
-    "newNotifications": "{count, plural, =1 {1 nuova notifica} other {# nuove notifiche}} — tocca per aggiornare"
+    "newNotifications": "{count, plural, =1 {1 nuova notifica} other {# nuove notifiche}} — tocca per aggiornare",
+    "showMore": "Mostra di più",
+    "showLess": "Mostra meno"
   },
   "privacy": {
     "public": "Pubblico",

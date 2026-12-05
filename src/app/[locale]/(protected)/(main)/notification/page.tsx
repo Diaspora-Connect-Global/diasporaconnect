@@ -209,6 +209,9 @@ interface NotificationGroup {
 
 function getNotificationTypeLabel(type: string | undefined, t: Translator): string {
   if (!type) return t('types.default');
+  if (type.toLowerCase().replace(/_/g, '.') === 'community.announcement') {
+    return t('types.community.announcement');
+  }
   if (type.startsWith('event.') && /regist/.test(type)) {
     return t('types.event.register');
   }
@@ -239,6 +242,16 @@ function humanize(s: string): string {
   if (words.length === 0) return '';
   words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
   return words.join(' ');
+}
+
+/** Message text from an organisation: ids removed, line breaks kept (at most one blank line). */
+function cleanAnnouncementText(value: string | null | undefined): string | undefined {
+  const text = stripIds(value || '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return text || undefined;
 }
 
 interface NotificationView {
@@ -339,6 +352,15 @@ function buildNotificationView(
   // store the enum NAME (e.g. POST_LIKED), while createAndSend rows use the dotted
   // value (post.commented) — normalize underscores→dots so both forms match.
   const stype = normalizeSocialType(not.type);
+  // A message an organisation sent to its members: the organisation's name leads, and the
+  // admin's own words (title, then body) follow with their line breaks. They are plain text:
+  // React escapes them, and only internal ids are removed.
+  if (stype === 'community.announcement') {
+    return {
+      title: stripIds(not.title || '').trim() || t('types.community.announcement'),
+      description: cleanAnnouncementText(not.message),
+    };
+  }
   const isPostLike = stype === 'post.liked' || stype === 'post.like';
   const isPostComment = stype === 'post.commented' || stype === 'post.comment';
   const isPostMention = stype === 'post.mentioned' || stype === 'post.mention';
@@ -772,6 +794,7 @@ function NotificationRow({
       typeLabel={getNotificationTypeLabel(not.type, t)}
       title={view.title || undefined}
       description={view.description}
+      expandable={(not.type || '').toLowerCase().replace(/_/g, '.') === 'community.announcement'}
       imageUrl={view.imageUrl}
       subjectImageUrl={subject.subjectImageUrl}
       subjectName={subject.subjectName}
@@ -788,8 +811,11 @@ function NotificationRow({
 function matchesFilter(not: Notification, filter: NotificationFilter): boolean {
   if (filter === 'all') return true;
   const type = (not.type || '').toLowerCase();
-  const data = not.data as { entityType?: string } | undefined;
-  const entityType = (data?.entityType || '').toLowerCase();
+  const data = not.data as { entityType?: string; ownerType?: string } | undefined;
+  // A member announcement names its organisation as `ownerType`.
+  const entityType = (
+    data?.entityType || (type.replace(/_/g, '.') === 'community.announcement' ? data?.ownerType : '') || ''
+  ).toLowerCase();
   if (filter === 'opportunities') return type.includes('opportunity');
   if (filter === 'events') return type.startsWith('event.');
   if (filter === 'associations') return type.includes('association') || entityType === 'association';

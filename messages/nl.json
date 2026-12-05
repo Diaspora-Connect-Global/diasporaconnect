@@ -1900,7 +1900,8 @@
         "liked": "Reactie geliket"
       },
       "community": {
-        "mentioned": "Community genoemd"
+        "mentioned": "Community genoemd",
+        "announcement": "Mededeling"
       },
       "digest": {
         "whats_new": "Wat is er nieuw"
@@ -2048,7 +2049,9 @@
       "associations": "Momenteel geen verenigingsmeldingen",
       "communities": "Momenteel geen gemeenschapsmeldingen"
     },
-    "newNotifications": "{count, plural, =1 {1 nieuwe melding} other {# nieuwe meldingen}} — tik om te vernieuwen"
+    "newNotifications": "{count, plural, =1 {1 nieuwe melding} other {# nieuwe meldingen}} — tik om te vernieuwen",
+    "showMore": "Meer tonen",
+    "showLess": "Minder tonen"
   },
   "privacy": {
     "public": "Openbaar",
