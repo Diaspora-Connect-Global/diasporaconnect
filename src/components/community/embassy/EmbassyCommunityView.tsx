@@ -12,6 +12,7 @@ import { EmbassySupportTab } from './tabs/EmbassySupportTab';
 import { EmbassyCommunityTab } from './tabs/EmbassyCommunityTab';
 import { EmbassyGroupsTab } from './tabs/EmbassyGroupsTab';
 import { EmbassyRulesTab } from './tabs/EmbassyRulesTab';
+import { EmbassyMembersTab } from '../members/EmbassyMembersTab';
 import { ComingSoonTab } from './tabs/ComingSoonTab';
 import { parseEmbassyTab, EMBASSY_TABS } from './tabs';
 import { isEventsOnly, isTabEnabled } from '@/lib/communityServices';
@@ -71,6 +72,8 @@ export function EmbassyCommunityView(props: EmbassyViewProps) {
         return <EmbassySupportTab profile={profile} community={community} communityId={community.id} />;
       case 'community':
         return <EmbassyCommunityTab props={props} profile={profile} />;
+      case 'members':
+        return <EmbassyMembersTab communityId={community.id} isMember={props.isActive} />;
       case 'rules':
         return <EmbassyRulesTab community={community} />;
       case 'groups':
