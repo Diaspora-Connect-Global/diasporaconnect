@@ -5,6 +5,7 @@ import { useQuery } from '@apollo/client/react';
 import { useTranslations } from 'next-intl';
 import { Lightbulb } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { isPhaseOver, opportunityPhase } from '@/lib/opportunityDisplay';
 import { GET_SAVED_OPPORTUNITIES } from '@/services/gql/opportunities';
 import { EmptyState } from '@/components/feedback';
 import { Spinner } from '@/components/ui/spinner';
@@ -37,8 +38,12 @@ interface GetSavedOppsData {
 
 function OppRow({ item }: { item: SavedOpp }) {
   const t = useTranslations('savedPage');
+  const tStatus = useTranslations('opportunityPage.status');
   const opp = item.opportunity;
   if (!opp) return null;
+
+  // A saved listing that has ended says so (archived once its deadline passed), never reads as still open.
+  const phase = opportunityPhase(opp, new Date());
 
   const deadline = opp.deadline
     ? new Date(opp.deadline).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
@@ -60,6 +65,11 @@ function OppRow({ item }: { item: SavedOpp }) {
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{opp.owner.name}</p>
           )}
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-text-secondary">
+            {isPhaseOver(phase) && (
+              <span data-testid="saved-opportunity-status" className="rounded-full border border-border-subtle bg-surface-subtle px-2 py-0.5 font-medium text-text-secondary">
+                {phase === 'archived' ? tStatus('archived') : tStatus('closed')}
+              </span>
+            )}
             {opp.type && <span className="capitalize">{opp.type.toLowerCase().replace(/_/g, ' ')}</span>}
             {deadline && (
               <>
