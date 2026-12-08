@@ -18,9 +18,13 @@ const TONE_CLASS: Record<Tone, string> = {
 
 /** Tone + translation key for each order status. One table, used by every vendor order screen. */
 const STATUS: Record<OrderStatus, { tone: Tone; key: string }> = {
+  CREATED: { tone: 'warning', key: 'awaitingPayment' },
+  PAID: { tone: 'warning', key: 'paid' },
+  IN_PROGRESS: { tone: 'info', key: 'inProgress' },
+  SHIPPED: { tone: 'info', key: 'inTransit' },
+  // Older names for CREATED / PAID.
   PENDING_PAYMENT: { tone: 'warning', key: 'awaitingPayment' },
   PAYMENT_CONFIRMED: { tone: 'warning', key: 'paid' },
-  IN_PROGRESS: { tone: 'info', key: 'inTransit' },
   DELIVERED: { tone: 'success', key: 'delivered' },
   COMPLETED: { tone: 'success', key: 'completed' },
   CANCELLED: { tone: 'danger', key: 'cancelled' },

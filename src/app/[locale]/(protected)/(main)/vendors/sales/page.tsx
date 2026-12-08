@@ -16,7 +16,8 @@ import { OrderPager } from "@/components/vendors/orders/OrderPager";
 import { OrderStatusPill, StatusPill } from "@/components/vendors/orders/OrderStatusPill";
 import { OrderToolbar } from "@/components/vendors/orders/OrderToolbar";
 
-const ESCROW_STATUSES: OrderStatus[] = ["PENDING_PAYMENT", "PAYMENT_CONFIRMED", "IN_PROGRESS", "DELIVERED"];
+// Paid and not yet released. An order awaiting payment (CREATED) holds no money yet.
+const ESCROW_STATUSES: OrderStatus[] = ["PAID", "PAYMENT_CONFIRMED", "IN_PROGRESS", "SHIPPED", "DELIVERED"];
 const PAID_STATUSES: OrderStatus[] = ["COMPLETED"];
 
 function getPayoutStatus(status: OrderStatus): "paid" | "in-escrow" | "other" {

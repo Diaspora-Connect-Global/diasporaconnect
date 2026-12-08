@@ -20,9 +20,10 @@ import { OrderStatusPill } from "@/components/vendors/orders/OrderStatusPill";
 import { OrderToolbar } from "@/components/vendors/orders/OrderToolbar";
 
 const STATUS_FILTERS: { value: OrderStatus; key: string }[] = [
-  { value: "PENDING_PAYMENT", key: "awaitingPayment" },
-  { value: "PAYMENT_CONFIRMED", key: "paid" },
-  { value: "IN_PROGRESS", key: "inTransit" },
+  { value: "CREATED", key: "awaitingPayment" },
+  { value: "PAID", key: "paid" },
+  { value: "IN_PROGRESS", key: "inProgress" },
+  { value: "SHIPPED", key: "inTransit" },
   { value: "DELIVERED", key: "delivered" },
   { value: "COMPLETED", key: "completed" },
   { value: "CANCELLED", key: "cancelled" },

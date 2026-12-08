@@ -223,13 +223,13 @@ export default function OrderDetailsPage() {
               </div>
             </dl>
 
-            {["PAYMENT_CONFIRMED", "IN_PROGRESS"].includes(order.status ?? "") && (
+            {["PAID", "PAYMENT_CONFIRMED", "IN_PROGRESS", "SHIPPED"].includes(order.status ?? "") && (
               <div className="mt-5 flex gap-3 rounded-xl bg-surface-brand-light/40 p-4">
                 <ShieldCheck className="mt-0.5 size-5 shrink-0 text-text-brand" aria-hidden="true" />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-text-primary">{t("escrowTitle")}</p>
                   <p className="mt-0.5 text-sm text-text-secondary">
-                    {order.status === "PAYMENT_CONFIRMED" ? t("escrowPaid") : t("escrowInProgress")}
+                    {order.status === "PAID" || order.status === "PAYMENT_CONFIRMED" ? t("escrowPaid") : t("escrowInProgress")}
                   </p>
                 </div>
               </div>

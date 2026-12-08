@@ -117,6 +117,25 @@ export const GET_VENDOR_DASHBOARD = gql`
   }
 `;
 
+/**
+ * The caller's order figures from marketplace-service: orders in progress and
+ * completed earnings per currency (integer minor units, never summed across
+ * currencies). Kept apart from GET_VENDOR_DASHBOARD so a gateway that predates
+ * these fields only fails this query, never the dashboard.
+ */
+export const GET_VENDOR_EARNINGS = gql`
+  query GetVendorEarnings {
+    getVendorDashboard {
+      id
+      openOrders
+      earningsByCurrency {
+        currency
+        amountMinor
+      }
+    }
+  }
+`;
+
 /** Compliance / eligibility (canSell, canReceivePayout). Auth: Yes. */
 export const GET_VENDOR_ELIGIBILITY = gql`
   query GetVendorEligibility($vendorId: String) {

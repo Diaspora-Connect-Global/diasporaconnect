@@ -20,6 +20,7 @@ import {
 } from "@/components/vendors/shell";
 import { OrderList } from "@/components/vendors/orders/OrderList";
 import { OrderStatusPill } from "@/components/vendors/orders/OrderStatusPill";
+import { useVendorEarnings } from "@/components/vendors/useVendorEarnings";
 
 export default function OverviewPage() {
   const t = useTranslations("vendors.overview");
@@ -40,6 +41,7 @@ export default function OverviewPage() {
     variables: { limit: 5, offset: 0 },
   });
 
+  const figures = useVendorEarnings();
   const dashboard = dashboardData?.getVendorDashboard ?? null;
   const orders = useMemo(() => ordersData?.listVendorOrders?.items ?? [], [ordersData]);
   const { usersById: buyersById } = useCircleUsers(useMemo(() => orders.map((o) => o.buyerId), [orders]));
@@ -52,9 +54,27 @@ export default function OverviewPage() {
   const dashboardFailed = !dashboard;
   const dash = "—";
   const count = new Intl.NumberFormat(locale);
-  // The dashboard carries no currency, so earnings are a plain 2-decimal number (minor / 100).
-  const earnings = (minor: number) =>
+  // Older gateways carry no currency: a plain 2-decimal number (minor / 100).
+  const legacyEarnings = (minor: number) =>
     new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minor / 100);
+  // Earnings per currency, totalled in the viewer's Settings currency. If a rate is
+  // missing there is no total: each currency is listed instead of a mixed sum.
+  const { earnings } = figures;
+  const earningsValue = figures.available
+    ? earnings.total !== null
+      ? earnings.approximate
+        ? t("approxAmount", { amount: earnings.total })
+        : earnings.total
+      : earnings.converting
+        ? dash
+        : earnings.perCurrency.join(" · ")
+    : dashboard
+      ? legacyEarnings(dashboard.totalEarnings)
+      : dash;
+  const earningsCaption =
+    figures.available && earnings.approximate
+      ? t("earningsConverted", { amounts: earnings.perCurrency.join(", ") })
+      : t("earningsCaption");
 
   const stats = [
     {
@@ -68,15 +88,21 @@ export default function OverviewPage() {
       id: "orders",
       icon: PackageCheck,
       label: t("orders"),
-      value: dashboard ? count.format(dashboard.completedOrders) : dash,
-      caption: t("ordersCaption"),
+      // Orders in progress once the gateway reports them; completed orders before that.
+      value:
+        figures.openOrders !== null
+          ? count.format(figures.openOrders)
+          : dashboard
+            ? count.format(dashboard.completedOrders)
+            : dash,
+      caption: figures.openOrders !== null ? t("openOrdersCaption") : t("ordersCaption"),
     },
     {
       id: "earnings",
       icon: Coins,
       label: t("earnings"),
-      value: dashboard ? earnings(dashboard.totalEarnings) : dash,
-      caption: t("earningsCaption"),
+      value: earningsValue,
+      caption: earningsCaption,
     },
   ];
 

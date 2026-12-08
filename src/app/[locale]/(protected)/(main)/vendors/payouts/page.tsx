@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Landmark, ShieldCheck, Smartphone, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -47,8 +47,13 @@ import {
 import { PayoutAccountsList } from '@/components/vendors/payouts/PayoutAccountsList';
 import { PayoutHistory, type HistoryRow } from '@/components/vendors/payouts/PayoutHistory';
 import { majorToMinor } from '@/components/vendors/payouts/maskAccount';
+import { useVendorEarnings } from '@/components/vendors/useVendorEarnings';
+import { useAmountsInDisplayCurrency } from '@/hooks/useAmountsInDisplayCurrency';
+import { useDisplayCurrency } from '@/hooks/useDisplayCurrency';
+import { OPPORTUNITY_CURRENCIES } from '@/lib/opportunityDraft';
 
-const WITHDRAW_CURRENCIES = ['GHS', 'USD'] as const;
+/** Paid and not yet released (an order awaiting payment holds no money). */
+const ESCROW_STATUSES = new Set<string>(['PAID', 'PAYMENT_CONFIRMED', 'IN_PROGRESS', 'SHIPPED', 'DELIVERED']);
 const CHOICE_CARD =
   `${VENDOR_CARD} flex items-center gap-3 p-4 transition-colors hover:border-border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand`;
 
@@ -60,7 +65,8 @@ const PayoutsDashboard = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [payoutAmount, setPayoutAmount] = useState('');
   const [amountInvalid, setAmountInvalid] = useState(false);
-  const [currency, setCurrency] = useState<string>('GHS');
+  // null = not chosen yet: defaults to the Settings currency when funds are held in it.
+  const [chosenCurrency, setChosenCurrency] = useState<string | null>(null);
   const [isKycModalOpen, setIsKycModalOpen] = useState(false);
   const [isKycMandatory, setIsKycMandatory] = useState(true);
   const { data: vendorData, loading: vendorLoading } = useQuery<GetMyVendorResponse>(GET_MY_VENDOR);
@@ -76,7 +82,8 @@ const PayoutsDashboard = () => {
     error: escrowError,
     refetch: refetchEscrow,
   } = useQuery<ListVendorOrdersResponse>(LIST_VENDOR_ORDERS, {
-    variables: { status: 'IN_PROGRESS', limit: 100, offset: 0 },
+    // Every status that holds money in escrow: the query filters by one status only.
+    variables: { limit: 100, offset: 0 },
   });
   const {
     data: eligibilityData,
@@ -120,18 +127,43 @@ const PayoutsDashboard = () => {
   const totalPages = Math.max(1, Math.ceil(totalIntentCount / rowsPerPage));
 
   // Earnings and escrow come from queries that can fail: never show a fake 0.
-  // Integer minor units -> formatMinorExact (the single division by 100).
-  const earnings = dashboardData?.getVendorDashboard?.totalEarnings;
-  const earningsText =
-    typeof earnings === 'number' && Number.isSafeInteger(earnings) ? formatMinorExact(earnings, 'GHS', locale) : null;
+  // Money is shown in the viewer's Settings currency; each amount is still held and
+  // paid out in its own currency, listed under the total when it was converted.
+  const { currency: displayCurrency } = useDisplayCurrency();
+  const figures = useVendorEarnings();
+  const legacyEarnings = dashboardData?.getVendorDashboard?.totalEarnings;
+  const earningsText = figures.available
+    ? figures.earnings.total !== null
+      ? figures.earnings.approximate
+        ? t('approxAmount', { amount: figures.earnings.total })
+        : figures.earnings.total
+      : figures.earnings.converting
+        ? null
+        : figures.earnings.perCurrency.join(' · ')
+    : typeof legacyEarnings === 'number' && Number.isSafeInteger(legacyEarnings) && legacyEarnings === 0
+      ? formatMinorExact(0, displayCurrency, locale)
+      : null;
+  const earningsConverted = figures.available && figures.earnings.approximate;
 
   const escrowItems = escrowOrdersData?.listVendorOrders?.items;
-  const escrowByCurrency = new Map<string, number>();
-  for (const o of escrowItems ?? []) {
-    const c = (o.currency || 'GHS').toUpperCase();
-    escrowByCurrency.set(c, (escrowByCurrency.get(c) ?? 0) + (Number.isSafeInteger(o.totalAmount) ? o.totalAmount : 0));
-  }
-  const escrowRows = [...escrowByCurrency.entries()];
+  const escrowAmounts = useMemo(
+    () =>
+      (escrowItems ?? [])
+        .filter((o) => ESCROW_STATUSES.has(o.status) && !!o.currency && Number.isSafeInteger(o.totalAmount))
+        .map((o) => ({ currency: o.currency, amountMinor: o.totalAmount })),
+    [escrowItems],
+  );
+  const escrow = useAmountsInDisplayCurrency(escrowAmounts);
+
+  // A payout is made in a currency the funds are held in (no conversion at payout).
+  const withdrawCurrencies: string[] =
+    figures.currencies.length > 0 ? figures.currencies : [...OPPORTUNITY_CURRENCIES];
+  const currency =
+    chosenCurrency && withdrawCurrencies.includes(chosenCurrency)
+      ? chosenCurrency
+      : withdrawCurrencies.includes(displayCurrency)
+        ? displayCurrency
+        : withdrawCurrencies[0];
 
   const executePayout = async (vendorId: string, amountMinor: number, payoutCurrency: string) => {
     // amountMinor is already integer minor units (x100 applied once, in majorToMinor).
@@ -243,7 +275,11 @@ const PayoutsDashboard = () => {
               {t('loadFailed')} {retryLink(() => void refetchDashboard())}
             </p>
           ) : (
-            <p className="mt-1 text-xs text-text-secondary">{t('walletBalanceHint')}</p>
+            <p className="mt-1 text-xs text-text-secondary">
+              {earningsConverted
+                ? t('convertedHint', { amounts: figures.earnings.perCurrency.join(', ') })
+                : t('walletBalanceHint')}
+            </p>
           )}
         </div>
 
@@ -255,14 +291,23 @@ const PayoutsDashboard = () => {
             <p className="text-sm font-medium text-text-secondary">{t('escrowAccount')}</p>
           </div>
           <div className="mt-3 break-words">
-            {!escrowItems ? (
+            {!escrowItems || (escrow.converting && escrow.total === null) ? (
               <p className="text-2xl font-bold text-text-primary">—</p>
-            ) : escrowRows.length === 0 ? (
-              <p className="text-2xl font-bold text-text-primary">{formatMinorExact(0, 'GHS', locale)}</p>
+            ) : escrow.total !== null ? (
+              <>
+                <p className="text-2xl font-bold text-text-primary">
+                  {escrow.approximate ? t('approxAmount', { amount: escrow.total }) : escrow.total}
+                </p>
+                {escrow.approximate ? (
+                  <p className="mt-1 text-xs text-text-secondary">
+                    {t('convertedHint', { amounts: escrow.perCurrency.join(', ') })}
+                  </p>
+                ) : null}
+              </>
             ) : (
-              escrowRows.map(([cur, amt]) => (
-                <p key={cur} className="text-2xl font-bold text-text-primary">
-                  {formatMinorExact(amt, cur, locale)}
+              escrow.perCurrency.map((line) => (
+                <p key={line} className="text-2xl font-bold text-text-primary">
+                  {line}
                 </p>
               ))
             )}
@@ -304,10 +349,10 @@ const PayoutsDashboard = () => {
             <select
               id="payout-currency"
               value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
+              onChange={(e) => setChosenCurrency(e.target.value)}
               className={VENDOR_INPUT}
             >
-              {WITHDRAW_CURRENCIES.map((c) => (
+              {withdrawCurrencies.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
