@@ -88,7 +88,8 @@ export function CommunityRailRow({
           {typeName ? <span className="block truncate text-xs text-muted-foreground">{typeName}</span> : null}
         </span>
       </Link>
-      <DropdownMenu>
+      {/* Non-modal: "Leave" opens a dialog, and a modal menu closing underneath it can leave the page unclickable. */}
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
