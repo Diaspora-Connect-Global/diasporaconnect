@@ -213,7 +213,10 @@ export default function AddProductForm() {
     }
   };
 
-  const handleSaveDraft = () => run(() => toast.success(tForm("savedAsDraft")));
+  const handleSaveDraft = () =>
+    run(() => {
+      toast.success(tForm("savedAsDraft"));
+    });
 
   const handleSaveAndAddAnother = () =>
     run(() => {
