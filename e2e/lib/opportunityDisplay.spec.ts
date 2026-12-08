@@ -1,6 +1,6 @@
 /** Display rules for an opportunity (pure, no browser). */
 import { test, expect } from '@playwright/test';
-import { aboutText, daysUntil, externalHost, opportunityPhase, readableOwnerName, safeEmail, safeExternalUrl } from '../../src/lib/opportunityDisplay';
+import { aboutText, daysUntil, externalHost, isOpenListing, opportunityPhase, readableOwnerName, safeEmail, safeExternalUrl } from '../../src/lib/opportunityDisplay';
 
 const NOW = new Date('2026-11-03T10:00:00.000Z');
 const DAY = 86_400_000;
@@ -74,4 +74,20 @@ test('"About" is left out only when it repeats a short title', () => {
     expect(aboutText(long, long)).toBe(long);
     expect(aboutText('Finance officer', 'Keep the books.')).toBe('Keep the books.');
     expect(aboutText('Finance officer', '  ')).toBeNull();
+});
+
+test.describe('isOpenListing (the "latest" rails keep only open listings)', () => {
+  const now = new Date('2026-12-08T12:00:00Z');
+  test('keeps an open listing and one with no deadline', () => {
+    expect(isOpenListing({ status: 'PUBLISHED', deadline: '2026-12-30T00:00:00Z' }, now)).toBe(true);
+    expect(isOpenListing({ status: 'PUBLISHED', deadline: null }, now)).toBe(true);
+  });
+  test('drops a past-deadline listing even when its status still reads published', () => {
+    expect(isOpenListing({ status: 'PUBLISHED', deadline: '2026-11-27T00:00:00Z' }, now)).toBe(false);
+    expect(isOpenListing({ deadline: '2026-11-27T00:00:00Z' }, now)).toBe(false);
+  });
+  test('drops archived and closed listings', () => {
+    expect(isOpenListing({ status: 'ARCHIVED' }, now)).toBe(false);
+    expect(isOpenListing({ status: 'CLOSED', deadline: '2026-12-30T00:00:00Z' }, now)).toBe(false);
+  });
 });

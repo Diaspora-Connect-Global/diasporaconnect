@@ -100,6 +100,15 @@ export function opportunityPhase(o: { status?: string | null; closedAt?: string 
 /** Applications are no longer taken (closed by the poster, or archived). */
 export const isPhaseOver = (phase: OpportunityPhase): boolean => phase === 'closed' || phase === 'archived';
 
+/**
+ * True while the listing is still open to applicants (open or closing soon). The
+ * "latest" rails keep only these: a past-deadline, closed or archived listing is
+ * never offered as fresh, even if a stale cached read still carries it.
+ */
+export function isOpenListing(o: { status?: string | null; closedAt?: string | null; deadline?: string | null }, now: Date = new Date()): boolean {
+  return !isPhaseOver(opportunityPhase(o, now));
+}
+
 /** Text worth its own "About" block: the description, unless it says nothing beyond the title. */
 export function aboutText(title?: string | null, description?: string | null): string | null {
   const d = description?.trim();

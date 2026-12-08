@@ -14,6 +14,7 @@ import { getEventCoverImage, getEventLocationDisplay, type Event } from '@/servi
 import type { OpportunityItem, ProductItem, ServiceItem } from '@/hooks/redesign/useFreshListings';
 import { isEventCancelled, isEventOver } from '@/lib/eventTiming';
 import { compensationParts } from '@/lib/compensation';
+import { isPhaseOver, opportunityPhase } from '@/lib/opportunityDisplay';
 import type { MoreTone } from '@/components/more/moreLinks';
 
 const OPPORTUNITY_LOOK: Record<string, { icon: LucideIcon; tone: MoreTone }> = {
@@ -40,6 +41,10 @@ export function OpportunityCard({ item, testId }: { item: OpportunityItem; testI
   const tag = isRealEstate ? t('kinds.realEstate') : item.type && t.has(`opportunityTypes.${item.type}`) ? t(`opportunityTypes.${item.type}`) : t('kinds.opportunity');
   const place = item.location?.trim() || (item.deliveryMode === 'REMOTE' || item.deliveryMode === 'ONLINE' ? t('remote') : '');
   const deadline = item.deadline && !Number.isNaN(new Date(item.deadline).getTime()) ? new Date(item.deadline) : null;
+  // Defence in depth: the lists drop past listings, but if one reaches a card it reads as ended, never as open.
+  const phase = opportunityPhase(item, new Date());
+  const over = isPhaseOver(phase);
+  const tc = useTranslations('feed.opportunityCard');
   return (
     <MediaCard
       testId={testId}
@@ -60,7 +65,13 @@ export function OpportunityCard({ item, testId }: { item: OpportunityItem; testI
         </>
       }
       footer={
-        deadline ? <span className="text-xs font-medium text-muted-foreground">{t('closes', { date: format.dateTime(deadline, { dateStyle: 'medium' }) })}</span> : undefined
+        over ? (
+          <span className="text-xs font-medium text-muted-foreground">
+            {phase === 'archived' ? (deadline ? tc('ended', { date: format.dateTime(deadline, { dateStyle: 'medium' }) }) : tc('archived')) : tc('closed')}
+          </span>
+        ) : deadline ? (
+          <span className="text-xs font-medium text-muted-foreground">{t('closes', { date: format.dateTime(deadline, { dateStyle: 'medium' }) })}</span>
+        ) : undefined
       }
     />
   );

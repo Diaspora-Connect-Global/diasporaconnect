@@ -8,6 +8,7 @@ import { SectionHeader } from '@/components/redesign/SectionHeader';
 import { EventTile, JobCard, OpportunityCard, ProductCard, ServiceCard } from '@/components/redesign/ListingCards';
 import { useFeaturedProducts, useFeaturedServices, useOpportunities, type OpportunityItem, type OpportunitySortBy } from '@/hooks/redesign/useFreshListings';
 import { isEventOpen } from '@/lib/eventTiming';
+import { isOpenListing } from '@/lib/opportunityDisplay';
 import { LIST_EVENTS, getEventLocationDisplay, type Event, type ListEventsData } from '@/services/gql/events';
 import {
   RECOMMENDED_EVENTS,
@@ -217,7 +218,7 @@ export function useForYou(perKind: number, enabled: boolean, kinds: readonly For
         .filter((r): r is { event: Event; reasons?: string[] | null } => !!r?.event?.id && !!r.event.startAt && isEventOpen(r.event))
         .map((r) => ({ id: r.event.id, node: withReasons(<EventTile event={r.event} testId="discover-foryou-events" />, r.reasons) })),
       (opps.data?.recommendedOpportunities?.opportunities ?? [])
-        .filter((o): o is OpportunityItem & { reasons?: string[] | null } => !!o?.id && !!o.title)
+        .filter((o): o is OpportunityItem & { reasons?: string[] | null } => !!o?.id && !!o.title && isOpenListing(o))
         .map((o) => ({ id: o.id, node: withReasons(<OpportunityCard item={o} testId="discover-foryou-opportunities" />, o.reasons) })),
       (services.data?.recommendedMarketplaceServices?.services ?? [])
         .filter((s): s is NonNullable<typeof s> => !!s?.id && !!s.title)

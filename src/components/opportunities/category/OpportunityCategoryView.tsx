@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft, RefreshCw, SearchX } from 'lucide-react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { LIST_OPPORTUNITIES } from '@/services/gql/opportunities';
+import { isOpenListing } from '@/lib/opportunityDisplay';
 import type { OpportunityItem } from '@/hooks/redesign/useFreshListings';
 import { PageHero } from '@/components/redesign/PageHero';
 import { Section } from '@/components/redesign/Section';
@@ -95,7 +96,7 @@ function CategoryPage({ config }: { config: OpportunityCategoryConfig }) {
 
     const { data, previousData, loading, error, refetch } = useQuery<ListData>(LIST_OPPORTUNITIES, {
         variables: {
-            input: { category: config.apiCategory, offset: 0, limit, ...SORT_INPUT[sort], ...(type ? { type } : {}), ...(location ? { location } : {}) },
+            input: { category: config.apiCategory, status: 'PUBLISHED', offset: 0, limit, ...SORT_INPUT[sort], ...(type ? { type } : {}), ...(location ? { location } : {}) },
         },
         fetchPolicy: 'cache-first',
         context: { silentErrors: true },
@@ -104,7 +105,7 @@ function CategoryPage({ config }: { config: OpportunityCategoryConfig }) {
     const shownData = data ?? (limit > PAGE_SIZE ? previousData : undefined);
     const items = useMemo(() => {
         const seen = new Set<string>();
-        return (shownData?.listOpportunities?.opportunities ?? []).filter((o) => o && o.id && o.title && !seen.has(o.id) && !!seen.add(o.id));
+        return (shownData?.listOpportunities?.opportunities ?? []).filter((o) => o && o.id && o.title && isOpenListing(o) && !seen.has(o.id) && !!seen.add(o.id));
     }, [shownData]);
     const total = shownData?.listOpportunities?.total ?? 0;
     const initialLoading = loading && !shownData;

@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { useQuery } from '@apollo/client/react';
+import { isOpenListing } from '@/lib/opportunityDisplay';
 import { LIST_OPPORTUNITIES } from '@/services/gql/opportunities';
 import { REDESIGN_FEATURED_PRODUCTS, REDESIGN_FEATURED_SERVICES } from '@/services/gql/redesign';
 
@@ -20,6 +21,8 @@ export type OpportunityItem = {
   compensationMax?: number | null;
   compensationCurrency?: string | null;
   deadline?: string | null;
+  status?: string | null;
+  closedAt?: string | null;
   createdAt?: string | null;
   isSavedByCurrentUser?: boolean | null;
   owner?: { name?: string | null } | null;
@@ -37,12 +40,14 @@ export type OpportunitySortBy = 'CREATED_AT' | 'DEADLINE' | 'COMPENSATION' | 'RE
 /** Newest opportunities, optionally of one `type` / `category`. Every field read is null-guarded. */
 export function useOpportunities(input: { type?: string; category?: string; location?: string; searchTerm?: string; sortBy?: OpportunitySortBy; sortOrder?: 'ASC' | 'DESC'; limit: number }, skip = false) {
   const { data, loading } = useQuery<OppsData>(LIST_OPPORTUNITIES, {
-    variables: { input: { offset: 0, sortBy: 'CREATED_AT', sortOrder: 'DESC', ...input } },
+    // status PUBLISHED: only open listings are ever "latest" (the gateway forces it for non-admins too).
+    variables: { input: { offset: 0, sortBy: 'CREATED_AT', sortOrder: 'DESC', status: 'PUBLISHED', ...input } },
     fetchPolicy: 'cache-first',
     skip,
     ...SILENT,
   });
-  const items = useMemo(() => (data?.listOpportunities?.opportunities ?? []).filter((o) => o && o.id && o.title), [data]);
+  // Also drop past-deadline / closed / archived rows here: a stale cached read must not offer them as fresh.
+  const items = useMemo(() => (data?.listOpportunities?.opportunities ?? []).filter((o) => o && o.id && o.title && isOpenListing(o)), [data]);
   return { items, total: data?.listOpportunities?.total ?? 0, loading: loading && !data };
 }
 

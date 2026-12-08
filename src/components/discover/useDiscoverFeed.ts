@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApolloClient } from '@apollo/client/react';
 import type { OpportunityItem, ProductItem, ServiceItem } from '@/hooks/redesign/useFreshListings';
+import { isOpenListing } from '@/lib/opportunityDisplay';
 import { LIST_OPPORTUNITIES } from '@/services/gql/opportunities';
 import { LIST_EVENTS, getEventLocationDisplay, type Event, type ListEventsData } from '@/services/gql/events';
 import { SEARCH_MARKETPLACE_SERVICES, SEARCH_PRODUCTS } from '@/services/gql/marketplace';
@@ -91,11 +92,11 @@ export function useDiscoverFeed(categories: readonly DiscoverCategoryKey[], loca
           if (offset === null) return { items: [] as OpportunityItem[], next: null as number | null };
           const { data } = await client.query<{ listOpportunities?: { opportunities?: (OpportunityItem | null)[] | null } | null }>({
             query: LIST_OPPORTUNITIES,
-            variables: { input: { ...(spec.type ? { type: spec.type } : {}), ...(spec.category ? { category: spec.category } : {}), location: location || undefined, limit: FEED_PAGE, offset, ...sortInput } },
+            variables: { input: { status: 'PUBLISHED', ...(spec.type ? { type: spec.type } : {}), ...(spec.category ? { category: spec.category } : {}), location: location || undefined, limit: FEED_PAGE, offset, ...sortInput } },
             fetchPolicy: 'cache-first',
             context: SILENT,
           });
-          const rows = (data?.listOpportunities?.opportunities ?? []).filter((o): o is OpportunityItem => !!o?.id && !!o.title);
+          const rows = (data?.listOpportunities?.opportunities ?? []).filter((o): o is OpportunityItem => !!o?.id && !!o.title && isOpenListing(o));
           return { items: rows, next: rows.length < FEED_PAGE ? null : offset + FEED_PAGE };
         }),
       );
