@@ -3267,6 +3267,13 @@
       "goToDashboard": "Go to dashboard",
       "listProduct": "List product",
       "listService": "List service"
+    },
+    "shell": {
+      "title": "Seller dashboard",
+      "subtitle": "Your shop, orders and payouts in one place",
+      "navLabel": "Seller dashboard sections",
+      "addProduct": "Add product",
+      "addService": "Add service"
     }
   },
   "search": {

@@ -3,20 +3,24 @@
 import { useEffect } from "react";
 import { useQuery } from "@apollo/client/react";
 import { useLocale } from "next-intl";
-import { usePathname, useRouter } from "next/navigation";
-import VendorSidebar from "./VendorSideBar";
+import { useRouter } from "next/navigation";
 import { GET_MY_VENDOR } from "@/services/gql/vendor";
 import type { GetMyVendorResponse } from "@/services/gql/types/vendor";
 import { handleVendorError } from "@/lib/vendor-error-mapper";
-import LoadingScreen from "@/components/custom/LoadingScreen";
+import PageLoader from "@/components/custom/PageLoader";
+import { VendorFrame } from "@/components/vendors/shell";
 
+/**
+ * The vendor workspace sits inside the app's main shell (header + bottom nav),
+ * like every other redesigned section; it used to draw its own header and
+ * sidebar. Only sellers get in: anyone without a vendor goes to /becomeavendor.
+ */
 export default function VendorLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
   const locale = useLocale();
   const { data, loading, error } = useQuery<GetMyVendorResponse>(GET_MY_VENDOR);
 
@@ -31,21 +35,11 @@ export default function VendorLayout({
     }
   }, [data, error, loading, locale, router]);
 
-  // The vendor workspace has no app shell of its own until this resolves, so it
-  // uses the one boot loader (was untranslated "Loading vendor workspace..."
-  // text). Also covers the moment before the becomeavendor redirect lands.
+  // The main shell is already on screen, so this is the page loader, not the
+  // full-screen boot loader. Also covers the moment before the redirect lands.
   if (loading || !data?.getMyVendor) {
-    return <LoadingScreen />;
+    return <PageLoader />;
   }
 
-  // Prevent flashing protected vendor pages if redirect has not happened yet.
-  if (!pathname.startsWith(`/${locale}/vendors`)) {
-    return null;
-  }
-
-  return (
-    <div className="md:overflow-hidden">
-      <VendorSidebar>{children}</VendorSidebar>
-    </div>
-  );
+  return <VendorFrame storeName={data.getMyVendor.displayName}>{children}</VendorFrame>;
 }

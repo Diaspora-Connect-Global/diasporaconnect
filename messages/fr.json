@@ -2963,6 +2963,13 @@
       "goToDashboard": "Aller au tableau de bord",
       "listProduct": "Publier le produit",
       "listService": "Publier le service"
+    },
+    "shell": {
+      "title": "Tableau de bord vendeur",
+      "subtitle": "Votre boutique, vos commandes et vos versements au même endroit",
+      "navLabel": "Sections du tableau de bord vendeur",
+      "addProduct": "Ajouter un produit",
+      "addService": "Ajouter un service"
     }
   },
   "common": {

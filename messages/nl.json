@@ -3267,6 +3267,13 @@
       "goToDashboard": "Naar dashboard",
       "listProduct": "Product plaatsen",
       "listService": "Dienst plaatsen"
+    },
+    "shell": {
+      "title": "Verkopersdashboard",
+      "subtitle": "Je winkel, bestellingen en uitbetalingen op één plek",
+      "navLabel": "Onderdelen van het verkopersdashboard",
+      "addProduct": "Product toevoegen",
+      "addService": "Dienst toevoegen"
     }
   },
   "search": {
