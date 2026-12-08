@@ -1,27 +1,41 @@
 "use client";
 import React, { useMemo, useState } from "react";
-import { useTranslations } from 'next-intl';
-import { circleUserDisplayName, useCircleUsers } from '@/hooks/useCircleUsers';
-import { ButtonType3 } from '@/components/custom/button';
+import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery } from "@apollo/client/react";
+import { toast } from "sonner";
+import { Receipt } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { circleUserDisplayName, useCircleUsers } from "@/hooks/useCircleUsers";
 import { LIST_VENDOR_ORDERS } from "@/services/gql/vendor";
 import type { ListVendorOrdersResponse, OrderStatus } from "@/services/gql/types/vendor";
 import { CONFIRM_ORDER_DELIVERY } from "@/services/gql/marketplace";
 import type { ConfirmOrderDeliveryResponse } from "@/services/gql/types/marketplace";
-import { toast } from "sonner";
+import { formatMinorExact } from "@/lib/compensation";
 import PageLoader from "@/components/custom/PageLoader";
+import { EmptyState, ErrorState } from "@/components/feedback";
+import { VENDOR_BTN_PRIMARY, VENDOR_CARD, VENDOR_INPUT, VENDOR_LINK, VendorScreenHeading } from "@/components/vendors/shell";
+import { OrderList } from "@/components/vendors/orders/OrderList";
+import { OrderPager } from "@/components/vendors/orders/OrderPager";
+import { OrderStatusPill } from "@/components/vendors/orders/OrderStatusPill";
+import { OrderToolbar } from "@/components/vendors/orders/OrderToolbar";
 
-interface Order {
-  id: string;
-  date: string;
-  customer: string;
-  amount: string;
-  delivery: OrderStatus;
-  action: string;
-}
+const STATUS_FILTERS: { value: OrderStatus; key: string }[] = [
+  { value: "PENDING_PAYMENT", key: "awaitingPayment" },
+  { value: "PAYMENT_CONFIRMED", key: "paid" },
+  { value: "IN_PROGRESS", key: "inTransit" },
+  { value: "DELIVERED", key: "delivered" },
+  { value: "COMPLETED", key: "completed" },
+  { value: "CANCELLED", key: "cancelled" },
+  { value: "DISPUTED", key: "disputed" },
+  { value: "REFUNDED", key: "refunded" },
+];
 
 export default function OrdersPage() {
-  const t = useTranslations('vendors.orders');
+  const t = useTranslations("vendors.orders");
+  const tCommon = useTranslations("common");
+  const tIdentity = useTranslations("common.identity");
+  const tShell = useTranslations("vendors.shell");
+  const locale = useLocale();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [deliveryFilter, setDeliveryFilter] = useState<string>("all");
   const [rowsPerPage, setRowsPerPage] = useState<number>(10);
@@ -29,322 +43,174 @@ export default function OrdersPage() {
   const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null);
   const [optimisticStatuses, setOptimisticStatuses] = useState<Record<string, OrderStatus>>({});
   const offset = (currentPage - 1) * rowsPerPage;
-  const { data, loading, refetch } = useQuery<ListVendorOrdersResponse>(LIST_VENDOR_ORDERS, {
+  const { data, loading, error, refetch } = useQuery<ListVendorOrdersResponse>(LIST_VENDOR_ORDERS, {
     variables: {
       status: deliveryFilter === "all" ? undefined : deliveryFilter,
       limit: rowsPerPage,
       offset,
     },
   });
-  const [confirmOrderDelivery] = useMutation<ConfirmOrderDeliveryResponse>(
-    CONFIRM_ORDER_DELIVERY
-  );
+  const [confirmOrderDelivery] = useMutation<ConfirmOrderDeliveryResponse>(CONFIRM_ORDER_DELIVERY);
+
+  const items = useMemo(() => data?.listVendorOrders?.items ?? [], [data]);
+  const { usersById: buyersById } = useCircleUsers(useMemo(() => items.map((o) => o.buyerId), [items]));
 
   const canConfirmDelivery = (status: OrderStatus): boolean => status === "IN_PROGRESS";
 
   const handleConfirmDelivery = async (orderId: string) => {
-    if (confirmingOrderId) {
-      return;
-    }
+    if (confirmingOrderId) return;
 
-    const previousStatus = allOrders.find((order) => order.id === orderId)?.delivery;
-    if (!previousStatus || !canConfirmDelivery(previousStatus)) {
-      return;
-    }
+    const previousStatus = items.find((order) => order.id === orderId)?.status;
+    const current = optimisticStatuses[orderId] ?? previousStatus;
+    if (!previousStatus || !current || !canConfirmDelivery(current)) return;
 
     setConfirmingOrderId(orderId);
     setOptimisticStatuses((prev) => ({ ...prev, [orderId]: "DELIVERED" }));
 
     try {
-      const { data: mutationData } = await confirmOrderDelivery({
-        variables: { order_id: orderId },
-      });
-
-      const result = mutationData?.confirmOrderDelivery;
-      if (!result?.success) {
+      const res = await confirmOrderDelivery({ variables: { order_id: orderId } });
+      const result = res.data?.confirmOrderDelivery;
+      const failed = !result?.success || Boolean((res as { error?: unknown }).error);
+      if (failed) {
         setOptimisticStatuses((prev) => ({ ...prev, [orderId]: previousStatus }));
-        toast.error(result?.message || "Failed to confirm delivery");
+        toast.error(result?.message || t("confirmFailed"));
         return;
       }
 
-      toast.success(result.message || "Delivery confirmed");
+      toast.success(result.message || t("deliveryConfirmed"));
       await refetch();
-    } catch (error) {
+    } catch (err) {
       setOptimisticStatuses((prev) => ({ ...prev, [orderId]: previousStatus }));
-      toast.error(error instanceof Error ? error.message : "Failed to confirm delivery");
+      toast.error(err instanceof Error ? err.message : t("confirmFailed"));
     } finally {
       setConfirmingOrderId(null);
     }
   };
 
-  const getLocalizedStatus = (status: OrderStatus): string => {
-    switch (status) {
-      case "DELIVERED":
-        return t('delivered');
-      case "PENDING_PAYMENT":
-      case "PAYMENT_CONFIRMED":
-        return t('pending');
-      case "IN_PROGRESS":
-        return t('inTransit');
-      case "COMPLETED":
-        return t('completed');
-      case "CANCELLED":
-        return t('cancelled');
-      case "DISPUTED":
-        return t('disputed');
-      case "REFUNDED":
-        return t('refunded');
-      default:
-        return status;
-    }
-  };
-
-  const getLocalizedAction = (action: string): string => {
-    switch (action) {
-      case "View order":
-        return t('viewOrder');
-      case "Process order":
-        return t('processOrder');
-      case "Track order":
-        return t('trackOrder');
-      default:
-        return action;
-    }
-  };
-
-  // Customers are shown by name, resolved from their profiles — never by id.
-  const tIdentity = useTranslations('common.identity');
-  const unknownCustomer = tIdentity('unknownUser');
-  const { usersById: buyersById } = useCircleUsers(
-    useMemo(() => (data?.listVendorOrders.items ?? []).map((o) => o.buyerId), [data])
-  );
-
-  const allOrders: Order[] = useMemo(
-    () =>
-      (data?.listVendorOrders.items ?? []).map((order) => ({
+  const rows = useMemo(() => {
+    const needle = searchQuery.trim().toLowerCase();
+    return items
+      .map((order) => ({
         id: order.id,
-        date: new Date(order.createdAt).toLocaleDateString(),
-        customer: circleUserDisplayName(buyersById[order.buyerId], unknownCustomer),
-        amount: `${order.currency} ${(order.totalAmount / 100).toFixed(2)}`,
-        delivery: optimisticStatuses[order.id] ?? order.status,
-        action: "View order",
-      })),
-    [data, optimisticStatuses, buyersById, unknownCustomer]
-  );
+        status: optimisticStatuses[order.id] ?? order.status,
+        date: new Date(order.createdAt).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" }),
+        customer: circleUserDisplayName(buyersById[order.buyerId], tIdentity("unknownUser")),
+        amount: formatMinorExact(order.totalAmount, order.currency, locale),
+      }))
+      .filter((r) => !needle || r.customer.toLowerCase().includes(needle));
+  }, [items, optimisticStatuses, buyersById, tIdentity, locale, searchQuery]);
 
-  const getDeliveryStatusColor = (status: OrderStatus): string => {
-    switch (status) {
-      case "DELIVERED":
-        return "text-text-success";
-      case "PENDING_PAYMENT":
-      case "PAYMENT_CONFIRMED":
-        return "text-text-warning";
-      case "IN_PROGRESS":
-        return "text-text-brand";
-      case "COMPLETED":
-        return "text-text-success";
-      case "CANCELLED":
-      case "DISPUTED":
-        return "text-text-danger";
-      case "REFUNDED":
-        return "text-text-tertiary";
-      default:
-        return "text-text-secondary";
-    }
-  };
-
-  const filteredOrders = useMemo(() => {
-    return allOrders.filter((order) => {
-      const matchesSearch = order.id
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase());
-
-      const matchesDelivery =
-        deliveryFilter === "all" ||
-        order.delivery === deliveryFilter;
-
-      return matchesSearch && matchesDelivery;
-    });
-  }, [allOrders, searchQuery, deliveryFilter]);
-
-  const totalCount = data?.listVendorOrders.totalCount ?? 0;
+  const totalCount = data?.listVendorOrders?.totalCount ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalCount / rowsPerPage));
 
   if (loading && !data) {
     return <PageLoader />;
   }
 
+  const listRows = rows.map((r) => ({
+    id: r.id,
+    date: r.date,
+    customer: r.customer,
+    amount: r.amount,
+    badge: <OrderStatusPill status={r.status} />,
+    action: canConfirmDelivery(r.status) ? (
+      <button
+        type="button"
+        disabled={confirmingOrderId === r.id}
+        onClick={() => void handleConfirmDelivery(r.id)}
+        className={`${VENDOR_LINK} min-h-9 disabled:cursor-not-allowed disabled:opacity-60`}
+      >
+        {confirmingOrderId === r.id ? t("confirming") : t("confirmDelivery")}
+      </button>
+    ) : undefined,
+  }));
+
+  const filtered = deliveryFilter !== "all" || searchQuery.trim() !== "";
+
   return (
-    <div className="p-0 md:p-8">
-      <h1 className="text-2xl font-semibold text-text-primary mb-6">{t('title')}</h1>
+    <div className="space-y-6">
+      <VendorScreenHeading title={t("title")} subtitle={t("subtitle")} />
 
-      {/* Search and Filters */}
-      <div className="flex flex-wrap items-center gap-3 md:gap-4 mb-6">
-        <div className="flex-1 min-w-[12rem] relative">
-          <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-tertiary"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setSearchQuery(e.target.value)
-            }
-            placeholder={t('searchPlaceholder')}
-            className="w-full pl-10 pr-4 py-2 min-h-10 border border-border-subtle rounded-lg text-base sm:text-sm bg-surface-default text-text-primary focus:outline-none focus:ring-2 focus:ring-border-brand focus:border-transparent"
-          />
-        </div>
-
+      <OrderToolbar
+        search={searchQuery}
+        onSearch={setSearchQuery}
+        placeholder={t("searchPlaceholder")}
+      >
         <select
           value={deliveryFilter}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+          onChange={(e) => {
             setDeliveryFilter(e.target.value);
             setCurrentPage(1);
           }}
-          className="px-4 py-2 min-h-10 border border-border-subtle rounded-lg text-base sm:text-sm bg-surface-default text-text-primary focus:outline-none focus:ring-2 focus:ring-border-brand"
-          aria-label={t('deliveryStatus')}
+          className={`${VENDOR_INPUT} !w-auto`}
+          aria-label={t("deliveryStatus")}
         >
-          <option value="all">{t('deliveryStatus')}</option>
-          <option value="DELIVERED">{t('delivered')}</option>
-          <option value="PENDING_PAYMENT">{t('pending')}</option>
-          <option value="PAYMENT_CONFIRMED">{t('pending')}</option>
-          <option value="IN_PROGRESS">{t('inTransit')}</option>
-          <option value="COMPLETED">{t('completed')}</option>
-          <option value="CANCELLED">{t('cancelled')}</option>
-          <option value="DISPUTED">{t('disputed')}</option>
-          <option value="REFUNDED">{t('refunded')}</option>
+          <option value="all">{t("allStatuses")}</option>
+          {STATUS_FILTERS.map((s) => (
+            <option key={s.value} value={s.value}>
+              {t(s.key)}
+            </option>
+          ))}
         </select>
-      </div>
+      </OrderToolbar>
 
-      {/* Table */}
-      <div className="bg-surface-default rounded-xl border border-border-subtle overflow-hidden">
-        <div className="overflow-x-auto">
-        <table className="w-full min-w-[40rem]">
-          <thead className="bg-surface-subtle">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">
-                {t('orderNumber')}
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">
-                {t('date')}
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">
-                {t('customer')}
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">
-                {t('amount')}
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">
-                {t('delivery')}
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase">
-                {t('actions')}
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {filteredOrders.length > 0 ? (
-              filteredOrders.map((order) => (
-                <tr key={order.id} className="border-t border-border-subtle hover:bg-surface-subtle">
-                  <td className="px-4 md:px-6 py-4 break-words">{order.id}</td>
-                  <td className="px-4 md:px-6 py-4 break-words">{order.date}</td>
-                  <td className="px-4 md:px-6 py-4 break-words">{order.customer}</td>
-                  <td className="px-4 md:px-6 py-4 break-words">{order.amount}</td>
-                  <td className="px-6 py-4">
-                    <span
-                      className={`text-sm font-medium ${getDeliveryStatusColor(
-                        order.delivery
-                      )}`}
-                    >
-                      {getLocalizedStatus(order.delivery)}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4">
-                    {canConfirmDelivery(order.delivery) ? (
-                      <ButtonType3
-                        disabled={confirmingOrderId === order.id}
-                        onClick={() => handleConfirmDelivery(order.id)}
-                        className="text-text-brand hover:underline border-0 bg-transparent p-0 min-w-0 disabled:opacity-50"
-                      >
-                        {confirmingOrderId === order.id ? "Confirming..." : "Confirm delivery"}
-                      </ButtonType3>
-                    ) : (
-                      <ButtonType3 className="text-text-brand hover:underline border-0 bg-transparent p-0 min-w-0">
-                        {getLocalizedAction(order.action)}
-                      </ButtonType3>
-                    )}
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={6} className="px-6 py-8 text-center text-text-secondary">
-                  {t('noOrdersFound')}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+      {error && !data ? (
+        <div className={VENDOR_CARD}>
+          <ErrorState
+            size="sm"
+            title={t("loadFailedTitle")}
+            description={t("loadFailedDescription")}
+            retryLabel={t("retry")}
+            onRetry={() => void refetch()}
+          />
         </div>
-
-        {/* Pagination */}
-        <div className="flex flex-wrap gap-3 justify-between items-center px-4 md:px-6 py-4 border-t">
-          <div className="flex gap-2 items-center">
-            <span>{t('rowsPerPage')}</span>
-            <select
-              value={rowsPerPage}
-              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                setRowsPerPage(Number(e.target.value));
-                setCurrentPage(1);
-              }}
-              className="border border-border-subtle bg-surface-default text-text-primary px-2 py-1 rounded"
-            >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-            </select>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <ButtonType3
-              disabled={currentPage === 1}
-              onClick={() =>
-                setCurrentPage((p) => Math.max(1, p - 1))
-              }
-              className="px-2 py-1 border rounded disabled:opacity-50"
-            >
-              {t('prev')}
-            </ButtonType3>
-
-            <span>
-              {t('page', { current: currentPage, total: totalPages })}
-            </span>
-
-            <ButtonType3
-              disabled={currentPage === totalPages}
-              onClick={() =>
-                setCurrentPage((p) => Math.min(totalPages, p + 1))
-              }
-              className="px-2 py-1 border rounded disabled:opacity-50"
-            >
-              {t('next')}
-            </ButtonType3>
-          </div>
+      ) : listRows.length > 0 ? (
+        <>
+          <OrderList
+            rows={listRows}
+            labels={{
+              customer: t("customer"),
+              date: t("date"),
+              amount: t("amount"),
+              status: t("status"),
+              actions: t("actions"),
+              viewOrder: t("viewOrder"),
+            }}
+          />
+          <OrderPager
+            rowsPerPage={rowsPerPage}
+            onRowsPerPage={(n) => {
+              setRowsPerPage(n);
+              setCurrentPage(1);
+            }}
+            page={currentPage}
+            totalPages={totalPages}
+            onPage={setCurrentPage}
+            labels={{
+              rowsPerPage: t("rowsPerPage"),
+              page: t("page", { current: currentPage, total: totalPages }),
+              previous: tCommon("previousPage"),
+              next: tCommon("nextPage"),
+            }}
+          />
+        </>
+      ) : (
+        <div className={VENDOR_CARD}>
+          <EmptyState
+            icon={Receipt}
+            size="sm"
+            title={t("noOrdersFound")}
+            description={filtered ? t("noOrdersFiltered") : t("noOrdersDescription")}
+            action={
+              filtered ? undefined : (
+                <Link href="/vendors/products/add-product" prefetch={false} className={VENDOR_BTN_PRIMARY}>
+                  {tShell("addProduct")}
+                </Link>
+              )
+            }
+          />
         </div>
-      </div>
+      )}
     </div>
   );
 }
