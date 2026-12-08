@@ -3,12 +3,20 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery } from "@apollo/client/react";
+import { Package, X } from "lucide-react";
 import { toast } from "sonner";
 import { UPDATE_PRODUCT, LIST_VENDOR_PRODUCTS } from "@/services/gql/vendor";
 import { GET_PRODUCT } from "@/services/gql/marketplace";
 import type { GetProductResponse } from "@/services/gql/types/marketplace";
 import { handleVendorError } from "@/lib/vendor-error-mapper";
+import { cn } from "@/lib/utils";
 import PageLoader from "@/components/custom/PageLoader";
+import { EmptyState, ErrorState } from "@/components/feedback";
+import { Link } from "@/i18n/navigation";
+import { VENDOR_BTN_PRIMARY, VENDOR_BTN_SECONDARY, VENDOR_INPUT, VendorScreenHeading } from "@/components/vendors/shell";
+import { BackLink, Field, FormSection, mutationRefusal } from "@/components/vendors/catalog";
+
+type FieldErrors = Partial<Record<"title" | "description" | "price" | "inventory", string>>;
 
 export default function EditProductPage() {
   const params = useParams();
@@ -17,6 +25,7 @@ export default function EditProductPage() {
   const locale = useLocale();
   const t = useTranslations("vendors.products");
   const tForm = useTranslations("vendors.products.form");
+  const tCommon = useTranslations("common");
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -25,8 +34,9 @@ export default function EditProductPage() {
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
   const [ready, setReady] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
 
-  const { data, loading: fetching } = useQuery<GetProductResponse>(GET_PRODUCT, {
+  const { data, loading: fetching, error, refetch } = useQuery<GetProductResponse>(GET_PRODUCT, {
     variables: { product_id: productId },
     skip: !productId,
     fetchPolicy: "network-only",
@@ -37,6 +47,7 @@ export default function EditProductPage() {
     if (p && !ready) {
       setTitle(p.title ?? "");
       setDescription(p.description ?? "");
+      // Minor units on the wire -> major units for the input: divided exactly once, here.
       setPrice(((p.price ?? 0) / 100).toFixed(2));
       setInventoryCount(String(p.inventory_count ?? ""));
       setTags(p.tags ?? []);
@@ -44,9 +55,7 @@ export default function EditProductPage() {
     }
   }, [data, ready]);
 
-  const [updateProduct, { loading: saving }] = useMutation<{ updateProduct: boolean }>(
-    UPDATE_PRODUCT
-  );
+  const [updateProduct, { loading: saving }] = useMutation<{ updateProduct: boolean }>(UPDATE_PRODUCT);
 
   const addTag = () => {
     const val = tagInput.trim();
@@ -54,20 +63,26 @@ export default function EditProductPage() {
     setTagInput("");
   };
 
-  const removeTag = (tag: string) => setTags((prev) => prev.filter((t) => t !== tag));
+  const removeTag = (tag: string) => setTags((prev) => prev.filter((x) => x !== tag));
+
+  const clear = (key: keyof FieldErrors) => setErrors((prev) => ({ ...prev, [key]: undefined }));
 
   const handleSave = async () => {
-    if (!title.trim() || !description.trim() || !price || !inventoryCount) {
-      toast.error("Please fill in all required fields");
-      return;
-    }
+    const next: FieldErrors = {};
+    if (!title.trim()) next.title = tForm("nameRequired");
+    if (!description.trim()) next.description = tForm("descriptionRequired");
+    if (!inventoryCount) next.inventory = tForm("quantityRequired");
+    // Major units typed by the seller -> integer minor units, converted exactly once, here.
     const priceMinor = Math.round(Number(price) * 100);
-    if (!Number.isFinite(priceMinor) || priceMinor <= 0) {
-      toast.error("Enter a valid price");
+    if (!price) next.price = tForm("priceRequired");
+    else if (!Number.isFinite(priceMinor) || priceMinor <= 0) next.price = tForm("priceInvalid");
+    setErrors(next);
+    if (Object.keys(next).length > 0) {
+      toast.error(tForm("completeRequired"));
       return;
     }
     try {
-      const { data: mutData } = await updateProduct({
+      const result = await updateProduct({
         variables: {
           productId,
           title: title.trim(),
@@ -78,14 +93,15 @@ export default function EditProductPage() {
         },
         refetchQueries: [{ query: LIST_VENDOR_PRODUCTS }],
       });
-      if (!mutData?.updateProduct) {
-        toast.error("Failed to update product");
+      const refusal = mutationRefusal(result, (d) => d.updateProduct);
+      if (refusal) {
+        handleVendorError({ error: refusal, locale, router });
         return;
       }
-      toast.success("Product updated");
+      toast.success(tForm("updated"));
       router.push(`/${locale}/vendors/products`);
-    } catch (error) {
-      handleVendorError({ error, locale, router });
+    } catch (err) {
+      handleVendorError({ error: err, locale, router });
     }
   };
 
@@ -93,128 +109,161 @@ export default function EditProductPage() {
     return <PageLoader />;
   }
 
-  if (!data?.getProduct?.product && !fetching) {
+  if (error && !data) {
     return (
-      <div className="p-8">
-        <p className="text-text-danger">Product not found.</p>
-      </div>
+      <ErrorState
+        title={t("loadError")}
+        description={t("loadErrorHint")}
+        retryLabel={t("retry")}
+        onRetry={() => {
+          void refetch();
+        }}
+      />
     );
   }
 
+  if (!data?.getProduct?.product && !fetching) {
+    return (
+      <EmptyState
+        icon={Package}
+        title={tForm("notFound")}
+        action={
+          <Link href="/vendors/products" className={VENDOR_BTN_SECONDARY}>
+            {tForm("backToProducts")}
+          </Link>
+        }
+      />
+    );
+  }
+
+  const currency = data?.getProduct?.product?.currency;
+
   return (
-    <div className="p-0 md:p-8 max-w-3xl">
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm text-text-secondary mb-6">
-        <button onClick={() => router.push(`/${locale}/vendors/products`)} className="hover:text-text-primary">
-          {t("title")}
-        </button>
-        <span>›</span>
-        <span className="text-text-primary">{t("editProduct") || "Edit product"}</span>
-      </div>
+    <div className="mx-auto w-full max-w-3xl space-y-6">
+      <VendorScreenHeading
+        back={<BackLink href="/vendors/products" label={tForm("backToProducts")} />}
+        title={t("editProduct")}
+      />
 
-      <h1 className="text-xl sm:text-2xl font-semibold text-text-primary mb-8 break-words">{t("editProduct") || "Edit product"}</h1>
-
-      <div className="bg-surface-default rounded-xl border border-border-subtle p-4 sm:p-6 space-y-6">
-        {/* Title */}
-        <div>
-          <label className="block text-sm font-medium text-text-primary mb-2">
-            {tForm("productName") || "Product name"} <span className="text-text-danger">*</span>
-          </label>
+      <FormSection title={tForm("detailsTitle")}>
+        <Field id="edit-title" label={tForm("productName")} error={errors.title}>
           <input
+            id="edit-title"
             type="text"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="w-full px-4 py-3 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand bg-surface-default"
+            onChange={(e) => {
+              setTitle(e.target.value);
+              clear("title");
+            }}
+            aria-invalid={Boolean(errors.title)}
+            aria-describedby={errors.title ? "edit-title-error" : undefined}
+            className={VENDOR_INPUT}
           />
-        </div>
-
-        {/* Description */}
-        <div>
-          <label className="block text-sm font-medium text-text-primary mb-2">
-            {tForm("description") || "Description"} <span className="text-text-danger">*</span>
-          </label>
+        </Field>
+        <Field id="edit-description" label={tForm("description")} error={errors.description}>
           <textarea
+            id="edit-description"
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={(e) => {
+              setDescription(e.target.value);
+              clear("description");
+            }}
             rows={4}
-            className="w-full px-4 py-3 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand bg-surface-default resize-none"
+            aria-invalid={Boolean(errors.description)}
+            aria-describedby={errors.description ? "edit-description-error" : undefined}
+            className={cn(VENDOR_INPUT, "resize-none")}
           />
-        </div>
+        </Field>
+      </FormSection>
 
-        {/* Price and Inventory */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-text-primary mb-2">
-              {tForm("price") || "Price (GHS)"} <span className="text-text-danger">*</span>
-            </label>
+      <FormSection title={tForm("pricingTitle")}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field id="edit-price" label={currency ? tForm("priceWithCurrency", { currency }) : tForm("price")} error={errors.price}>
             <input
+              id="edit-price"
               type="number"
+              inputMode="decimal"
               min="0"
               step="0.01"
               value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              className="w-full px-4 py-3 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand bg-surface-default"
+              onChange={(e) => {
+                setPrice(e.target.value);
+                clear("price");
+              }}
+              aria-invalid={Boolean(errors.price)}
+              aria-describedby={errors.price ? "edit-price-error" : undefined}
+              className={VENDOR_INPUT}
             />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-text-primary mb-2">
-              {tForm("quantity") || "Inventory count"} <span className="text-text-danger">*</span>
-            </label>
+          </Field>
+          <Field id="edit-inventory" label={tForm("quantity")} error={errors.inventory}>
             <input
+              id="edit-inventory"
               type="number"
+              inputMode="numeric"
               min="0"
               step="1"
               value={inventoryCount}
-              onChange={(e) => setInventoryCount(e.target.value)}
-              className="w-full px-4 py-3 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand bg-surface-default"
+              onChange={(e) => {
+                setInventoryCount(e.target.value);
+                clear("inventory");
+              }}
+              aria-invalid={Boolean(errors.inventory)}
+              aria-describedby={errors.inventory ? "edit-inventory-error" : undefined}
+              className={VENDOR_INPUT}
             />
-          </div>
+          </Field>
         </div>
+      </FormSection>
 
-        {/* Tags */}
-        <div>
-          <label className="block text-sm font-medium text-text-primary mb-2">Tags</label>
-          <div className="flex gap-2 mb-2 flex-wrap">
+      <FormSection title={tForm("tags")}>
+        {tags.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
             {tags.map((tag) => (
-              <span key={tag} className="inline-flex items-center gap-1 px-3 py-1 bg-surface-subtle rounded-full text-sm text-text-primary">
-                {tag}
-                <button onClick={() => removeTag(tag)} className="text-text-tertiary hover:text-text-danger ml-1 leading-none">×</button>
-              </span>
+              <li
+                key={tag}
+                className="inline-flex max-w-full items-center gap-1 rounded-full bg-surface-subtle py-1 pl-3 pr-1 text-sm text-text-primary"
+              >
+                <span className="min-w-0 break-words">{tag}</span>
+                <button
+                  type="button"
+                  onClick={() => removeTag(tag)}
+                  className="grid size-6 shrink-0 place-items-center rounded-full text-text-secondary hover:text-text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand"
+                  aria-label={tForm("removeFeature", { name: tag })}
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              </li>
             ))}
-          </div>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={tagInput}
-              onChange={(e) => setTagInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
-              placeholder="Add a tag…"
-              className="flex-1 px-4 py-2 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand bg-surface-default text-sm"
-            />
-            <button
-              onClick={addTag}
-              className="px-4 py-2 bg-surface-subtle rounded-lg text-sm font-medium hover:bg-surface-disabled transition-colors"
-            >
-              Add
-            </button>
-          </div>
+          </ul>
+        )}
+        <div className="flex gap-2">
+          <input
+            id="edit-tag"
+            type="text"
+            value={tagInput}
+            onChange={(e) => setTagInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addTag();
+              }
+            }}
+            placeholder={tForm("tagPlaceholder")}
+            aria-label={tForm("tags")}
+            className={cn(VENDOR_INPUT, "min-w-0 flex-1")}
+          />
+          <button type="button" onClick={addTag} className={cn(VENDOR_BTN_SECONDARY, "shrink-0")}>
+            {tForm("addTag")}
+          </button>
         </div>
-      </div>
+      </FormSection>
 
-      {/* Actions */}
-      <div className="flex justify-end gap-3 mt-6">
-        <button
-          onClick={() => router.push(`/${locale}/vendors/products`)}
-          className="px-6 py-2.5 border border-border-subtle rounded-lg text-sm font-medium hover:bg-surface-subtle transition-colors"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="px-6 py-2.5 bg-surface-brand text-text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
-        >
-          {saving ? "Saving…" : "Save changes"}
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <Link href="/vendors/products" className={VENDOR_BTN_SECONDARY}>
+          {tCommon("cancel")}
+        </Link>
+        <button type="button" onClick={handleSave} disabled={saving} className={cn(VENDOR_BTN_PRIMARY, "w-full sm:w-auto")}>
+          {saving ? tCommon("saving") : tForm("saveChanges")}
         </button>
       </div>
     </div>
