@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/feedback';
 import { Spinner } from '@/components/ui/spinner';
 import { useImageFallback } from '@/components/ui/ImageWithFallback';
 import { FriendActionButtons, type FriendButtonType } from '@/components/friends/FriendActionButtons';
+import { friendMenuOptions } from '@/components/friends/friendMenu';
 import { useUserStore } from '@/store/useUserStore';
 import { GET_ALL_PENDING_CONNECTIONS, GET_MY_CONNECTIONS, SEARCH_USERS } from '@/services/gql/connection';
 import { RECOMMENDED_PEOPLE } from '@/services/gql/postsFeed';
@@ -387,7 +388,8 @@ export function FriendsView() {
                           userId={p.userId}
                           connectionId={row.connectionId}
                           buttonsToShow={buttons}
-                          dropdownOptions={buttons.includes('dropdown') ? [{ type: 'removeFriend', separator: true }, { type: 'blockFriend' }] : []}
+                          // "Remove friend" only for an accepted connection (row.status comes from the server lists).
+                          dropdownOptions={buttons.includes('dropdown') ? friendMenuOptions(row.status === 'connected') : []}
                           className="flex flex-wrap items-center justify-end gap-2"
                           onConnectionAction={() => afterAction(row, hide ? 'hide' : 'requested')}
                         />

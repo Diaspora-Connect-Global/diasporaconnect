@@ -237,7 +237,12 @@ export const FriendActionButtons = ({
 
     return (
         <div className={className}>
-            {buttonsToShow.map(buttonType => buttonMap[buttonType])}
+            {/* An empty ⋯ menu is not drawn at all. Which entries a person gets
+                (e.g. "Remove friend" only for an accepted friend) is the caller's
+                call, from the real relationship — see friendMenu.ts. */}
+            {buttonsToShow
+                .filter(buttonType => buttonType !== 'dropdown' || dropdownOptions.length > 0)
+                .map(buttonType => buttonMap[buttonType])}
 
             <ConfirmationModal
                 open={isRemoveModal}
