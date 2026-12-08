@@ -891,7 +891,8 @@
         "support": "Ondersteuning",
         "community": "Community",
         "rules": "Regels",
-        "groups": "Groepen"
+        "groups": "Groepen",
+        "members": "Leden"
       },
       "home": {
         "quickActions": "Snelle acties",
@@ -1700,6 +1701,21 @@
       "title": "Jouw gemeenschappen",
       "communities": "Gemeenschappen",
       "empty": "Je bent nog geen lid van een gemeenschap."
+    },
+    "memberList": {
+      "title": "Leden",
+      "count": "{count, plural, one {# lid} other {# leden}}",
+      "loading": "Leden laden",
+      "empty": "Er zijn nog geen andere leden om te tonen.",
+      "fallbackName": "Communitylid",
+      "roleAdmin": "Beheerder",
+      "roleModerator": "Moderator",
+      "loadMore": "Meer laden",
+      "joinTitle": "Word lid om de leden te zien",
+      "joinBody": "Word lid om te zien wie er nog meer bij hoort.",
+      "errorTitle": "Leden konden niet worden geladen",
+      "errorBody": "De leden konden niet worden geladen. Probeer het opnieuw.",
+      "retry": "Opnieuw proberen"
     }
   },
   "association": {
@@ -2403,7 +2419,10 @@
       "chooseHowToMessage": "Kies hoe u wilt berichten",
       "selectedContacts": "U heeft {count} contacten geselecteerd. Wilt u een groepsgesprek starten of het bericht individueel naar elke persoon sturen?",
       "sendIndividually": "Individueel verzenden",
-      "processing": "Verwerken..."
+      "processing": "Verwerken...",
+      "startFailed": "Het gesprek kon niet worden gestart. Probeer het opnieuw.",
+      "someNotStarted": "{started} van {total} chats gestart. Probeer het opnieuw voor de andere.",
+      "startedIndividually": "{count, plural, one {# chat gestart} other {# chats gestart}}"
     },
     "direct": {
       "online": "Online",

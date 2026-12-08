@@ -888,7 +888,8 @@
         "support": "Assistenza",
         "community": "Comunità",
         "rules": "Regole",
-        "groups": "Gruppi"
+        "groups": "Gruppi",
+        "members": "Membri"
       },
       "home": {
         "quickActions": "Azioni rapide",
@@ -1700,6 +1701,21 @@
       "title": "Le tue community",
       "communities": "Community",
       "empty": "Non sei ancora entrato in nessuna community."
+    },
+    "memberList": {
+      "title": "Membri",
+      "count": "{count, plural, one {# membro} other {# membri}}",
+      "loading": "Caricamento dei membri",
+      "empty": "Nessun altro membro da mostrare per ora.",
+      "fallbackName": "Membro della community",
+      "roleAdmin": "Admin",
+      "roleModerator": "Moderatore",
+      "loadMore": "Carica altri",
+      "joinTitle": "Unisciti per vedere i membri",
+      "joinBody": "Diventa membro per vedere chi altro ne fa parte.",
+      "errorTitle": "Impossibile caricare i membri",
+      "errorBody": "Non è stato possibile caricare i membri. Riprova.",
+      "retry": "Riprova"
     }
   },
   "association": {
@@ -3216,7 +3232,10 @@
       "dropPhotoHere": "Trascina la foto qui",
       "chooseHowToMessage": "Scelga come vuole inviare messaggi",
       "selectedContacts": "Ha selezionato {count} contatti. Vuole avviare una chat di gruppo o inviare il messaggio a ciascuna persona individualmente?",
-      "sendIndividually": "Invia individualmente"
+      "sendIndividually": "Invia individualmente",
+      "startFailed": "Impossibile avviare la conversazione. Riprova.",
+      "someNotStarted": "Avviate {started} chat su {total}. Riprova per le altre.",
+      "startedIndividually": "{count, plural, one {# chat avviata} other {# chat avviate}}"
     },
     "direct": {
       "online": "Online",

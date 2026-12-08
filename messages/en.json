@@ -891,7 +891,8 @@
         "support": "Support",
         "community": "Community",
         "rules": "Rules",
-        "groups": "Groups"
+        "groups": "Groups",
+        "members": "Members"
       },
       "home": {
         "quickActions": "Quick Actions",
@@ -1700,6 +1701,21 @@
       "title": "Your communities",
       "communities": "Communities",
       "empty": "You haven't joined any communities yet."
+    },
+    "memberList": {
+      "title": "Members",
+      "count": "{count, plural, one {# member} other {# members}}",
+      "loading": "Loading members",
+      "empty": "No other members to show yet.",
+      "fallbackName": "Community member",
+      "roleAdmin": "Admin",
+      "roleModerator": "Moderator",
+      "loadMore": "Load more",
+      "joinTitle": "Join to see members",
+      "joinBody": "Become a member to see who else belongs here.",
+      "errorTitle": "Couldn't load members",
+      "errorBody": "Members could not be loaded. Please try again.",
+      "retry": "Try again"
     }
   },
   "association": {
@@ -2403,7 +2419,10 @@
       "chooseHowToMessage": "Choose how you want to message",
       "selectedContacts": "You selected {count} contacts. Would you like to start a group chat or send the message to each person individually?",
       "sendIndividually": "Send individually",
-      "processing": "Processing..."
+      "processing": "Processing...",
+      "startFailed": "Couldn't start the conversation. Please try again.",
+      "someNotStarted": "Started {started} of {total} chats. Please try again for the others.",
+      "startedIndividually": "{count, plural, one {Started # chat} other {Started # chats}}"
     },
     "direct": {
       "online": "Online",

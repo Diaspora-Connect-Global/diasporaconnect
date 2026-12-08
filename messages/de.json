@@ -888,7 +888,8 @@
         "support": "Support",
         "community": "Community",
         "rules": "Regeln",
-        "groups": "Gruppen"
+        "groups": "Gruppen",
+        "members": "Mitglieder"
       },
       "home": {
         "quickActions": "Schnellaktionen",
@@ -1700,6 +1701,21 @@
       "title": "Deine Communitys",
       "communities": "Communitys",
       "empty": "Du bist noch keiner Community beigetreten."
+    },
+    "memberList": {
+      "title": "Mitglieder",
+      "count": "{count, plural, one {# Mitglied} other {# Mitglieder}}",
+      "loading": "Mitglieder werden geladen",
+      "empty": "Noch keine weiteren Mitglieder.",
+      "fallbackName": "Community-Mitglied",
+      "roleAdmin": "Admin",
+      "roleModerator": "Moderator",
+      "loadMore": "Mehr laden",
+      "joinTitle": "Beitreten, um Mitglieder zu sehen",
+      "joinBody": "Werde Mitglied, um zu sehen, wer sonst noch dazugehört.",
+      "errorTitle": "Mitglieder konnten nicht geladen werden",
+      "errorBody": "Die Mitglieder konnten nicht geladen werden. Bitte versuche es erneut.",
+      "retry": "Erneut versuchen"
     }
   },
   "association": {
@@ -3216,7 +3232,10 @@
       "dropPhotoHere": "Foto hier ablegen",
       "chooseHowToMessage": "Wählen Sie, wie Sie Nachrichten senden möchten",
       "selectedContacts": "Sie haben {count} Kontakte ausgewählt. Möchten Sie einen Gruppenchat starten oder die Nachricht einzeln an jede Person senden?",
-      "sendIndividually": "Einzeln senden"
+      "sendIndividually": "Einzeln senden",
+      "startFailed": "Die Unterhaltung konnte nicht gestartet werden. Bitte versuche es erneut.",
+      "someNotStarted": "{started} von {total} Chats gestartet. Bitte versuche es für die anderen erneut.",
+      "startedIndividually": "{count, plural, one {# Chat gestartet} other {# Chats gestartet}}"
     },
     "direct": {
       "online": "Online",

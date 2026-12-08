@@ -888,7 +888,8 @@
         "support": "Assistance",
         "community": "Communauté",
         "rules": "Règles",
-        "groups": "Groupes"
+        "groups": "Groupes",
+        "members": "Membres"
       },
       "home": {
         "quickActions": "Actions rapides",
@@ -1700,6 +1701,21 @@
       "title": "Vos communautés",
       "communities": "Communautés",
       "empty": "Vous n'avez encore rejoint aucune communauté."
+    },
+    "memberList": {
+      "title": "Membres",
+      "count": "{count, plural, one {# membre} other {# membres}}",
+      "loading": "Chargement des membres",
+      "empty": "Aucun autre membre à afficher pour le moment.",
+      "fallbackName": "Membre de la communauté",
+      "roleAdmin": "Admin",
+      "roleModerator": "Modérateur",
+      "loadMore": "Charger plus",
+      "joinTitle": "Rejoignez pour voir les membres",
+      "joinBody": "Devenez membre pour voir qui d'autre en fait partie.",
+      "errorTitle": "Impossible de charger les membres",
+      "errorBody": "Les membres n'ont pas pu être chargés. Veuillez réessayer.",
+      "retry": "Réessayer"
     }
   },
   "association": {
@@ -3216,7 +3232,10 @@
       "dropPhotoHere": "Déposez la photo ici",
       "chooseHowToMessage": "Choisissez comment vous souhaitez envoyer des messages",
       "selectedContacts": "Vous avez sélectionné {count} contacts. Voulez-vous démarrer une discussion de groupe ou envoyer le message individuellement à chaque personne ?",
-      "sendIndividually": "Envoyer individuellement"
+      "sendIndividually": "Envoyer individuellement",
+      "startFailed": "Impossible de démarrer la conversation. Veuillez réessayer.",
+      "someNotStarted": "{started} discussions sur {total} démarrées. Veuillez réessayer pour les autres.",
+      "startedIndividually": "{count, plural, one {# discussion démarrée} other {# discussions démarrées}}"
     },
     "direct": {
       "online": "En ligne",
