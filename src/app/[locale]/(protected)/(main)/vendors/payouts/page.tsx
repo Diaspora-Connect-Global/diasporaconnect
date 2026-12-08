@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from 'react';
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { Landmark, ShieldCheck, Smartphone, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client/react';
@@ -14,7 +15,6 @@ import {
 } from '@/services/gql/vendor';
 import {
   MY_PAYOUT_ACCOUNTS,
-  CREATE_PAYOUT_ACCOUNT,
   SET_PRIMARY_PAYOUT_ACCOUNT,
   MY_PAYMENT_INTENTS,
 } from '@/services/gql/payments';
@@ -23,103 +23,132 @@ import type {
   GetVendorDashboardResponse,
   GetVendorEligibilityResponse,
   ListVendorOrdersResponse,
-  OrderStatus,
 } from '@/services/gql/types/vendor';
 import type {
   MyPayoutAccountsResponse,
-  CreatePayoutAccountResponse,
   SetPrimaryPayoutAccountResponse,
   MyPaymentIntentsResponse,
 } from '@/services/gql/types/payments';
 import { handleVendorError } from '@/lib/vendor-error-mapper';
+import { formatMinorExact } from '@/lib/compensation';
 import VendorKycRequiredModal from '@/components/vendors/VendorKycRequiredModal';
 import PageLoader from '@/components/custom/PageLoader';
+import { ICON_CHIP_CLASS } from '@/components/more/MoreLinkCard';
+import {
+  VENDOR_BTN_PRIMARY,
+  VENDOR_CARD,
+  VENDOR_CARD_PAD,
+  VENDOR_INPUT,
+  VENDOR_LABEL,
+  VENDOR_LINK,
+  VENDOR_SECTION_TITLE,
+  VendorScreenHeading,
+} from '@/components/vendors/shell';
+import { PayoutAccountsList } from '@/components/vendors/payouts/PayoutAccountsList';
+import { PayoutHistory, type HistoryRow } from '@/components/vendors/payouts/PayoutHistory';
+import { majorToMinor } from '@/components/vendors/payouts/maskAccount';
 
-// Purposes payment-service can record on a payment intent. These rows are
-// payments the signed-in user MADE (payer), never payouts or withdrawals.
-const PURPOSE_KEYS = new Set([
-  'PRODUCT_PURCHASE', 'SERVICE_PURCHASE', 'MEMBERSHIP_FEE', 'EVENT_TICKET', 'DONATION',
-  'DUES', 'CONTRIBUTION', 'PROJECT_FUNDING', 'MILESTONE_PAYMENT', 'SERVICE_REQUEST_FEE',
-]);
-
-interface Transaction {
-  id: string;
-  date: string;
-  type: string;
-  amount: string;
-}
+const WITHDRAW_CURRENCIES = ['GHS', 'USD'] as const;
+const CHOICE_CARD =
+  `${VENDOR_CARD} flex items-center gap-3 p-4 transition-colors hover:border-border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand`;
 
 const PayoutsDashboard = () => {
   const t = useTranslations('vendors.payouts');
-  const tCommon = useTranslations('common');
   const locale = useLocale();
   const router = useRouter();
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
   const [payoutAmount, setPayoutAmount] = useState('');
-  const [currency, setCurrency] = useState('GHS');
-  const [payoutProvider, setPayoutProvider] = useState('MOBILE_MONEY');
+  const [amountInvalid, setAmountInvalid] = useState(false);
+  const [currency, setCurrency] = useState<string>('GHS');
   const [isKycModalOpen, setIsKycModalOpen] = useState(false);
   const [isKycMandatory, setIsKycMandatory] = useState(true);
   const { data: vendorData, loading: vendorLoading } = useQuery<GetMyVendorResponse>(GET_MY_VENDOR);
-  const { data: dashboardData, loading: dashboardLoading } =
-    useQuery<GetVendorDashboardResponse>(GET_VENDOR_DASHBOARD);
-  const { data: escrowOrdersData, loading: escrowOrdersLoading } = useQuery<ListVendorOrdersResponse>(
-    LIST_VENDOR_ORDERS,
-    { variables: { status: 'IN_PROGRESS', limit: 100, offset: 0 } }
-  );
-  const { data: eligibilityData, loading: eligibilityLoading } =
-    useQuery<GetVendorEligibilityResponse>(GET_VENDOR_ELIGIBILITY);
-  const { data: payoutAccountsData, loading: payoutAccountsLoading } =
-    useQuery<MyPayoutAccountsResponse>(MY_PAYOUT_ACCOUNTS);
-  const { data: paymentIntentsData, loading: paymentIntentsLoading } = useQuery<MyPaymentIntentsResponse>(
-    MY_PAYMENT_INTENTS,
-    {
-      variables: { page: currentPage, limit: rowsPerPage },
-      fetchPolicy: 'cache-and-network',
-    }
-  );
+  const {
+    data: dashboardData,
+    loading: dashboardLoading,
+    error: dashboardError,
+    refetch: refetchDashboard,
+  } = useQuery<GetVendorDashboardResponse>(GET_VENDOR_DASHBOARD);
+  const {
+    data: escrowOrdersData,
+    loading: escrowOrdersLoading,
+    error: escrowError,
+    refetch: refetchEscrow,
+  } = useQuery<ListVendorOrdersResponse>(LIST_VENDOR_ORDERS, {
+    variables: { status: 'IN_PROGRESS', limit: 100, offset: 0 },
+  });
+  const {
+    data: eligibilityData,
+    loading: eligibilityLoading,
+    error: eligibilityError,
+    refetch: refetchEligibility,
+  } = useQuery<GetVendorEligibilityResponse>(GET_VENDOR_ELIGIBILITY);
+  const {
+    data: payoutAccountsData,
+    loading: payoutAccountsLoading,
+    error: accountsError,
+    refetch: refetchAccounts,
+  } = useQuery<MyPayoutAccountsResponse>(MY_PAYOUT_ACCOUNTS);
+  const {
+    data: paymentIntentsData,
+    previousData: previousIntents,
+    loading: paymentIntentsLoading,
+    error: intentsError,
+    refetch: refetchIntents,
+  } = useQuery<MyPaymentIntentsResponse>(MY_PAYMENT_INTENTS, {
+    variables: { page: currentPage, limit: rowsPerPage },
+    fetchPolicy: 'cache-and-network',
+  });
   const [requestPayout, { loading: requestingPayout }] = useMutation<{ requestPayout: string }>(REQUEST_PAYOUT);
-  const [createPayoutAccount, { loading: creatingPayoutAccount }] =
-    useMutation<CreatePayoutAccountResponse>(CREATE_PAYOUT_ACCOUNT);
   const [setPrimaryPayoutAccount, { loading: settingPrimaryPayout }] =
     useMutation<SetPrimaryPayoutAccountResponse>(SET_PRIMARY_PAYOUT_ACCOUNT);
   const canReceivePayout = eligibilityData?.getVendorEligibility?.canReceivePayout ?? false;
-  const eligibilityStatus = eligibilityData?.getVendorEligibility?.status;
   const payoutAccounts = payoutAccountsData?.myPayoutAccounts?.payout_accounts ?? [];
 
-  const rawIntents = paymentIntentsData?.myPaymentIntents?.payment_intents ?? [];
-  const totalIntentCount = paymentIntentsData?.myPaymentIntents?.total ?? 0;
-  const transactions: Transaction[] = rawIntents.map((intent) => ({
+  // Keep the previous page on screen while the next one loads (no full-page loader on paging).
+  const intentsData = paymentIntentsData ?? previousIntents;
+  const rawIntents = intentsData?.myPaymentIntents?.payment_intents ?? [];
+  const totalIntentCount = intentsData?.myPaymentIntents?.total ?? 0;
+  const historyRows: HistoryRow[] = rawIntents.map((intent) => ({
     id: intent.id,
-    date: intent.created_at ? new Date(intent.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—',
-    type: intent.purpose && PURPOSE_KEYS.has(intent.purpose) ? intent.purpose : 'other',
-    amount: `${intent.currency} ${(intent.gross_amount / 100).toFixed(2)}`,
+    createdAt: intent.created_at,
+    purpose: intent.purpose,
+    grossAmount: intent.gross_amount,
+    currency: intent.currency,
   }));
   const totalPages = Math.max(1, Math.ceil(totalIntentCount / rowsPerPage));
 
-  const getLocalizedType = (type: string): string => t(`purpose.${type}`);
+  // Earnings and escrow come from queries that can fail: never show a fake 0.
+  // Integer minor units -> formatMinorExact (the single division by 100).
+  const earnings = dashboardData?.getVendorDashboard?.totalEarnings;
+  const earningsText =
+    typeof earnings === 'number' && Number.isSafeInteger(earnings) ? formatMinorExact(earnings, 'GHS', locale) : null;
 
-  const executePayout = async (vendorId: string, amountMajor: number, payoutCurrency: string) => {
-    const amount = Math.round(amountMajor * 100);
-    const { data } = await requestPayout({
-      variables: {
-        vendorId,
-        amount,
-        currency: payoutCurrency,
-      },
+  const escrowItems = escrowOrdersData?.listVendorOrders?.items;
+  const escrowByCurrency = new Map<string, number>();
+  for (const o of escrowItems ?? []) {
+    const c = (o.currency || 'GHS').toUpperCase();
+    escrowByCurrency.set(c, (escrowByCurrency.get(c) ?? 0) + (Number.isSafeInteger(o.totalAmount) ? o.totalAmount : 0));
+  }
+  const escrowRows = [...escrowByCurrency.entries()];
+
+  const executePayout = async (vendorId: string, amountMinor: number, payoutCurrency: string) => {
+    // amountMinor is already integer minor units (x100 applied once, in majorToMinor).
+    const result = await requestPayout({
+      variables: { vendorId, amount: amountMinor, currency: payoutCurrency },
     });
-    if (!data?.requestPayout) {
-      toast.error('Failed to request payout');
+    if (result.error || !result.data?.requestPayout) {
+      toast.error(t('payoutFailed'));
       return;
     }
-    toast.success(`Payout requested: ${data.requestPayout}`);
+    toast.success(t('payoutRequested'));
     setPayoutAmount('');
   };
 
-  const submitPayout = async () => {
+  const submitPayout = async (e: React.FormEvent) => {
+    e.preventDefault();
     const vendorId = vendorData?.getMyVendor?.id;
-    const amountMajor = Number.parseFloat(payoutAmount);
     if (!vendorId) {
       handleVendorError({
         error: new Error('Vendor profile not found'),
@@ -128,20 +157,23 @@ const PayoutsDashboard = () => {
       });
       return;
     }
-    if (!Number.isFinite(amountMajor) || amountMajor <= 0) {
-      toast.error('Enter a valid payout amount');
+    const amountMinor = majorToMinor(payoutAmount);
+    if (amountMinor === null) {
+      setAmountInvalid(true);
+      toast.error(t('invalidAmount'));
       return;
     }
+    setAmountInvalid(false);
 
     try {
       if (!canReceivePayout) {
         setIsKycMandatory(true);
         setIsKycModalOpen(true);
-        toast.error('Payout is unavailable until your vendor account is payout-eligible.');
+        toast.error(t('payoutUnavailable'));
         return;
       }
 
-      await executePayout(vendorId, amountMajor, currency);
+      await executePayout(vendorId, amountMinor, currency);
     } catch (error) {
       handleVendorError({
         error,
@@ -152,57 +184,17 @@ const PayoutsDashboard = () => {
     }
   };
 
-  const handleAddPayoutMethod = async () => {
-    if (payoutProvider === 'BANK_ACCOUNT') {
-      router.push(`/${locale}/vendors/payouts/setbankaccount`);
-      return;
-    }
-
-    if (payoutProvider === 'MOBILE_MONEY') {
-      router.push(`/${locale}/vendors/payouts/setmomo`);
-      return;
-    }
-
-    try {
-      const { data } = await createPayoutAccount({
-        variables: {
-          input: {
-            provider: payoutProvider,
-            account_type: payoutProvider,
-            currency,
-            account_number: '',
-            account_name: '',
-          },
-        },
-        refetchQueries: [{ query: MY_PAYOUT_ACCOUNTS }, { query: GET_VENDOR_ELIGIBILITY }],
-      });
-
-      if (!data?.createPayoutAccount?.payout_account?.id) {
-        toast.error('Unable to add payout account');
-        return;
-      }
-
-      toast.success('Payout account added');
-    } catch (error) {
-      handleVendorError({
-        error,
-        locale,
-        router,
-      });
-    }
-  };
-
   const handleSetPrimary = async (accountId: string) => {
     try {
-      const { data } = await setPrimaryPayoutAccount({
+      const result = await setPrimaryPayoutAccount({
         variables: { payout_account_id: accountId },
         refetchQueries: [{ query: MY_PAYOUT_ACCOUNTS }, { query: GET_VENDOR_ELIGIBILITY }],
       });
-      if (!data?.setPrimaryPayoutAccount?.success) {
-        toast.error('Failed to set primary payout account');
+      if (result.error || !result.data?.setPrimaryPayoutAccount?.success) {
+        toast.error(t('defaultFailed'));
         return;
       }
-      toast.success('Primary payout account updated');
+      toast.success(t('defaultUpdated'));
     } catch (error) {
       handleVendorError({
         error,
@@ -212,226 +204,195 @@ const PayoutsDashboard = () => {
     }
   };
 
-  // All 6 queries fire in parallel above (no waterfall). Gate on every one
-  // that feeds visible content — balance, escrow, eligibility, payout
-  // methods and transaction history — so the page never shows a '—'
-  // balance or a false "No payout accounts yet." while still loading.
+  // All queries fire in parallel above (no waterfall). Gate the first paint on
+  // the ones whose absence would show a false empty state.
   const criticalLoading =
     (vendorLoading && !vendorData) ||
-    (dashboardLoading && !dashboardData) ||
-    (escrowOrdersLoading && !escrowOrdersData) ||
     (eligibilityLoading && !eligibilityData) ||
     (payoutAccountsLoading && !payoutAccountsData) ||
-    (paymentIntentsLoading && !paymentIntentsData);
+    (paymentIntentsLoading && !intentsData) ||
+    (dashboardLoading && !dashboardData) ||
+    (escrowOrdersLoading && !escrowOrdersData);
 
   if (criticalLoading) {
     return <PageLoader />;
   }
 
+  const retryLink = (onRetry: () => void) => (
+    <button type="button" onClick={onRetry} className={VENDOR_LINK}>
+      {t('retry')}
+    </button>
+  );
+
   return (
-    <div className="min-h-screen p-0 md:p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <h1 className="text-2xl sm:text-3xl font-bold text-text-primary mb-6 break-words">{t('title')}</h1>
+    <div className="space-y-6">
+      <VendorScreenHeading title={t('title')} subtitle={t('subtitle')} />
 
-        {/* Balance Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          {/* Wallet Balance Card */}
-          <div className="bg-surface-default rounded-2xl p-4 sm:p-6 shadow-sm border border-border-subtle">
-            <p className="text-sm text-text-secondary mb-2">{t('walletBalance')}</p>
-            <p className="text-3xl sm:text-4xl font-bold text-text-primary mb-4 break-words">
-              {dashboardData?.getVendorDashboard
-                ? `${currency} ${(dashboardData.getVendorDashboard.totalEarnings / 100).toFixed(2)}`
-                : '—'}
-            </p>
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              <input
-                value={payoutAmount}
-                onChange={(e) => setPayoutAmount(e.target.value)}
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="Amount"
-                className="px-3 py-2 border border-border-subtle rounded-lg"
-              />
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                className="px-3 py-2 border border-border-subtle rounded-lg"
-              >
-                <option value="GHS">GHS</option>
-                <option value="USD">USD</option>
-              </select>
-            </div>
-            <button
-              onClick={submitPayout}
-              disabled={requestingPayout}
-              className="bg-surface-brand text-text-white hover:opacity-90 px-6 py-2.5 rounded-full font-medium transition-colors disabled:opacity-50"
-            >
-              {t('withdraw')}
-            </button>
-            {!canReceivePayout && (
-              <p className="text-xs text-text-warning mt-2">
-                Payouts are unavailable until your account is payout-ready. Status: {eligibilityStatus ?? 'UNKNOWN'}
-              </p>
-            )}
+      {/* Balance tiles */}
+      <section aria-label={t('balances')} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className={`${VENDOR_CARD} p-4`}>
+          <div className="flex items-center gap-3">
+            <span className={`grid size-11 shrink-0 place-items-center rounded-full ${ICON_CHIP_CLASS}`}>
+              <Wallet className="size-5" aria-hidden />
+            </span>
+            <p className="text-sm font-medium text-text-secondary">{t('walletBalance')}</p>
           </div>
-
-          {/* Escrow Account Card */}
-          <div className="bg-surface-default rounded-2xl p-4 sm:p-6 shadow-sm border border-border-subtle">
-            <p className="text-sm text-text-secondary mb-2">{t('escrowAccount')}</p>
-            <p className="text-3xl sm:text-4xl font-bold text-text-tertiary mb-2 break-words">
-              {currency}{' '}
-              {(
-                (escrowOrdersData?.listVendorOrders.items ?? []).reduce(
-                  (sum, o) => sum + (o.totalAmount ?? 0),
-                  0
-                ) / 100
-              ).toFixed(2)}
+          <p className="mt-3 break-words text-2xl font-bold text-text-primary">{earningsText ?? '—'}</p>
+          {dashboardError && !earningsText ? (
+            <p className="mt-1 text-sm text-text-secondary">
+              {t('loadFailed')} {retryLink(() => void refetchDashboard())}
             </p>
-            <p className="text-xs text-text-brand">
-              {t('escrowDescription')}
-            </p>
-          </div>
-        </div>
-
-        {/* Payout Method Card */}
-        <div className="bg-surface-default rounded-2xl p-4 sm:p-6 shadow-sm border border-border-subtle mb-8">
-          <p className="text-base font-semibold text-text-primary mb-2">{t('payoutMethod')}</p>
-          <p className="text-sm text-text-secondary mb-4">{t('payoutMethodDescription')}</p>
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <select
-              value={payoutProvider}
-              onChange={(e) => setPayoutProvider(e.target.value)}
-              className="px-3 py-2 border border-border-subtle rounded-lg"
-            >
-              <option value="MOBILE_MONEY">MOBILE_MONEY</option>
-              <option value="BANK_ACCOUNT">BANK_ACCOUNT</option>
-              <option value="PAYPAL">PAYPAL</option>
-              <option value="STRIPE_CONNECT">STRIPE_CONNECT</option>
-            </select>
-            <button
-              onClick={handleAddPayoutMethod}
-              disabled={creatingPayoutAccount}
-              className="bg-surface-brand text-text-white hover:opacity-90 px-6 py-2.5 rounded-full font-medium transition-colors disabled:opacity-50"
-            >
-              {t('addPayoutMethod')}
-            </button>
-          </div>
-
-          {payoutAccounts.length > 0 ? (
-            <div className="space-y-2">
-              {payoutAccounts.map((account) => (
-                <div
-                  key={account.id}
-                  className="flex items-center justify-between gap-3 border border-border-subtle rounded-lg p-3"
-                >
-                    <div className="min-w-0 break-words">
-                    <p className="text-sm font-medium text-text-primary">
-                      {account.provider} · {account.currency}
-                    </p>
-                    <p className="text-xs text-text-secondary">
-                      {account.account_identifier ? `····${account.account_identifier.slice(-4)}` : account.account_holder_name ?? ''}
-                      {account.is_primary ? ' · Primary' : ''}
-                    </p>
-                  </div>
-                  {!account.is_primary && (
-                    <button
-                      onClick={() => handleSetPrimary(account.id)}
-                      disabled={settingPrimaryPayout}
-                      className="text-sm text-text-brand hover:underline disabled:opacity-50"
-                    >
-                      Set primary
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
           ) : (
-            <p className="text-sm text-text-secondary">No payout accounts yet.</p>
+            <p className="mt-1 text-xs text-text-secondary">{t('walletBalanceHint')}</p>
           )}
         </div>
 
-        {/* History Section */}
-        <div className="bg-surface-default rounded-2xl shadow-sm border border-border-subtle overflow-hidden">
-          <div className="p-4 sm:p-6">
-            <h2 className="text-xl font-bold text-text-primary mb-4">{t('history')}</h2>
+        <div className={`${VENDOR_CARD} p-4`}>
+          <div className="flex items-center gap-3">
+            <span className={`grid size-11 shrink-0 place-items-center rounded-full ${ICON_CHIP_CLASS}`}>
+              <ShieldCheck className="size-5" aria-hidden />
+            </span>
+            <p className="text-sm font-medium text-text-secondary">{t('escrowAccount')}</p>
+          </div>
+          <div className="mt-3 break-words">
+            {!escrowItems ? (
+              <p className="text-2xl font-bold text-text-primary">—</p>
+            ) : escrowRows.length === 0 ? (
+              <p className="text-2xl font-bold text-text-primary">{formatMinorExact(0, 'GHS', locale)}</p>
+            ) : (
+              escrowRows.map(([cur, amt]) => (
+                <p key={cur} className="text-2xl font-bold text-text-primary">
+                  {formatMinorExact(amt, cur, locale)}
+                </p>
+              ))
+            )}
+          </div>
+          {escrowError && !escrowItems ? (
+            <p className="mt-1 text-sm text-text-secondary">
+              {t('loadFailed')} {retryLink(() => void refetchEscrow())}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-text-secondary">{t('escrowDescription')}</p>
+          )}
+        </div>
+      </section>
 
-            {/* Search and Filter */}
-            <div className="flex flex-wrap gap-3 md:gap-4 mb-6">
-              <div className="flex-1" />
+      {/* Withdraw */}
+      <section className={`${VENDOR_CARD} ${VENDOR_CARD_PAD}`}>
+        <h2 className={VENDOR_SECTION_TITLE}>{t('withdrawTitle')}</h2>
+        <form onSubmit={submitPayout} noValidate className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_9rem_auto] sm:items-end">
+          <div>
+            <label htmlFor="payout-amount" className={VENDOR_LABEL}>{t('amountLabel')}</label>
+            <input
+              id="payout-amount"
+              value={payoutAmount}
+              onChange={(e) => {
+                setPayoutAmount(e.target.value);
+                setAmountInvalid(false);
+              }}
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder={t('amountPlaceholder')}
+              aria-invalid={amountInvalid}
+              aria-describedby={amountInvalid ? 'payout-amount-error' : undefined}
+              className={VENDOR_INPUT}
+            />
+          </div>
+          <div>
+            <label htmlFor="payout-currency" className={VENDOR_LABEL}>{t('currencyLabel')}</label>
+            <select
+              id="payout-currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              className={VENDOR_INPUT}
+            >
+              {WITHDRAW_CURRENCIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="submit"
+            disabled={requestingPayout || !!eligibilityError}
+            className={`${VENDOR_BTN_PRIMARY} w-full sm:w-auto`}
+          >
+            {t('withdraw')}
+          </button>
+        </form>
+        {amountInvalid && (
+          <p id="payout-amount-error" role="alert" className="mt-2 text-sm text-text-danger">{t('invalidAmount')}</p>
+        )}
+        {eligibilityError ? (
+          <p className="mt-3 text-sm text-text-secondary">
+            {t('eligibilityFailed')} {retryLink(() => void refetchEligibility())}
+          </p>
+        ) : (
+          !canReceivePayout && <p className="mt-3 text-sm text-text-warning">{t('payoutUnavailable')}</p>
+        )}
+      </section>
 
-              <button className="flex items-center gap-2 px-4 py-2.5 border border-border-subtle rounded-lg hover:bg-surface-subtle transition-colors bg-surface-default" aria-label={t('allTime')}>
-                <Calendar className="w-5 h-5 text-text-secondary" aria-hidden="true" />
-                <span className="text-sm text-text-primary">{t('allTime')}</span>
-              </button>
-            </div>
+      {/* Payout accounts */}
+      <section className={`${VENDOR_CARD} ${VENDOR_CARD_PAD} space-y-4`}>
+        <div>
+          <h2 className={VENDOR_SECTION_TITLE}>{t('payoutMethod')}</h2>
+          <p className="mt-1 text-sm text-text-secondary">{t('payoutMethodDescription')}</p>
+        </div>
 
-            {/* Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[28rem]">
-                <thead className="bg-surface-subtle border-b border-border-subtle">
-                  <tr>
-                    <th className="text-left px-6 py-4 text-sm font-semibold text-text-primary">{t('date')}</th>
-                    <th className="text-left px-6 py-4 text-sm font-semibold text-text-primary">{t('transactionType')}</th>
-                    <th className="text-right px-6 py-4 text-sm font-semibold text-text-primary">{t('amount')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {transactions.map((transaction) => (
-                    <tr key={transaction.id} className="border-b border-border-subtle hover:bg-surface-subtle transition-colors">
-                      <td className="px-6 py-4 text-sm text-text-secondary">{transaction.date}</td>
-                      <td className="px-6 py-4 text-sm text-text-primary">{getLocalizedType(transaction.type)}</td>
-                      <td className="px-6 py-4 text-sm text-text-primary font-medium text-right">{transaction.amount}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+        {accountsError && !payoutAccountsData ? (
+          <p className="text-sm text-text-secondary">
+            {t('accountsFailed')} {retryLink(() => void refetchAccounts())}
+          </p>
+        ) : payoutAccounts.length > 0 ? (
+          <PayoutAccountsList accounts={payoutAccounts} busy={settingPrimaryPayout} onSetDefault={handleSetPrimary} />
+        ) : (
+          <p className="text-sm text-text-secondary">{t('noAccounts')}</p>
+        )}
 
-            {/* Pagination */}
-            <div className="flex flex-wrap gap-3 justify-between items-center mt-6 pt-4 border-t border-border-subtle">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-text-secondary">{t('rowsPerPage')}</span>
-                <select
-                  value={rowsPerPage}
-                  onChange={(e) => setRowsPerPage(Number(e.target.value))}
-                  className="px-3 py-1.5 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand bg-surface-default cursor-pointer text-sm"
-                >
-                  <option value={10}>10</option>
-                  <option value={25}>25</option>
-                  <option value={50}>50</option>
-                  <option value={100}>100</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <span className="text-sm text-text-secondary">
-                  {t('page', { current: currentPage, total: totalPages })}
-                </span>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                    disabled={currentPage === 1}
-                    className="p-2 rounded-lg hover:bg-surface-subtle disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                    aria-label={tCommon('previousPage')}
-                  >
-                    <ChevronLeft className="w-5 h-5 text-text-secondary" />
-                  </button>
-                  <button
-                    onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                    disabled={currentPage === totalPages}
-                    className="p-2 rounded-lg hover:bg-surface-subtle disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                    aria-label={tCommon('nextPage')}
-                  >
-                    <ChevronRight className="w-5 h-5 text-text-secondary" />
-                  </button>
-                </div>
-              </div>
-            </div>
+        <div>
+          <h3 className="mb-2 text-sm font-semibold text-text-primary">{t('addPayoutMethod')}</h3>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Link href={`/${locale}/vendors/payouts/setbankaccount`} className={CHOICE_CARD}>
+              <span className={`grid size-11 shrink-0 place-items-center rounded-full ${ICON_CHIP_CLASS}`}>
+                <Landmark className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-text-primary">{t('addBank')}</span>
+                <span className="block text-sm text-text-secondary">{t('addBankHint')}</span>
+              </span>
+            </Link>
+            <Link href={`/${locale}/vendors/payouts/setmomo`} className={CHOICE_CARD}>
+              <span className={`grid size-11 shrink-0 place-items-center rounded-full ${ICON_CHIP_CLASS}`}>
+                <Smartphone className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-text-primary">{t('addMomo')}</span>
+                <span className="block text-sm text-text-secondary">{t('addMomoHint')}</span>
+              </span>
+            </Link>
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* History */}
+      <section className={`${VENDOR_CARD} ${VENDOR_CARD_PAD}`}>
+        <h2 className={`${VENDOR_SECTION_TITLE} mb-4`}>{t('history')}</h2>
+        <PayoutHistory
+          rows={historyRows}
+          page={currentPage}
+          totalPages={totalPages}
+          rowsPerPage={rowsPerPage}
+          loading={paymentIntentsLoading}
+          failed={!!intentsError && !intentsData}
+          onRetry={() => void refetchIntents()}
+          onPage={setCurrentPage}
+          onRowsPerPage={(n) => {
+            setRowsPerPage(n);
+            setCurrentPage(1);
+          }}
+        />
+      </section>
+
       <VendorKycRequiredModal
         open={isKycModalOpen}
         mandatory={isKycMandatory}
