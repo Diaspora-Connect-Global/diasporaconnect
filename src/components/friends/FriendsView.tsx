@@ -6,18 +6,17 @@ import { useCallback, useMemo, useRef, useState, type FormEvent, type KeyboardEv
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client/react';
 import { useTranslations } from 'next-intl';
-import { BadgeCheck, Search, Users, X } from 'lucide-react';
+import { Search, Users, X } from 'lucide-react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { EmptyState } from '@/components/feedback';
 import { Spinner } from '@/components/ui/spinner';
-import { useImageFallback } from '@/components/ui/ImageWithFallback';
 import { FriendActionButtons, type FriendButtonType } from '@/components/friends/FriendActionButtons';
+import { FriendPersonRow } from '@/components/friends/FriendPersonRow';
+import { friendMenuOptions } from '@/components/friends/friendMenu';
 import { useUserStore } from '@/store/useUserStore';
 import { GET_ALL_PENDING_CONNECTIONS, GET_MY_CONNECTIONS, SEARCH_USERS } from '@/services/gql/connection';
 import { RECOMMENDED_PEOPLE } from '@/services/gql/postsFeed';
 import { displayName } from '@/lib/displayName';
-import { profileUrl } from '@/lib/profileUrl';
-import { toCdnUrl } from '@/lib/cdn';
 
 const SILENT = { context: { silentErrors: true } } as const;
 const SUGGESTIONS = 24;
@@ -69,12 +68,6 @@ export function parseTab(tab: string | null, legacy: string | null): FriendsTab 
   if (tab && (FRIENDS_TABS as readonly string[]).includes(tab)) return tab as FriendsTab;
   if (!tab && legacy && LEGACY_TAB_NUMBERS[legacy]) return LEGACY_TAB_NUMBERS[legacy];
   return 'discover';
-}
-
-function Avatar({ src }: { src?: string | null }) {
-  const { src: resolved, onError } = useImageFallback(src ? toCdnUrl(src) : undefined, '/PROFILE.png');
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={resolved || '/PROFILE.png'} alt="" width={48} height={48} loading="lazy" onError={onError} className="size-12 shrink-0 rounded-full border border-border-subtle object-cover" />;
 }
 
 /**
@@ -361,39 +354,31 @@ export function FriendsView() {
                 const wasRequested = requested.has(p.userId) && row.status === 'none';
                 const { buttons, hide } = buttonsFor(row);
                 return (
-                  <li key={p.userId} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 py-3">
-                    <Link href={profileUrl({ username: p.username, userId: p.userId })} prefetch={false} className="flex min-w-0 flex-1 basis-48 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand">
-                      <Avatar src={p.avatarUrl} />
-                      <span className="min-w-0 flex-1">
-                        <span className="flex min-w-0 items-center gap-1">
-                          <span className="truncate text-base font-semibold text-text-primary hover:underline">{name}</span>
-                          {p.isVerified && (
-                            <>
-                              <BadgeCheck className="size-4 shrink-0 text-text-brand" aria-hidden />
-                              <span className="sr-only">{t('verified')}</span>
-                            </>
-                          )}
-                        </span>
-                        {about && <span className="block truncate text-sm text-text-secondary">{about}</span>}
-                        {row.reason && <span className="block truncate text-sm font-medium text-text-brand">{row.reason}</span>}
-                      </span>
-                    </Link>
-                    {/* ButtonType2 is 12px on phones; keep the row actions at 14px or more. */}
-                    <div className="ml-auto flex min-w-0 shrink-0 items-center [&_button]:text-sm">
-                      {wasRequested || (buttons.length === 0 && row.status === 'pending_sent') ? (
+                  <FriendPersonRow
+                    key={p.userId}
+                    userId={p.userId}
+                    username={p.username}
+                    name={name}
+                    avatarUrl={p.avatarUrl}
+                    verifiedLabel={p.isVerified ? t('verified') : undefined}
+                    about={about}
+                    reason={row.reason}
+                    actions={
+                      wasRequested || (buttons.length === 0 && row.status === 'pending_sent') ? (
                         <span className={`${btnPill} border border-border-subtle text-text-secondary`}>{t('requested')}</span>
                       ) : (
                         <FriendActionButtons
                           userId={p.userId}
                           connectionId={row.connectionId}
                           buttonsToShow={buttons}
-                          dropdownOptions={buttons.includes('dropdown') ? [{ type: 'removeFriend', separator: true }, { type: 'blockFriend' }] : []}
+                          // "Remove friend" only for an accepted connection (row.status comes from the server lists).
+                          dropdownOptions={buttons.includes('dropdown') ? friendMenuOptions(row.status === 'connected') : []}
                           className="flex flex-wrap items-center justify-end gap-2"
                           onConnectionAction={() => afterAction(row, hide ? 'hide' : 'requested')}
                         />
-                      )}
-                    </div>
-                  </li>
+                      )
+                    }
+                  />
                 );
               })}
             </ul>

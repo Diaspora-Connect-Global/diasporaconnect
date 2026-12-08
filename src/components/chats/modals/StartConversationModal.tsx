@@ -54,6 +54,9 @@ export function StartConversationModal({
     const [selectedUsers, setSelectedUsers] = useState<User[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [showConfirmation, setShowConfirmation] = useState(false);
+    // "Create group" chosen in the several-people dialog: continue in the group step (name + photo).
+    const [groupFromDirect, setGroupFromDirect] = useState(false);
+    const [sendingIndividually, setSendingIndividually] = useState(false);
     const [users, setUsers] = useState<User[]>([]);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -102,7 +105,7 @@ export function StartConversationModal({
         }
     }, [isOpen, connectionsData, type, currentUserId]);
 
-    const startConversation = async (data: ConversationStartData) => {
+    const startConversation = async (data: ConversationStartData, opts?: { quiet?: boolean }) => {
         try {
             if (data.type === 'direct') {
                 // Create a real conversation via GraphQL
@@ -130,7 +133,7 @@ export function StartConversationModal({
                     setActiveChat({ id: targetUserId, type: 'direct' });
                     sessionStorage.setItem('activeChat', JSON.stringify({ id: targetUserId, type: 'direct' }));
 
-                    toast.success('Conversation started');
+                    if (!opts?.quiet) toast.success('Conversation started');
                     return { id: conversationId, ...data };
                 }
             }
@@ -235,21 +238,49 @@ export function StartConversationModal({
         }
     };
 
-    const handleConfirmation = (mode: 'direct' | 'group', groupName?: string) => {
-        const conversationData: ConversationStartData = {
-            userIds: selectedUsers.map((u) => u.id),
-            type: mode,
-            groupName: mode === 'group' ? groupName : undefined,
-        };
-
-        handleStartConversation(conversationData);
-        setShowConfirmation(false);
+    /**
+     * Several people selected in New Message. "Create group" continues in the
+     * group step (name + photo) with the same people. "Send individually" opens a
+     * separate one-to-one chat with each person (it used to send ONE "direct"
+     * conversation with everyone in it); the chat list then shows the last one
+     * started, and one message says how many were started.
+     */
+    const handleConfirmation = async (mode: 'direct' | 'group') => {
+        if (mode === 'group') {
+            setGroupFromDirect(true);
+            return;
+        }
+        setSendingIndividually(true);
+        let started = 0;
+        try {
+            for (const person of selectedUsers) {
+                try {
+                    const result = await startConversation({ userIds: [person.id], type: 'direct' }, { quiet: true });
+                    if (result) started += 1;
+                } catch {
+                    // Keep going: one refused chat must not stop the others.
+                }
+            }
+        } finally {
+            setSendingIndividually(false);
+        }
+        if (started === 0) {
+            toast.error(t('startFailed'));
+            return;
+        }
+        if (started < selectedUsers.length) {
+            toast.error(t('someNotStarted', { started, total: selectedUsers.length }));
+            return;
+        }
+        toast.success(t('startedIndividually', { count: started }));
+        handleClose();
     };
 
     const handleClose = () => {
         setSelectedUsers([]);
         setSearchTerm('');
         setShowConfirmation(false);
+        setGroupFromDirect(false);
         onOpenChange(false);
     };
 
@@ -350,17 +381,21 @@ export function StartConversationModal({
             </Dialog>
 
             {/* Show appropriate confirmation modal based on type */}
-            {type === "direct" ? (
+            {type === "direct" && !groupFromDirect ? (
                 <ConfirmationModal
                     isOpen={showConfirmation}
                     onClose={() => setShowConfirmation(false)}
                     selectedUsers={selectedUsers}
-                    onConfirm={handleConfirmation}
+                    onConfirm={(mode) => void handleConfirmation(mode)}
+                    busy={sendingIndividually}
                 />
             ) : (
                 <StartGroupConfirmationModal
                     isOpen={showConfirmation}
-                    onClose={() => setShowConfirmation(false)}
+                    onClose={() => {
+                        setShowConfirmation(false);
+                        setGroupFromDirect(false);
+                    }}
                     selectedUsers={selectedUsers}
                     onGroupCreate={handleGroupCreate}
                 />

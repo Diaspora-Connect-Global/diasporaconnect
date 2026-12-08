@@ -15,6 +15,7 @@ import {
   FileDown,
   Tag,
   UsersRound,
+  Contact,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -28,6 +29,7 @@ const ICONS: Readonly<Record<string, LucideIcon>> = {
   LifeBuoy,
   Users,
   UsersRound,
+  Contact,
   FileText,
   BellRing,
   Plane,

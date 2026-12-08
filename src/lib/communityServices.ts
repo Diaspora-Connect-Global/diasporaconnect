@@ -51,14 +51,16 @@ export const SERVICE_TO_TAB: Readonly<Record<string, readonly EmbassyTabKey[]>> 
 /**
  * Tabs that no service module gates.
  *
- * 'home' is the landing feed. 'rules' is the community's own guidelines — it is
+ * 'home' is the landing feed. 'members' is the roster (every community has
+ * members; non-members see a join line, the gateway gates the list itself).
+ * 'rules' is the community's own guidelines — it is
  * a property of the community itself, not of any service it has switched on, so
  * routing it through SERVICE_TO_TAB would hide it from every community with a
  * non-null `enabledServices` (the `!services` branch below returns false for any
  * unmapped tab). Whether it is worth showing at all is a question about
  * CONTENT, and is answered by the tab bar's `hasRules`, not here.
  */
-const ALWAYS_ON_TABS: ReadonlySet<EmbassyTabKey> = new Set<EmbassyTabKey>(['home', 'rules']);
+const ALWAYS_ON_TABS: ReadonlySet<EmbassyTabKey> = new Set<EmbassyTabKey>(['home', 'rules', 'members']);
 
 /**
  * Is a given service enabled?
@@ -84,7 +86,7 @@ export function isEventsOnly(enabledServices?: readonly string[] | null): boolea
 
 /**
  * Should a tab be shown?
- * 'home' and 'rules' are always visible. `enabledServices == null` → show all
+ * 'home', 'rules' and 'members' are always visible. `enabledServices == null` → show all
  * (non-destructive).
  * Otherwise the tab is shown iff at least one service that maps to it is enabled.
  */

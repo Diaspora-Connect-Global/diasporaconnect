@@ -6,6 +6,7 @@
 export type MarketplaceStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 export type MarketplaceOrderStatus =
   | "CREATED"
+  | "PAID"
   | "PENDING_PAYMENT"
   | "PAYMENT_CONFIRMED"
   | "IN_PROGRESS"

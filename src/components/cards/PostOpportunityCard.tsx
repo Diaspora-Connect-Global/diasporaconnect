@@ -5,13 +5,15 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ICON_CHIP_CLASS, TONE_CLASS } from '@/components/more/MoreLinkCard';
 import { compensationParts } from '@/lib/compensation';
+import { isPhaseOver, opportunityPhase } from '@/lib/opportunityDisplay';
 import { useUserStore } from '@/store/useUserStore';
 import type { LinkedOpportunity } from '@/services/gql/types/postsFeed';
 
 /**
  * Job card under a post that carries a listing. Same look as the redesign `JobCard`
- * (icon tile, title, place, commitment, pay, deadline) plus an Open / Closed BADGE
- * and the call to action: "View & apply", or "Manage" for the listing's own poster.
+ * (icon tile, title, place, commitment, pay, deadline) plus an Open / Closed / Archived
+ * BADGE (archived once the deadline has passed) and the call to action: "View & apply"
+ * while it is open, "View listing" after, or "Manage" for the listing's own poster.
  * Pay is integer minor units; `compensationParts` holds the single ÷100. Ids are only
  * compared (owner check) and never rendered.
  */
@@ -35,7 +37,8 @@ export default function PostOpportunityCard({ opportunity }: { opportunity: Link
   const commitment = opportunity.commitmentType && tr.has(`commitmentTypes.${opportunity.commitmentType}`) ? tr(`commitmentTypes.${opportunity.commitmentType}`) : '';
   const kind = opportunity.type && tr.has(`opportunityTypes.${opportunity.type}`) ? tr(`opportunityTypes.${opportunity.type}`) : tr('kinds.opportunity');
   const deadline = opportunity.deadline && !Number.isNaN(new Date(opportunity.deadline).getTime()) ? new Date(opportunity.deadline) : null;
-  const closed = opportunity.status === 'CLOSED' || (deadline !== null && deadline.getTime() < Date.now());
+  const phase = opportunityPhase(opportunity, new Date());
+  const closed = isPhaseOver(phase);
   const isOwner = opportunity.ownerType === 'USER' && !!opportunity.ownerId && opportunity.ownerId === viewerId;
   const id = encodeURIComponent(opportunity.id);
   const applicants = opportunity.applicationCount ?? 0;
@@ -58,7 +61,7 @@ export default function PostOpportunityCard({ opportunity }: { opportunity: Link
               data-testid="post-opportunity-status"
               className={`rounded-md px-2 py-0.5 text-xs font-semibold ${closed ? 'border border-border-subtle bg-surface-default text-text-secondary' : TONE_CLASS.success}`}
             >
-              {closed ? t('closed') : t('open')}
+              {phase === 'archived' ? t('archived') : closed ? t('closed') : t('open')}
             </span>
           </div>
           <h3 className="break-words text-sm font-semibold leading-snug text-text-primary">{opportunity.title}</h3>
@@ -75,7 +78,13 @@ export default function PostOpportunityCard({ opportunity }: { opportunity: Link
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           {commitment && <span className={`rounded-md px-2 py-0.5 font-medium ${TONE_CLASS.success}`}>{commitment}</span>}
           {payText && <span data-testid="post-opportunity-pay" className="font-medium text-success">{payText}</span>}
-          {deadline && <span className="font-medium text-text-secondary">{tr('closes', { date: format.dateTime(deadline, { dateStyle: 'medium' }) })}</span>}
+          {deadline && (
+            <span className="font-medium text-text-secondary">
+              {phase === 'archived'
+                ? t('ended', { date: format.dateTime(deadline, { dateStyle: 'medium' }) })
+                : tr('closes', { date: format.dateTime(deadline, { dateStyle: 'medium' }) })}
+            </span>
+          )}
           {isOwner && applicants > 0 && (
             <span className="inline-flex items-center gap-1 font-medium text-text-secondary">
               <Users className="size-3.5" aria-hidden />

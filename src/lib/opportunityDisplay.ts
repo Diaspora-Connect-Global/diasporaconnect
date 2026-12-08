@@ -78,21 +78,27 @@ export function daysUntil(deadline: Date, now: Date): number {
   return Math.floor((deadline.getTime() - now.getTime()) / DAY);
 }
 
-export type OpportunityPhase = 'open' | 'closingSoon' | 'closed';
+export type OpportunityPhase = 'open' | 'closingSoon' | 'closed' | 'archived';
 
 /**
- * Whether people can still apply: closed when the poster closed it (or it was
- * archived) or the deadline has passed; "closing soon" in its last week.
+ * Whether people can still apply. Archived once the listing was archived or its
+ * deadline has passed (the backend archives those and already reads them as
+ * ARCHIVED, so a stale copy here agrees with it); closed when the poster closed
+ * it before the deadline; "closing soon" in its last week. A draft past its
+ * deadline is only closed: it was never live, so it was never archived.
  */
 export function opportunityPhase(o: { status?: string | null; closedAt?: string | null; deadline?: string | null }, now: Date): OpportunityPhase {
   const status = (o.status ?? '').toUpperCase();
-  if (status === 'CLOSED' || status === 'ARCHIVED' || toDate(o.closedAt)) return 'closed';
+  if (status === 'ARCHIVED') return 'archived';
   const deadline = toDate(o.deadline);
+  if (deadline && deadline.getTime() <= now.getTime()) return status === 'DRAFT' ? 'closed' : 'archived';
+  if (status === 'CLOSED' || toDate(o.closedAt)) return 'closed';
   if (!deadline) return 'open';
-  const days = daysUntil(deadline, now);
-  if (days < 0) return 'closed';
-  return days <= CLOSING_SOON_DAYS ? 'closingSoon' : 'open';
+  return daysUntil(deadline, now) <= CLOSING_SOON_DAYS ? 'closingSoon' : 'open';
 }
+
+/** Applications are no longer taken (closed by the poster, or archived). */
+export const isPhaseOver = (phase: OpportunityPhase): boolean => phase === 'closed' || phase === 'archived';
 
 /** Text worth its own "About" block: the description, unless it says nothing beyond the title. */
 export function aboutText(title?: string | null, description?: string | null): string | null {

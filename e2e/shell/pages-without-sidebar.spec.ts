@@ -111,7 +111,7 @@ test('/community: "Your communities" lists memberships, pending requests and ass
     await expect(column.getByText('Accra Tech Diaspora')).toBeVisible();
     // A community with a pending request is listed under "Pending requests", not as joined.
     await expect(column.getByRole('region', { name: 'Pending requests' }).getByText('Kumasi Alumni')).toBeVisible();
-    await expect(column.getByRole('region', { name: 'Communities', exact: true }).getByText('Kumasi Alumni')).toHaveCount(0);
+    await expect(column.getByRole('region', { name: 'Your communities', exact: true }).getByText('Kumasi Alumni')).toHaveCount(0);
     await expect(column.getByRole('link', { name: 'Ghanaian Nurses in Germany' })).toHaveAttribute(
         'href',
         '/en/association/00000000-0000-4000-8000-0000000a0001',

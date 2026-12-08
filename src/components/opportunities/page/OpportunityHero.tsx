@@ -7,7 +7,7 @@ import { Briefcase, CalendarClock, MapPin } from 'lucide-react';
 import { CATEGORY_PHOTOS } from '@/lib/redesignImages';
 import { compensationParts } from '@/lib/compensation';
 import { OpportunityBookmark } from '@/components/redesign/OpportunityBookmark';
-import { daysUntil, toDate, type OpportunityPhase } from '@/lib/opportunityDisplay';
+import { daysUntil, isPhaseOver, toDate, type OpportunityPhase } from '@/lib/opportunityDisplay';
 import type { Opportunity } from '@/services/gql/types/opportunities';
 import { useOpportunityLabels } from './useOpportunityLabels';
 
@@ -15,6 +15,7 @@ const PHASE_CLASS: Record<OpportunityPhase, string> = {
   open: 'bg-emerald-500/20 text-emerald-50 ring-1 ring-inset ring-emerald-300/50',
   closingSoon: 'bg-amber-400/20 text-amber-50 ring-1 ring-inset ring-amber-300/60',
   closed: 'bg-white/15 text-white ring-1 ring-inset ring-white/30',
+  archived: 'bg-white/15 text-white ring-1 ring-inset ring-white/30',
 };
 
 /** Opportunities have no image of their own: a photo for their kind, as on their cards. */
@@ -100,7 +101,7 @@ export default function OpportunityHero({
                 icon={CalendarClock}
                 label={t('facts.deadline')}
                 value={t('deadline.by', { date: format.dateTime(deadline, { dateStyle: 'medium' }) })}
-                sub={phase === 'closed' ? t('status.closed') : days !== null && days >= 0 ? t('deadline.daysLeft', { count: days }) : undefined}
+                sub={isPhaseOver(phase) ? t(`status.${phase}`) : days !== null && days >= 0 ? t('deadline.daysLeft', { count: days }) : undefined}
               />
             )}
           </dl>

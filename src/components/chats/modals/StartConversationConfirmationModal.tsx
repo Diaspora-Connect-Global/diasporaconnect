@@ -1,7 +1,5 @@
-// components/confirmation-modal.tsx
 'use client';
 
-import { useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -18,51 +16,52 @@ interface ConfirmationModalProps {
   onClose: () => void;
   selectedUsers: User[];
   onConfirm?: (mode: ConversationType, groupName?: string) => void;
+  /** True while the chosen action runs: both choices are disabled. */
+  busy?: boolean;
 }
 
+/**
+ * New Message with several people selected: start one group chat with all of
+ * them, or a separate one-to-one chat with each. A compact dialog (it used to
+ * stretch to the full screen width on desktop, and neither button did anything).
+ */
 export function ConfirmationModal({
   isOpen,
   onClose,
   selectedUsers,
+  onConfirm,
+  busy = false,
 }: ConfirmationModalProps) {
   const t = useTranslations('chat.conversation');
 
-  // Set default group name when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      // Your logic here
-    }
-  }, [isOpen]);
-
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="lg:max-w-full lg:mx-4 flex flex-col"> {/* Responsive sizing */}
+      <DialogContent className="flex w-[90vw] max-w-md flex-col gap-4">
         <DialogHeader>
           <DialogTitle>{t('chooseHowToMessage')}</DialogTitle>
         </DialogHeader>
 
-        <div className="flex-1 flex items-center justify-center p-4"> {/* Added padding */}
-          <div className="text-center">
-            <p className="text-text-primary">
-              {t('selectedContacts', { count: selectedUsers.length })}
-            </p>
-          </div>
-        </div>
+        <p className="text-sm text-text-primary sm:text-base">
+          {t('selectedContacts', { count: selectedUsers.length })}
+        </p>
 
-        {/* Action Buttons footer - Now at the bottom */}
-        <div className="flex justify-end items-center space-x-2 pt-4 border-t border-border-subtle mt-auto">
-          <ButtonType1
-            className='px-4'
-            onClick={() => { }}
-          >
-            {t('createGroup')}
-          </ButtonType1>
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border-subtle pt-4">
           <ButtonType2
-            onClick={() => { }}
-            className='px-4 py-2 w-fit'
+            type="button"
+            className="px-4 py-2"
+            disabled={busy}
+            onClick={() => onConfirm?.('direct')}
           >
             {t('sendIndividually')}
           </ButtonType2>
+          <ButtonType1
+            type="button"
+            className="px-4"
+            disabled={busy}
+            onClick={() => onConfirm?.('group')}
+          >
+            {t('createGroup')}
+          </ButtonType1>
         </div>
       </DialogContent>
     </Dialog>

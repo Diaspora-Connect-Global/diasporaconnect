@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { UserBadge } from '@/components/custom/userBadge';
 import { resolveUserTier } from '@/lib/userTier';
 import { compensationParts } from '@/lib/compensation';
-import { externalHost, safeEmail, safeExternalUrl, toDate, type OpportunityPhase } from '@/lib/opportunityDisplay';
+import { externalHost, isPhaseOver, safeEmail, safeExternalUrl, toDate, type OpportunityPhase } from '@/lib/opportunityDisplay';
 import { GET_OPPORTUNITY, GET_USER_APPLICATIONS, WITHDRAW_APPLICATION } from '@/services/gql/opportunities';
 import type { Opportunity } from '@/services/gql/types/opportunities';
 import { useOpportunityLabels } from './useOpportunityLabels';
@@ -27,10 +27,10 @@ export type ApplyState =
   | { kind: 'email'; email: string }
   | { kind: 'none' };
 
-/** What the viewer can do here, in order: manage (own listing) → closed → already applied → sign in → the listing's apply method. */
+/** What the viewer can do here, in order: manage (own listing) → closed or archived → already applied → sign in → the listing's apply method. */
 export function applyState(item: Opportunity, phase: OpportunityPhase, viewerId: string | null): ApplyState {
   if (viewerId && item.ownerType === 'USER' && item.ownerId === viewerId) return { kind: 'owner' };
-  if (phase === 'closed') return { kind: 'closed' };
+  if (isPhaseOver(phase)) return { kind: 'closed' };
   if (item.hasCurrentUserApplied) return { kind: 'applied', applicationId: item.currentUserApplicationId ?? null };
   const method = item.applicationMethod;
   if (method === 'EXTERNAL_LINK') {

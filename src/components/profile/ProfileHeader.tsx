@@ -107,6 +107,13 @@ export function ProfileHeader({
 
   const openFriendList = () => localeRouter.push('/friends?tab=friends');
 
+  /** On someone else's profile the count opens THEIR friends: the profile's Friends tab. */
+  const openFriendsTab = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('tab', 'friends');
+    router.replace(`?${params.toString()}`, { scroll: false });
+  };
+
   /** "Edit profile" opens the About tab, where every section is editable in place. */
   const openAboutTab = () => {
     const params = new URLSearchParams(searchParams.toString());
@@ -184,21 +191,14 @@ export function ProfileHeader({
               ) : null}
 
               <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                {isOwnProfile ? (
-                  <button
-                    type="button"
-                    onClick={openFriendList}
-                    className="inline-flex items-center gap-1.5 text-text-brand font-medium cursor-pointer rounded-md hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand"
-                  >
-                    <UsersThreeIcon size={20} aria-hidden />
-                    <span>{userData?.connectionCount ?? 0} {t('friends')}</span>
-                  </button>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-text-brand font-medium">
-                    <UsersThreeIcon size={20} aria-hidden />
-                    <span>{userData?.connectionCount ?? 0} {t('friends')}</span>
-                  </span>
-                )}
+                <button
+                  type="button"
+                  onClick={isOwnProfile ? openFriendList : openFriendsTab}
+                  className="inline-flex items-center gap-1.5 text-text-brand font-medium cursor-pointer rounded-md hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand"
+                >
+                  <UsersThreeIcon size={20} aria-hidden />
+                  <span>{userData?.connectionCount ?? 0} {t('friends')}</span>
+                </button>
                 {residenceName && (
                   <span className="inline-flex items-center gap-1 text-text-secondary">
                     <MapPinIcon size={18} aria-hidden />

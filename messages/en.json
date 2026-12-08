@@ -869,7 +869,8 @@
       "requestSubmitted": "Request submitted — pending approval",
       "inviteOnly": "This community is invite only",
       "leftCommunity": "You left {name}",
-      "requestCancelled": "Join request cancelled"
+      "requestCancelled": "Join request cancelled",
+      "leaveFailed": "We couldn't leave {name}. Please try again."
     },
     "badges": {
       "suspended": "Suspended",
@@ -895,7 +896,8 @@
         "support": "Support",
         "community": "Community",
         "rules": "Rules",
-        "groups": "Groups"
+        "groups": "Groups",
+        "members": "Members"
       },
       "home": {
         "quickActions": "Quick Actions",
@@ -1703,7 +1705,23 @@
     "yourCommunities": {
       "title": "Your communities",
       "communities": "Communities",
-      "empty": "You haven't joined any communities yet."
+      "empty": "You haven't joined any communities yet.",
+      "rowMenu": "Options for {name}"
+    },
+    "memberList": {
+      "title": "Members",
+      "count": "{count, plural, one {# member} other {# members}}",
+      "loading": "Loading members",
+      "empty": "No other members to show yet.",
+      "fallbackName": "Community member",
+      "roleAdmin": "Admin",
+      "roleModerator": "Moderator",
+      "loadMore": "Load more",
+      "joinTitle": "Join to see members",
+      "joinBody": "Become a member to see who else belongs here.",
+      "errorTitle": "Couldn't load members",
+      "errorBody": "Members could not be loaded. Please try again.",
+      "retry": "Try again"
     }
   },
   "association": {
@@ -2244,7 +2262,8 @@
       "commented": "Commented",
       "noCommunities": "No communities joined yet.",
       "noPosts": "No {type} posts yet.",
-      "socials": "Socials"
+      "socials": "Socials",
+      "friends": "Friends"
     },
     "profileCompletion": {
       "title": "Profile completion",
@@ -2334,6 +2353,19 @@
         "RATE_LIMITED_NO_TIME": "You can re-check a link once a day.",
         "failed": "Something went wrong. Please try again."
       }
+    },
+    "friends": {
+      "title": "Friends",
+      "loading": "Loading friends…",
+      "loadFailedTitle": "Couldn't load friends",
+      "hiddenTitle": "Friends list not visible",
+      "hiddenDescription": "Only this person's friends can see who they're friends with.",
+      "privateTitle": "Friends list is private",
+      "privateDescription": "This person has chosen not to show their friends.",
+      "unavailableTitle": "This friends list isn't available",
+      "empty": "No friends to show yet.",
+      "mutualHeading": "Mutual friends",
+      "othersHeading": "Other friends"
     }
   },
   "common": {
@@ -2410,7 +2442,10 @@
       "chooseHowToMessage": "Choose how you want to message",
       "selectedContacts": "You selected {count} contacts. Would you like to start a group chat or send the message to each person individually?",
       "sendIndividually": "Send individually",
-      "processing": "Processing..."
+      "processing": "Processing...",
+      "startFailed": "Couldn't start the conversation. Please try again.",
+      "someNotStarted": "Started {started} of {total} chats. Please try again for the others.",
+      "startedIndividually": "{count, plural, one {Started # chat} other {Started # chats}}"
     },
     "direct": {
       "online": "Online",
@@ -3056,7 +3091,7 @@
     },
     "orders": {
       "title": "Orders",
-      "searchPlaceholder": "Search order by order number",
+      "searchPlaceholder": "Search by customer name",
       "deliveryStatus": "Delivery status",
       "delivered": "Delivered",
       "pending": "Pending",
@@ -3075,7 +3110,50 @@
       "rowsPerPage": "Rows per page:",
       "page": "Page {current} of {total}",
       "prev": "Prev",
-      "next": "Next"
+      "next": "Next",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "disputed": "Disputed",
+      "refunded": "Refunded",
+      "orderDetails": "Order details",
+      "awaitingPayment": "Awaiting payment",
+      "paid": "Paid",
+      "statusUnknown": "Unknown",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "subtitle": "Orders from your customers, newest first",
+      "loadFailedTitle": "Couldn't load your orders",
+      "loadFailedDescription": "Check your connection and try again.",
+      "retry": "Try again",
+      "noOrdersDescription": "When customers order from you, their orders will show up here.",
+      "noOrdersFiltered": "No orders match your search or filter.",
+      "confirmDelivery": "Confirm delivery",
+      "confirming": "Confirming…",
+      "confirmFailed": "Failed to confirm delivery",
+      "deliveryConfirmed": "Delivery confirmed",
+      "declineFailed": "Failed to decline the order",
+      "orderDeclined": "Order declined",
+      "backToOrders": "Back to orders",
+      "declineOrder": "Decline order",
+      "orderDate": "Order date",
+      "escrowTitle": "Payment secured in escrow",
+      "escrowPaid": "Payment confirmed. Fulfil the order and confirm delivery when done.",
+      "escrowInProgress": "Order in progress. Confirm delivery once it is fulfilled.",
+      "items": "Items",
+      "itemFallback": "Item",
+      "quantity": "Qty: {count}",
+      "total": "Total",
+      "deliveryAddress": "Delivery address",
+      "notes": "Notes",
+      "declineTitle": "Decline this order?",
+      "declineDescription": "This will cancel the order and release the payment back to the buyer.",
+      "keepOrder": "Keep order",
+      "declining": "Declining…",
+      "declineReason": "Reason (optional)",
+      "declineReasonPlaceholder": "e.g. Out of stock",
+      "orderNotFound": "Order not found",
+      "orderNotFoundDescription": "This order may have been removed, or the link is wrong.",
+      "inProgress": "In progress"
     },
     "products": {
       "title": "Products",
@@ -3122,8 +3200,43 @@
         "saveAndAnother": "Save and another",
         "saveAndPreview": "Save and preview",
         "savedAsDraft": "Product saved as draft!",
-        "savedReadyAnother": "Product saved! Ready to add another."
-      }
+        "savedReadyAnother": "Product saved! Ready to add another.",
+        "nameRequired": "Enter a product name.",
+        "descriptionRequired": "Enter a description.",
+        "quantityRequired": "Enter the quantity in stock.",
+        "priceRequired": "Enter a price.",
+        "priceInvalid": "Enter a price greater than zero.",
+        "completeRequired": "Please complete the required fields.",
+        "backToProducts": "Back to products",
+        "detailsTitle": "Details",
+        "imagesTitle": "Images",
+        "imagesHint": "Up to {max} images.",
+        "pricingTitle": "Pricing and stock",
+        "currency": "Currency",
+        "optionsTitle": "Features and sizes",
+        "removeFeature": "Remove {name}",
+        "updated": "Product updated",
+        "notFound": "We couldn't find this product.",
+        "productName": "Product name",
+        "priceWithCurrency": "Price ({currency})",
+        "price": "Price",
+        "tags": "Tags",
+        "tagPlaceholder": "Add a tag",
+        "addTag": "Add",
+        "saveChanges": "Save changes"
+      },
+      "published": "Product published",
+      "deleted": "Product deleted",
+      "all": "All",
+      "loadError": "We couldn't load your products",
+      "loadErrorHint": "Check your connection and try again.",
+      "retry": "Try again",
+      "noProductsFound": "No products yet. Add your first one.",
+      "inStock": "{count, plural, =0 {Out of stock} one {# in stock} other {# in stock}}",
+      "publish": "Publish",
+      "deleteTitle": "Delete this product?",
+      "deleteDescription": "\"{name}\" will be removed from your shop. This can't be undone.",
+      "editProduct": "Edit product"
     },
     "services": {
       "title": "Services",
@@ -3186,14 +3299,31 @@
         "durationPlaceholder": "Enter duration for this package",
         "maxRevisions": "Max number of revisions allowed",
         "saveAndAddAnother": "Save and add another service",
-        "saveAndPreview": "Save and preview"
+        "saveAndPreview": "Save and preview",
+        "titleRequired": "Enter a service title.",
+        "descriptionRequired": "Enter a description.",
+        "priceInvalid": "Enter a price greater than zero.",
+        "titleAndDescriptionRequired": "Please add a title and a description.",
+        "servicePackagePublished": "Service package published",
+        "backToServices": "Back to services",
+        "savedAsDraft": "Saved as draft",
+        "savedReadyAnother": "Saved. Ready to add another service.",
+        "currency": "Currency",
+        "back": "Back"
       },
-      "noServicesFound": "No services found"
+      "noServicesFound": "No services yet. Add your first one.",
+      "published": "Service package published",
+      "all": "All",
+      "retry": "Try again",
+      "loadError": "We couldn't load your services",
+      "loadErrorHint": "Check your connection and try again.",
+      "milestoneCount": "{count, plural, =0 {No milestones} one {# milestone} other {# milestones}}",
+      "publish": "Publish"
     },
     "sales": {
       "title": "Sales",
       "exportSales": "Export sales",
-      "searchPlaceholder": "Search sales by order number",
+      "searchPlaceholder": "Search sales by customer name",
       "allTime": "All time",
       "today": "Today",
       "thisWeek": "This week",
@@ -3209,7 +3339,12 @@
       "viewOrder": "View order",
       "rowsPerPage": "Rows per page:",
       "page": "Page {current} of {total}",
-      "noSalesFound": "No sales found."
+      "noSalesFound": "No sales found.",
+      "subtitle": "Your completed and pending sales",
+      "loadFailedTitle": "Couldn't load your sales",
+      "loadFailedDescription": "Check your connection and try again.",
+      "retry": "Try again",
+      "noSalesDescription": "Your sales will show up here once customers start buying."
     },
     "payouts": {
       "title": "Payouts",
@@ -3239,7 +3374,12 @@
         "phonePlaceholder": "24 123 4567",
         "accountName": "Account name",
         "accountNamePlaceholder": "John Doe",
-        "savePayoutMethod": "Save payout method"
+        "savePayoutMethod": "Save payout method",
+        "subtitle": "Receive your payouts on your mobile money wallet",
+        "fillRequired": "Enter a valid phone number and the account name.",
+        "saved": "Mobile money account saved",
+        "saveFailed": "We couldn't save this payout account. Please try again.",
+        "saving": "Saving…"
       },
       "purpose": {
         "PRODUCT_PURCHASE": "Product purchase",
@@ -3253,7 +3393,58 @@
         "MILESTONE_PAYMENT": "Milestone payment",
         "SERVICE_REQUEST_FEE": "Service request fee",
         "other": "Payment"
-      }
+      },
+      "subtitle": "Your earnings, withdrawals and payout accounts",
+      "balances": "Balances",
+      "walletBalanceHint": "Based on your total earnings",
+      "loadFailed": "Couldn't load this.",
+      "retry": "Try again",
+      "withdrawTitle": "Withdraw funds",
+      "amountLabel": "Amount",
+      "amountPlaceholder": "0.00",
+      "currencyLabel": "Currency",
+      "invalidAmount": "Enter an amount greater than zero, with at most two decimals.",
+      "payoutRequested": "Payout requested",
+      "payoutFailed": "We couldn't request the payout. Please try again.",
+      "payoutUnavailable": "Payouts are unavailable until your account is payout-ready.",
+      "eligibilityFailed": "We couldn't check whether payouts are available for your account.",
+      "noAccounts": "No payout accounts yet. Add one below to receive your money.",
+      "accountsFailed": "Couldn't load your payout accounts.",
+      "addBank": "Add bank account",
+      "addBankHint": "Receive payouts in your bank account",
+      "addMomo": "Add mobile money",
+      "addMomoHint": "Receive payouts on your mobile money wallet",
+      "accountDefault": "Default",
+      "accountVerified": "Verified",
+      "setDefault": "Set as default",
+      "defaultUpdated": "Default payout account updated",
+      "defaultFailed": "We couldn't update the default payout account.",
+      "accountEnding": "Account ending in {last4}",
+      "accountType": {
+        "BANK_ACCOUNT": "Bank account",
+        "MOBILE_MONEY": "Mobile money",
+        "other": "Payout account"
+      },
+      "historyFailed": "Couldn't load your payment history.",
+      "historyEmpty": "No payments yet",
+      "historyEmptyHint": "Payments you make will show up here.",
+      "backToPayouts": "Back to payouts",
+      "bank": {
+        "title": "Add bank account",
+        "subtitle": "Receive your payouts in your bank account",
+        "details": "Bank account details",
+        "currency": "Currency",
+        "accountName": "Account name",
+        "accountNumber": "Account number",
+        "routingCode": "Routing code",
+        "fillRequired": "Fill in the account name, account number and routing code.",
+        "saved": "Bank account saved",
+        "saveFailed": "We couldn't save this payout account. Please try again.",
+        "save": "Save payout method",
+        "saving": "Saving…"
+      },
+      "approxAmount": "≈ {amount}",
+      "convertedHint": "Held as {amounts}, shown in your currency at today's rate"
     },
     "errors": {
       "unknown_error": "An unknown error occurred. Please try again.",
@@ -3274,6 +3465,33 @@
       "goToDashboard": "Go to dashboard",
       "listProduct": "List product",
       "listService": "List service"
+    },
+    "shell": {
+      "title": "Seller dashboard",
+      "subtitle": "Your shop, orders and payouts in one place",
+      "navLabel": "Seller dashboard sections",
+      "addProduct": "Add product",
+      "addService": "Add service"
+    },
+    "overview": {
+      "title": "Overview",
+      "subtitle": "How your shop is doing",
+      "sales": "Sales",
+      "salesCaption": "sales made",
+      "orders": "Orders",
+      "ordersCaption": "completed orders",
+      "earnings": "Earnings",
+      "earningsCaption": "total earnings",
+      "loadFailed": "We couldn't load these figures.",
+      "noFigures": "Your figures aren't available right now.",
+      "retry": "Try again",
+      "recentOrders": "Recent orders",
+      "seeAll": "See all",
+      "emptyTitle": "No orders yet",
+      "emptyDescription": "Add a product or service so customers can start ordering from you.",
+      "approxAmount": "≈ {amount}",
+      "openOrdersCaption": "open orders",
+      "earningsConverted": "Earned as {amounts}, shown in your currency at today's rate"
     }
   },
   "search": {
@@ -4779,7 +4997,9 @@
       "viewAndApply": "View & apply",
       "viewListing": "View listing",
       "manage": "Manage",
-      "applicants": "{count, plural, one {# applicant} other {# applicants}}"
+      "applicants": "{count, plural, one {# applicant} other {# applicants}}",
+      "archived": "Archived",
+      "ended": "Ended {date}"
     }
   },
   "events": {
@@ -7378,7 +7598,8 @@
     "status": {
       "open": "Open",
       "closingSoon": "Closing soon",
-      "closed": "Closed"
+      "closed": "Closed",
+      "archived": "Archived"
     },
     "deadline": {
       "by": "Apply by {date}",

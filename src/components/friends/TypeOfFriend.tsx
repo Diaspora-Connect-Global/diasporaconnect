@@ -1,6 +1,7 @@
 import { FC } from "react";
 import { useTranslations } from "next-intl";
 import { FriendActionButtons, FriendButtonType } from "./FriendActionButtons";
+import { friendMenuOptions, type FriendMenuOption } from "./friendMenu";
 
 export type FriendType =
     | "friends"
@@ -8,11 +9,6 @@ export type FriendType =
     | "request-received"
     | "request-sent"
     | "blocked";
-
-interface DropdownOption {
-    type: "removeFriend" | "blockFriend";
-    separator?: boolean;
-}
 
 interface TypeOfFriendProps {
     userId: string;
@@ -23,48 +19,26 @@ interface TypeOfFriendProps {
 }
 
 /**
- * Returns button configuration based on friend type
+ * Returns button configuration based on friend type. `type` is the server's
+ * connection status for the viewer and this person (getProfile), so "Remove
+ * friend" is offered only to accepted friends; everyone else can be blocked.
  */
 const getButtonsForType = (type: FriendType): {
     buttons: FriendButtonType[];
-    dropdownOptions?: DropdownOption[];
+    dropdownOptions?: FriendMenuOption[];
 } => {
     switch (type) {
         case "friends":
-            return {
-                buttons: ["message", "dropdown"],
-                dropdownOptions: [
-                    { type: "removeFriend", separator: true },
-                    { type: "blockFriend" }
-                ]
-            };
+            return { buttons: ["message", "dropdown"], dropdownOptions: friendMenuOptions(true) };
 
         case "suggested":
-            return {
-                buttons: ["addFriend", "dropdown"],
-                dropdownOptions: [
-                    { type: "removeFriend", separator: true },
-                    { type: "blockFriend" }
-                ]
-            };
+            return { buttons: ["addFriend", "dropdown"], dropdownOptions: friendMenuOptions(false) };
 
         case "request-received":
-            return {
-                buttons: ["accept", "ignore", "dropdown"],
-                dropdownOptions: [
-                    { type: "removeFriend", separator: true },
-                    { type: "blockFriend" }
-                ]
-            };
+            return { buttons: ["accept", "ignore", "dropdown"], dropdownOptions: friendMenuOptions(false) };
 
         case "request-sent":
-            return {
-                buttons: ["cancelRequest", "dropdown"],
-                dropdownOptions: [
-                    { type: "removeFriend", separator: true },
-                    { type: "blockFriend" }
-                ]
-            };
+            return { buttons: ["cancelRequest", "dropdown"], dropdownOptions: friendMenuOptions(false) };
 
         case "blocked":
             return { buttons: [] };

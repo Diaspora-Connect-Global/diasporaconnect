@@ -45,14 +45,19 @@ test('only a plain address becomes a mailto: link', () => {
     }
 });
 
-test('open, closing soon (last 7 days) and closed', () => {
+test('open, closing soon (last 7 days), closed and archived', () => {
     expect(opportunityPhase({ status: 'PUBLISHED', deadline: null }, NOW)).toBe('open');
     expect(opportunityPhase({ status: 'PUBLISHED', deadline: at(30 * DAY) }, NOW)).toBe('open');
     expect(opportunityPhase({ status: 'PUBLISHED', deadline: at(7 * DAY) }, NOW)).toBe('closingSoon');
     expect(opportunityPhase({ status: 'PUBLISHED', deadline: at(60_000) }, NOW)).toBe('closingSoon');
-    expect(opportunityPhase({ status: 'PUBLISHED', deadline: at(-60_000) }, NOW)).toBe('closed');
+    // A passed deadline reads as archived, as the backend does, even before its job archives the row.
+    expect(opportunityPhase({ status: 'PUBLISHED', deadline: at(-60_000) }, NOW)).toBe('archived');
+    expect(opportunityPhase({ status: 'PUBLISHED', deadline: at(0) }, NOW)).toBe('archived');
+    expect(opportunityPhase({ status: 'CLOSED', deadline: at(-DAY) }, NOW)).toBe('archived');
+    expect(opportunityPhase({ status: 'DRAFT', deadline: at(-DAY) }, NOW)).toBe('closed');
     expect(opportunityPhase({ status: 'CLOSED', deadline: at(30 * DAY) }, NOW)).toBe('closed');
-    expect(opportunityPhase({ status: 'ARCHIVED' }, NOW)).toBe('closed');
+    expect(opportunityPhase({ status: 'ARCHIVED' }, NOW)).toBe('archived');
+    expect(opportunityPhase({ status: 'ARCHIVED', deadline: at(30 * DAY) }, NOW)).toBe('archived');
     expect(opportunityPhase({ status: 'PUBLISHED', closedAt: at(-DAY) }, NOW)).toBe('closed');
     expect(opportunityPhase({ status: 'PUBLISHED', deadline: 'not a date' }, NOW)).toBe('open');
 });

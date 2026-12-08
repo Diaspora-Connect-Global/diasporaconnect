@@ -20,7 +20,11 @@ export type VendorType = 'INDIVIDUAL' | 'BUSINESS' | 'COMMUNITY' | 'ASSOCIATION'
 export type ProductStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 export type ServicePackageStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 export type ProductType = 'PHYSICAL' | 'DIGITAL';
+/** Marketplace order statuses (CREATED … REFUNDED); PENDING_PAYMENT / PAYMENT_CONFIRMED are older names for CREATED / PAID. */
 export type OrderStatus =
+  | 'CREATED'
+  | 'PAID'
+  | 'SHIPPED'
   | 'PENDING_PAYMENT'
   | 'PAYMENT_CONFIRMED'
   | 'IN_PROGRESS'
@@ -216,6 +220,16 @@ export interface GetMyVendorResponse {
 
 export interface GetVendorDashboardResponse {
   getVendorDashboard: VendorDashboardDTO | null;
+}
+
+export interface VendorEarning {
+  currency: string;
+  /** Integer minor units of `currency`. */
+  amountMinor: number;
+}
+
+export interface GetVendorEarningsResponse {
+  getVendorDashboard: { id: string; openOrders: number; earningsByCurrency: VendorEarning[] } | null;
 }
 
 export interface GetVendorEligibilityResponse {

@@ -869,7 +869,8 @@
       "requestSubmitted": "Verzoek ingediend — in afwachting van goedkeuring",
       "inviteOnly": "Deze gemeenschap is alleen op uitnodiging",
       "leftCommunity": "U heeft {name} verlaten",
-      "requestCancelled": "Lidmaatschapsverzoek geannuleerd"
+      "requestCancelled": "Lidmaatschapsverzoek geannuleerd",
+      "leaveFailed": "We konden {name} niet verlaten. Probeer het opnieuw."
     },
     "badges": {
       "suspended": "Geschorst",
@@ -895,7 +896,8 @@
         "support": "Ondersteuning",
         "community": "Community",
         "rules": "Regels",
-        "groups": "Groepen"
+        "groups": "Groepen",
+        "members": "Leden"
       },
       "home": {
         "quickActions": "Snelle acties",
@@ -1703,7 +1705,23 @@
     "yourCommunities": {
       "title": "Jouw gemeenschappen",
       "communities": "Gemeenschappen",
-      "empty": "Je bent nog geen lid van een gemeenschap."
+      "empty": "Je bent nog geen lid van een gemeenschap.",
+      "rowMenu": "Opties voor {name}"
+    },
+    "memberList": {
+      "title": "Leden",
+      "count": "{count, plural, one {# lid} other {# leden}}",
+      "loading": "Leden laden",
+      "empty": "Er zijn nog geen andere leden om te tonen.",
+      "fallbackName": "Communitylid",
+      "roleAdmin": "Beheerder",
+      "roleModerator": "Moderator",
+      "loadMore": "Meer laden",
+      "joinTitle": "Word lid om de leden te zien",
+      "joinBody": "Word lid om te zien wie er nog meer bij hoort.",
+      "errorTitle": "Leden konden niet worden geladen",
+      "errorBody": "De leden konden niet worden geladen. Probeer het opnieuw.",
+      "retry": "Opnieuw proberen"
     }
   },
   "association": {
@@ -2244,7 +2262,8 @@
       "commented": "Gereageerd",
       "noCommunities": "Nog geen gemeenschappen deelgenomen.",
       "noPosts": "Nog geen {type} berichten.",
-      "socials": "Socials"
+      "socials": "Socials",
+      "friends": "Vrienden"
     },
     "profileCompletion": {
       "title": "Profielafronding",
@@ -2334,6 +2353,19 @@
         "RATE_LIMITED_NO_TIME": "Je kunt een link één keer per dag opnieuw controleren.",
         "failed": "Er ging iets mis. Probeer het opnieuw."
       }
+    },
+    "friends": {
+      "title": "Vrienden",
+      "loading": "Vrienden laden…",
+      "loadFailedTitle": "Vrienden konden niet worden geladen",
+      "hiddenTitle": "Vriendenlijst niet zichtbaar",
+      "hiddenDescription": "Alleen de vrienden van deze persoon kunnen zien met wie diegene bevriend is.",
+      "privateTitle": "Vriendenlijst is privé",
+      "privateDescription": "Deze persoon heeft ervoor gekozen de eigen vrienden niet te tonen.",
+      "unavailableTitle": "Deze vriendenlijst is niet beschikbaar",
+      "empty": "Nog geen vrienden om te tonen.",
+      "mutualHeading": "Gemeenschappelijke vrienden",
+      "othersHeading": "Andere vrienden"
     }
   },
   "common": {
@@ -2410,7 +2442,10 @@
       "chooseHowToMessage": "Kies hoe u wilt berichten",
       "selectedContacts": "U heeft {count} contacten geselecteerd. Wilt u een groepsgesprek starten of het bericht individueel naar elke persoon sturen?",
       "sendIndividually": "Individueel verzenden",
-      "processing": "Verwerken..."
+      "processing": "Verwerken...",
+      "startFailed": "Het gesprek kon niet worden gestart. Probeer het opnieuw.",
+      "someNotStarted": "{started} van {total} chats gestart. Probeer het opnieuw voor de andere.",
+      "startedIndividually": "{count, plural, one {# chat gestart} other {# chats gestart}}"
     },
     "direct": {
       "online": "Online",
@@ -3056,7 +3091,7 @@
     },
     "orders": {
       "title": "Bestellingen",
-      "searchPlaceholder": "Bestelling zoeken op bestelnummer",
+      "searchPlaceholder": "Zoek op naam van de klant",
       "deliveryStatus": "Leveringsstatus",
       "delivered": "Geleverd",
       "pending": "In behandeling",
@@ -3075,7 +3110,50 @@
       "rowsPerPage": "Rijen per pagina:",
       "page": "Pagina {current} van {total}",
       "prev": "Vorige",
-      "next": "Volgende"
+      "next": "Volgende",
+      "completed": "Voltooid",
+      "cancelled": "Geannuleerd",
+      "disputed": "In geschil",
+      "refunded": "Terugbetaald",
+      "orderDetails": "Bestelgegevens",
+      "awaitingPayment": "Wacht op betaling",
+      "paid": "Betaald",
+      "statusUnknown": "Onbekend",
+      "status": "Status",
+      "allStatuses": "Alle statussen",
+      "subtitle": "Bestellingen van je klanten, nieuwste eerst",
+      "loadFailedTitle": "Je bestellingen konden niet worden geladen",
+      "loadFailedDescription": "Controleer je verbinding en probeer het opnieuw.",
+      "retry": "Opnieuw proberen",
+      "noOrdersDescription": "Zodra klanten bij je bestellen, verschijnen hun bestellingen hier.",
+      "noOrdersFiltered": "Geen bestellingen die bij je zoekopdracht of filter passen.",
+      "confirmDelivery": "Levering bevestigen",
+      "confirming": "Bevestigen…",
+      "confirmFailed": "Levering bevestigen mislukt",
+      "deliveryConfirmed": "Levering bevestigd",
+      "declineFailed": "Bestelling weigeren mislukt",
+      "orderDeclined": "Bestelling geweigerd",
+      "backToOrders": "Terug naar bestellingen",
+      "declineOrder": "Bestelling weigeren",
+      "orderDate": "Besteldatum",
+      "escrowTitle": "Betaling veiliggesteld in escrow",
+      "escrowPaid": "Betaling bevestigd. Verwerk de bestelling en bevestig de levering als die klaar is.",
+      "escrowInProgress": "Bestelling in behandeling. Bevestig de levering zodra die is uitgevoerd.",
+      "items": "Artikelen",
+      "itemFallback": "Artikel",
+      "quantity": "Aantal: {count}",
+      "total": "Totaal",
+      "deliveryAddress": "Afleveradres",
+      "notes": "Notities",
+      "declineTitle": "Deze bestelling weigeren?",
+      "declineDescription": "De bestelling wordt geannuleerd en de betaling gaat terug naar de koper.",
+      "keepOrder": "Bestelling behouden",
+      "declining": "Weigeren…",
+      "declineReason": "Reden (optioneel)",
+      "declineReasonPlaceholder": "bijv. Niet op voorraad",
+      "orderNotFound": "Bestelling niet gevonden",
+      "orderNotFoundDescription": "Deze bestelling is mogelijk verwijderd, of de link klopt niet.",
+      "inProgress": "In behandeling"
     },
     "products": {
       "title": "Producten",
@@ -3122,8 +3200,43 @@
         "saveAndAnother": "Opslaan en nog een",
         "saveAndPreview": "Opslaan en voorbeeld",
         "savedAsDraft": "Product opgeslagen als concept!",
-        "savedReadyAnother": "Product opgeslagen! Klaar om nog een toe te voegen."
-      }
+        "savedReadyAnother": "Product opgeslagen! Klaar om nog een toe te voegen.",
+        "nameRequired": "Vul een productnaam in.",
+        "descriptionRequired": "Vul een beschrijving in.",
+        "quantityRequired": "Vul de voorraad in.",
+        "priceRequired": "Vul een prijs in.",
+        "priceInvalid": "Vul een prijs hoger dan nul in.",
+        "completeRequired": "Vul de verplichte velden in.",
+        "backToProducts": "Terug naar producten",
+        "detailsTitle": "Details",
+        "imagesTitle": "Afbeeldingen",
+        "imagesHint": "Maximaal {max} afbeeldingen.",
+        "pricingTitle": "Prijs en voorraad",
+        "currency": "Valuta",
+        "optionsTitle": "Kenmerken en maten",
+        "removeFeature": "{name} verwijderen",
+        "updated": "Product bijgewerkt",
+        "notFound": "Dit product is niet gevonden.",
+        "productName": "Productnaam",
+        "priceWithCurrency": "Prijs ({currency})",
+        "price": "Prijs",
+        "tags": "Tags",
+        "tagPlaceholder": "Tag toevoegen",
+        "addTag": "Toevoegen",
+        "saveChanges": "Wijzigingen opslaan"
+      },
+      "published": "Product gepubliceerd",
+      "deleted": "Product verwijderd",
+      "all": "Alle",
+      "loadError": "Je producten konden niet worden geladen",
+      "loadErrorHint": "Controleer je verbinding en probeer het opnieuw.",
+      "retry": "Opnieuw proberen",
+      "noProductsFound": "Nog geen producten. Voeg je eerste toe.",
+      "inStock": "{count, plural, =0 {Niet op voorraad} one {# op voorraad} other {# op voorraad}}",
+      "publish": "Publiceren",
+      "deleteTitle": "Dit product verwijderen?",
+      "deleteDescription": "„{name}” wordt uit je winkel verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "editProduct": "Product bewerken"
     },
     "services": {
       "title": "Diensten",
@@ -3186,14 +3299,31 @@
         "durationPlaceholder": "Voer duur in voor dit pakket",
         "maxRevisions": "Maximum aantal toegestane revisies",
         "saveAndAddAnother": "Opslaan en nog een dienst toevoegen",
-        "saveAndPreview": "Opslaan en voorbeeld"
+        "saveAndPreview": "Opslaan en voorbeeld",
+        "titleRequired": "Vul een titel voor de dienst in.",
+        "descriptionRequired": "Vul een beschrijving in.",
+        "priceInvalid": "Vul een prijs hoger dan nul in.",
+        "titleAndDescriptionRequired": "Voeg een titel en een beschrijving toe.",
+        "servicePackagePublished": "Servicepakket gepubliceerd",
+        "backToServices": "Terug naar diensten",
+        "savedAsDraft": "Opgeslagen als concept",
+        "savedReadyAnother": "Opgeslagen. Je kunt nog een dienst toevoegen.",
+        "currency": "Valuta",
+        "back": "Terug"
       },
-      "noServicesFound": "Geen diensten gevonden"
+      "noServicesFound": "Nog geen diensten. Voeg je eerste toe.",
+      "published": "Servicepakket gepubliceerd",
+      "all": "Alle",
+      "retry": "Opnieuw proberen",
+      "loadError": "Je diensten konden niet worden geladen",
+      "loadErrorHint": "Controleer je verbinding en probeer het opnieuw.",
+      "milestoneCount": "{count, plural, =0 {Geen mijlpalen} one {# mijlpaal} other {# mijlpalen}}",
+      "publish": "Publiceren"
     },
     "sales": {
       "title": "Verkoop",
       "exportSales": "Verkoop exporteren",
-      "searchPlaceholder": "Verkoop zoeken op bestelnummer",
+      "searchPlaceholder": "Zoek verkopen op naam van de klant",
       "allTime": "Altijd",
       "today": "Vandaag",
       "thisWeek": "Deze week",
@@ -3209,7 +3339,12 @@
       "viewOrder": "Bestelling bekijken",
       "rowsPerPage": "Rijen per pagina:",
       "page": "Pagina {current} van {total}",
-      "noSalesFound": "Geen verkopen gevonden."
+      "noSalesFound": "Geen verkopen gevonden.",
+      "subtitle": "Je afgeronde en lopende verkopen",
+      "loadFailedTitle": "Je verkopen konden niet worden geladen",
+      "loadFailedDescription": "Controleer je verbinding en probeer het opnieuw.",
+      "retry": "Opnieuw proberen",
+      "noSalesDescription": "Je verkopen verschijnen hier zodra klanten gaan kopen."
     },
     "payouts": {
       "title": "Uitbetalingen",
@@ -3239,7 +3374,12 @@
         "phonePlaceholder": "24 123 4567",
         "accountName": "Accountnaam",
         "accountNamePlaceholder": "Jan de Vries",
-        "savePayoutMethod": "Uitbetalingsmethode opslaan"
+        "savePayoutMethod": "Uitbetalingsmethode opslaan",
+        "subtitle": "Ontvang je uitbetalingen op je mobile-moneywallet",
+        "fillRequired": "Voer een geldig telefoonnummer en de rekeningnaam in.",
+        "saved": "Mobile-moneyrekening opgeslagen",
+        "saveFailed": "We konden deze uitbetalingsrekening niet opslaan. Probeer het opnieuw.",
+        "saving": "Opslaan…"
       },
       "purpose": {
         "PRODUCT_PURCHASE": "Productaankoop",
@@ -3253,7 +3393,58 @@
         "MILESTONE_PAYMENT": "Mijlpaalbetaling",
         "SERVICE_REQUEST_FEE": "Kosten serviceaanvraag",
         "other": "Betaling"
-      }
+      },
+      "subtitle": "Je inkomsten, opnames en uitbetalingsrekeningen",
+      "balances": "Saldo's",
+      "walletBalanceHint": "Gebaseerd op je totale inkomsten",
+      "loadFailed": "Dit kon niet worden geladen.",
+      "retry": "Opnieuw proberen",
+      "withdrawTitle": "Geld opnemen",
+      "amountLabel": "Bedrag",
+      "amountPlaceholder": "0,00",
+      "currencyLabel": "Valuta",
+      "invalidAmount": "Voer een bedrag groter dan nul in, met maximaal twee decimalen.",
+      "payoutRequested": "Uitbetaling aangevraagd",
+      "payoutFailed": "We konden de uitbetaling niet aanvragen. Probeer het opnieuw.",
+      "payoutUnavailable": "Uitbetalingen zijn niet beschikbaar totdat je account klaar is voor uitbetalingen.",
+      "eligibilityFailed": "We konden niet controleren of uitbetalingen beschikbaar zijn voor je account.",
+      "noAccounts": "Nog geen uitbetalingsrekeningen. Voeg hieronder een rekening toe om je geld te ontvangen.",
+      "accountsFailed": "Je uitbetalingsrekeningen konden niet worden geladen.",
+      "addBank": "Bankrekening toevoegen",
+      "addBankHint": "Ontvang uitbetalingen op je bankrekening",
+      "addMomo": "Mobile money toevoegen",
+      "addMomoHint": "Ontvang uitbetalingen op je mobile-moneywallet",
+      "accountDefault": "Standaard",
+      "accountVerified": "Geverifieerd",
+      "setDefault": "Als standaard instellen",
+      "defaultUpdated": "Standaard uitbetalingsrekening bijgewerkt",
+      "defaultFailed": "We konden de standaard uitbetalingsrekening niet bijwerken.",
+      "accountEnding": "Rekening eindigend op {last4}",
+      "accountType": {
+        "BANK_ACCOUNT": "Bankrekening",
+        "MOBILE_MONEY": "Mobile money",
+        "other": "Uitbetalingsrekening"
+      },
+      "historyFailed": "Je betalingsgeschiedenis kon niet worden geladen.",
+      "historyEmpty": "Nog geen betalingen",
+      "historyEmptyHint": "Betalingen die je doet verschijnen hier.",
+      "backToPayouts": "Terug naar uitbetalingen",
+      "bank": {
+        "title": "Bankrekening toevoegen",
+        "subtitle": "Ontvang je uitbetalingen op je bankrekening",
+        "details": "Gegevens van de bankrekening",
+        "currency": "Valuta",
+        "accountName": "Rekeningnaam",
+        "accountNumber": "Rekeningnummer",
+        "routingCode": "Routeringscode",
+        "fillRequired": "Vul de rekeningnaam, het rekeningnummer en de routeringscode in.",
+        "saved": "Bankrekening opgeslagen",
+        "saveFailed": "We konden deze uitbetalingsrekening niet opslaan. Probeer het opnieuw.",
+        "save": "Uitbetalingsmethode opslaan",
+        "saving": "Opslaan…"
+      },
+      "approxAmount": "≈ {amount}",
+      "convertedHint": "Aangehouden als {amounts}, getoond in je valuta tegen de koers van vandaag"
     },
     "errors": {
       "unknown_error": "Er is een onbekende fout opgetreden. Probeer het opnieuw.",
@@ -3274,6 +3465,33 @@
       "goToDashboard": "Naar dashboard",
       "listProduct": "Product plaatsen",
       "listService": "Dienst plaatsen"
+    },
+    "shell": {
+      "title": "Verkopersdashboard",
+      "subtitle": "Je winkel, bestellingen en uitbetalingen op één plek",
+      "navLabel": "Onderdelen van het verkopersdashboard",
+      "addProduct": "Product toevoegen",
+      "addService": "Dienst toevoegen"
+    },
+    "overview": {
+      "title": "Overzicht",
+      "subtitle": "Hoe je winkel ervoor staat",
+      "sales": "Verkopen",
+      "salesCaption": "verkopen gedaan",
+      "orders": "Bestellingen",
+      "ordersCaption": "voltooide bestellingen",
+      "earnings": "Inkomsten",
+      "earningsCaption": "totale inkomsten",
+      "loadFailed": "Deze cijfers konden niet worden geladen.",
+      "noFigures": "Je cijfers zijn nu niet beschikbaar.",
+      "retry": "Opnieuw proberen",
+      "recentOrders": "Recente bestellingen",
+      "seeAll": "Alles bekijken",
+      "emptyTitle": "Nog geen bestellingen",
+      "emptyDescription": "Voeg een product of dienst toe zodat klanten bij je kunnen bestellen.",
+      "approxAmount": "≈ {amount}",
+      "openOrdersCaption": "openstaande bestellingen",
+      "earningsConverted": "Verdiend als {amounts}, getoond in je valuta tegen de koers van vandaag"
     }
   },
   "search": {
@@ -4769,7 +4987,9 @@
       "viewAndApply": "Bekijken en solliciteren",
       "viewListing": "Vacature bekijken",
       "manage": "Beheren",
-      "applicants": "{count, plural, one {# sollicitatie} other {# sollicitaties}}"
+      "applicants": "{count, plural, one {# sollicitatie} other {# sollicitaties}}",
+      "archived": "Gearchiveerd",
+      "ended": "Verlopen op {date}"
     }
   },
   "requests": {
@@ -7378,7 +7598,8 @@
     "status": {
       "open": "Open",
       "closingSoon": "Sluit binnenkort",
-      "closed": "Gesloten"
+      "closed": "Gesloten",
+      "archived": "Gearchiveerd"
     },
     "deadline": {
       "by": "Reageer vóór {date}",

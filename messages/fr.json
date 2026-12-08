@@ -866,7 +866,8 @@
       "requestSubmitted": "Demande envoyée — en attente d'approbation",
       "inviteOnly": "Cette communauté est sur invitation uniquement",
       "leftCommunity": "Vous avez quitté {name}",
-      "requestCancelled": "Demande d'adhésion annulée"
+      "requestCancelled": "Demande d'adhésion annulée",
+      "leaveFailed": "Impossible de quitter {name}. Veuillez réessayer."
     },
     "badges": {
       "suspended": "Suspendu",
@@ -892,7 +893,8 @@
         "support": "Assistance",
         "community": "Communauté",
         "rules": "Règles",
-        "groups": "Groupes"
+        "groups": "Groupes",
+        "members": "Membres"
       },
       "home": {
         "quickActions": "Actions rapides",
@@ -1703,7 +1705,23 @@
     "yourCommunities": {
       "title": "Vos communautés",
       "communities": "Communautés",
-      "empty": "Vous n'avez encore rejoint aucune communauté."
+      "empty": "Vous n'avez encore rejoint aucune communauté.",
+      "rowMenu": "Options pour {name}"
+    },
+    "memberList": {
+      "title": "Membres",
+      "count": "{count, plural, one {# membre} other {# membres}}",
+      "loading": "Chargement des membres",
+      "empty": "Aucun autre membre à afficher pour le moment.",
+      "fallbackName": "Membre de la communauté",
+      "roleAdmin": "Admin",
+      "roleModerator": "Modérateur",
+      "loadMore": "Charger plus",
+      "joinTitle": "Rejoignez pour voir les membres",
+      "joinBody": "Devenez membre pour voir qui d'autre en fait partie.",
+      "errorTitle": "Impossible de charger les membres",
+      "errorBody": "Les membres n'ont pas pu être chargés. Veuillez réessayer.",
+      "retry": "Réessayer"
     }
   },
   "association": {
@@ -2244,7 +2262,8 @@
       "commented": "Commenté",
       "noCommunities": "Aucune communauté rejointe pour le moment.",
       "noPosts": "Aucune publication {type} pour le moment.",
-      "socials": "Réseaux"
+      "socials": "Réseaux",
+      "friends": "Amis"
     },
     "profileCompletion": {
       "title": "Complétion du profil",
@@ -2334,6 +2353,19 @@
         "RATE_LIMITED_NO_TIME": "Vous pouvez revérifier un lien une fois par jour.",
         "failed": "Une erreur s'est produite. Veuillez réessayer."
       }
+    },
+    "friends": {
+      "title": "Amis",
+      "loading": "Chargement des amis…",
+      "loadFailedTitle": "Impossible de charger les amis",
+      "hiddenTitle": "Liste d'amis non visible",
+      "hiddenDescription": "Seuls les amis de cette personne peuvent voir qui sont ses amis.",
+      "privateTitle": "La liste d'amis est privée",
+      "privateDescription": "Cette personne a choisi de ne pas afficher ses amis.",
+      "unavailableTitle": "Cette liste d'amis n'est pas disponible",
+      "empty": "Aucun ami à afficher pour le moment.",
+      "mutualHeading": "Amis en commun",
+      "othersHeading": "Autres amis"
     }
   },
   "settings": {
@@ -2752,7 +2784,7 @@
     },
     "orders": {
       "title": "Commandes",
-      "searchPlaceholder": "Rechercher une commande par numéro",
+      "searchPlaceholder": "Rechercher par nom de client",
       "deliveryStatus": "Statut de livraison",
       "delivered": "Livré",
       "pending": "En attente",
@@ -2771,7 +2803,50 @@
       "rowsPerPage": "Lignes par page :",
       "page": "Page {current} sur {total}",
       "prev": "Précédent",
-      "next": "Suivant"
+      "next": "Suivant",
+      "completed": "Terminée",
+      "cancelled": "Annulée",
+      "disputed": "Litige",
+      "refunded": "Remboursée",
+      "orderDetails": "Détails de la commande",
+      "awaitingPayment": "En attente de paiement",
+      "paid": "Payée",
+      "statusUnknown": "Inconnu",
+      "status": "Statut",
+      "allStatuses": "Tous les statuts",
+      "subtitle": "Les commandes de vos clients, les plus récentes d'abord",
+      "loadFailedTitle": "Impossible de charger vos commandes",
+      "loadFailedDescription": "Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer",
+      "noOrdersDescription": "Quand des clients commanderont chez vous, leurs commandes apparaîtront ici.",
+      "noOrdersFiltered": "Aucune commande ne correspond à votre recherche ou à votre filtre.",
+      "confirmDelivery": "Confirmer la livraison",
+      "confirming": "Confirmation…",
+      "confirmFailed": "Impossible de confirmer la livraison",
+      "deliveryConfirmed": "Livraison confirmée",
+      "declineFailed": "Impossible de refuser la commande",
+      "orderDeclined": "Commande refusée",
+      "backToOrders": "Retour aux commandes",
+      "declineOrder": "Refuser la commande",
+      "orderDate": "Date de commande",
+      "escrowTitle": "Paiement sécurisé sous séquestre",
+      "escrowPaid": "Paiement confirmé. Traitez la commande et confirmez la livraison une fois terminée.",
+      "escrowInProgress": "Commande en cours. Confirmez la livraison une fois la commande honorée.",
+      "items": "Articles",
+      "itemFallback": "Article",
+      "quantity": "Qté : {count}",
+      "total": "Total",
+      "deliveryAddress": "Adresse de livraison",
+      "notes": "Notes",
+      "declineTitle": "Refuser cette commande ?",
+      "declineDescription": "La commande sera annulée et le paiement sera rendu à l'acheteur.",
+      "keepOrder": "Garder la commande",
+      "declining": "Refus en cours…",
+      "declineReason": "Motif (facultatif)",
+      "declineReasonPlaceholder": "p. ex. Rupture de stock",
+      "orderNotFound": "Commande introuvable",
+      "orderNotFoundDescription": "Cette commande a peut-être été supprimée, ou le lien est incorrect.",
+      "inProgress": "En cours"
     },
     "products": {
       "title": "Produits",
@@ -2818,8 +2893,43 @@
         "saveAndAnother": "Enregistrer et ajouter un autre",
         "saveAndPreview": "Enregistrer et aperçu",
         "savedAsDraft": "Produit enregistré comme brouillon !",
-        "savedReadyAnother": "Produit enregistré ! Prêt à en ajouter un autre."
-      }
+        "savedReadyAnother": "Produit enregistré ! Prêt à en ajouter un autre.",
+        "nameRequired": "Saisissez un nom de produit.",
+        "descriptionRequired": "Saisissez une description.",
+        "quantityRequired": "Saisissez la quantité en stock.",
+        "priceRequired": "Saisissez un prix.",
+        "priceInvalid": "Saisissez un prix supérieur à zéro.",
+        "completeRequired": "Veuillez remplir les champs obligatoires.",
+        "backToProducts": "Retour aux produits",
+        "detailsTitle": "Détails",
+        "imagesTitle": "Images",
+        "imagesHint": "Jusqu'à {max} images.",
+        "pricingTitle": "Prix et stock",
+        "currency": "Devise",
+        "optionsTitle": "Caractéristiques et tailles",
+        "removeFeature": "Retirer {name}",
+        "updated": "Produit mis à jour",
+        "notFound": "Ce produit est introuvable.",
+        "productName": "Nom du produit",
+        "priceWithCurrency": "Prix ({currency})",
+        "price": "Prix",
+        "tags": "Étiquettes",
+        "tagPlaceholder": "Ajouter une étiquette",
+        "addTag": "Ajouter",
+        "saveChanges": "Enregistrer les modifications"
+      },
+      "published": "Produit publié",
+      "deleted": "Produit supprimé",
+      "all": "Tous",
+      "loadError": "Impossible de charger vos produits",
+      "loadErrorHint": "Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer",
+      "noProductsFound": "Aucun produit pour le moment. Ajoutez le premier.",
+      "inStock": "{count, plural, =0 {En rupture de stock} one {# en stock} other {# en stock}}",
+      "publish": "Publier",
+      "deleteTitle": "Supprimer ce produit ?",
+      "deleteDescription": "« {name} » sera retiré de votre boutique. Cette action est irréversible.",
+      "editProduct": "Modifier le produit"
     },
     "services": {
       "title": "Services",
@@ -2882,14 +2992,31 @@
         "durationPlaceholder": "Entrez la durée pour ce forfait",
         "maxRevisions": "Nombre maximum de révisions autorisées",
         "saveAndAddAnother": "Enregistrer et ajouter un autre service",
-        "saveAndPreview": "Enregistrer et aperçu"
+        "saveAndPreview": "Enregistrer et aperçu",
+        "titleRequired": "Saisissez un titre pour le service.",
+        "descriptionRequired": "Saisissez une description.",
+        "priceInvalid": "Saisissez un prix supérieur à zéro.",
+        "titleAndDescriptionRequired": "Veuillez ajouter un titre et une description.",
+        "servicePackagePublished": "Forfait de service publié",
+        "backToServices": "Retour aux services",
+        "savedAsDraft": "Enregistré comme brouillon",
+        "savedReadyAnother": "Enregistré. Vous pouvez ajouter un autre service.",
+        "currency": "Devise",
+        "back": "Retour"
       },
-      "noServicesFound": "Aucun service trouvé"
+      "noServicesFound": "Aucun service pour le moment. Ajoutez le premier.",
+      "published": "Forfait de service publié",
+      "all": "Tous",
+      "retry": "Réessayer",
+      "loadError": "Impossible de charger vos services",
+      "loadErrorHint": "Vérifiez votre connexion et réessayez.",
+      "milestoneCount": "{count, plural, =0 {Aucune étape} one {# étape} other {# étapes}}",
+      "publish": "Publier"
     },
     "sales": {
       "title": "Ventes",
       "exportSales": "Exporter les ventes",
-      "searchPlaceholder": "Rechercher des ventes par numéro de commande",
+      "searchPlaceholder": "Rechercher une vente par nom de client",
       "allTime": "Tout le temps",
       "today": "Aujourd'hui",
       "thisWeek": "Cette semaine",
@@ -2905,7 +3032,12 @@
       "viewOrder": "Voir la commande",
       "rowsPerPage": "Lignes par page :",
       "page": "Page {current} sur {total}",
-      "noSalesFound": "Aucune vente trouvée."
+      "noSalesFound": "Aucune vente trouvée.",
+      "subtitle": "Vos ventes terminées et en cours",
+      "loadFailedTitle": "Impossible de charger vos ventes",
+      "loadFailedDescription": "Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer",
+      "noSalesDescription": "Vos ventes apparaîtront ici dès que des clients achèteront."
     },
     "payouts": {
       "title": "Paiements",
@@ -2935,7 +3067,12 @@
         "phonePlaceholder": "24 123 4567",
         "accountName": "Nom du compte",
         "accountNamePlaceholder": "Jean Dupont",
-        "savePayoutMethod": "Enregistrer la méthode de paiement"
+        "savePayoutMethod": "Enregistrer la méthode de paiement",
+        "subtitle": "Recevez vos versements sur votre portefeuille Mobile Money",
+        "fillRequired": "Saisissez un numéro de téléphone valide et le nom du compte.",
+        "saved": "Compte Mobile Money enregistré",
+        "saveFailed": "Nous n'avons pas pu enregistrer ce compte de versement. Veuillez réessayer.",
+        "saving": "Enregistrement…"
       },
       "purpose": {
         "PRODUCT_PURCHASE": "Achat de produit",
@@ -2949,7 +3086,58 @@
         "MILESTONE_PAYMENT": "Paiement d'étape",
         "SERVICE_REQUEST_FEE": "Frais de demande de service",
         "other": "Paiement"
-      }
+      },
+      "subtitle": "Vos revenus, retraits et comptes de versement",
+      "balances": "Soldes",
+      "walletBalanceHint": "Basé sur vos revenus totaux",
+      "loadFailed": "Impossible de charger ces données.",
+      "retry": "Réessayer",
+      "withdrawTitle": "Retirer des fonds",
+      "amountLabel": "Montant",
+      "amountPlaceholder": "0,00",
+      "currencyLabel": "Devise",
+      "invalidAmount": "Saisissez un montant supérieur à zéro, avec deux décimales au maximum.",
+      "payoutRequested": "Retrait demandé",
+      "payoutFailed": "Nous n'avons pas pu demander le retrait. Veuillez réessayer.",
+      "payoutUnavailable": "Les retraits ne sont pas disponibles tant que votre compte n'est pas prêt pour les versements.",
+      "eligibilityFailed": "Nous n'avons pas pu vérifier si les retraits sont disponibles pour votre compte.",
+      "noAccounts": "Aucun compte de versement pour l'instant. Ajoutez-en un ci-dessous pour recevoir votre argent.",
+      "accountsFailed": "Impossible de charger vos comptes de versement.",
+      "addBank": "Ajouter un compte bancaire",
+      "addBankHint": "Recevez vos versements sur votre compte bancaire",
+      "addMomo": "Ajouter Mobile Money",
+      "addMomoHint": "Recevez vos versements sur votre portefeuille Mobile Money",
+      "accountDefault": "Par défaut",
+      "accountVerified": "Vérifié",
+      "setDefault": "Définir par défaut",
+      "defaultUpdated": "Compte de versement par défaut mis à jour",
+      "defaultFailed": "Nous n'avons pas pu mettre à jour le compte de versement par défaut.",
+      "accountEnding": "Compte se terminant par {last4}",
+      "accountType": {
+        "BANK_ACCOUNT": "Compte bancaire",
+        "MOBILE_MONEY": "Mobile Money",
+        "other": "Compte de versement"
+      },
+      "historyFailed": "Impossible de charger votre historique de paiements.",
+      "historyEmpty": "Aucun paiement pour l'instant",
+      "historyEmptyHint": "Les paiements que vous effectuez apparaîtront ici.",
+      "backToPayouts": "Retour aux versements",
+      "bank": {
+        "title": "Ajouter un compte bancaire",
+        "subtitle": "Recevez vos versements sur votre compte bancaire",
+        "details": "Détails du compte bancaire",
+        "currency": "Devise",
+        "accountName": "Nom du compte",
+        "accountNumber": "Numéro de compte",
+        "routingCode": "Code de routage",
+        "fillRequired": "Renseignez le nom du compte, le numéro de compte et le code de routage.",
+        "saved": "Compte bancaire enregistré",
+        "saveFailed": "Nous n'avons pas pu enregistrer ce compte de versement. Veuillez réessayer.",
+        "save": "Enregistrer le mode de versement",
+        "saving": "Enregistrement…"
+      },
+      "approxAmount": "≈ {amount}",
+      "convertedHint": "Détenu en {amounts}, affiché dans votre devise au taux du jour"
     },
     "errors": {
       "unknown_error": "Une erreur inconnue s'est produite. Veuillez réessayer.",
@@ -2970,6 +3158,33 @@
       "goToDashboard": "Aller au tableau de bord",
       "listProduct": "Publier le produit",
       "listService": "Publier le service"
+    },
+    "shell": {
+      "title": "Tableau de bord vendeur",
+      "subtitle": "Votre boutique, vos commandes et vos versements au même endroit",
+      "navLabel": "Sections du tableau de bord vendeur",
+      "addProduct": "Ajouter un produit",
+      "addService": "Ajouter un service"
+    },
+    "overview": {
+      "title": "Aperçu",
+      "subtitle": "Où en est votre boutique",
+      "sales": "Ventes",
+      "salesCaption": "ventes réalisées",
+      "orders": "Commandes",
+      "ordersCaption": "commandes terminées",
+      "earnings": "Revenus",
+      "earningsCaption": "revenus totaux",
+      "loadFailed": "Impossible de charger ces chiffres.",
+      "noFigures": "Vos chiffres ne sont pas disponibles pour le moment.",
+      "retry": "Réessayer",
+      "recentOrders": "Commandes récentes",
+      "seeAll": "Tout voir",
+      "emptyTitle": "Aucune commande pour l'instant",
+      "emptyDescription": "Ajoutez un produit ou un service pour que les clients puissent commander chez vous.",
+      "approxAmount": "≈ {amount}",
+      "openOrdersCaption": "commandes ouvertes",
+      "earningsConverted": "Gagné en {amounts}, affiché dans votre devise au taux du jour"
     }
   },
   "common": {
@@ -3046,7 +3261,10 @@
       "dropPhotoHere": "Déposez la photo ici",
       "chooseHowToMessage": "Choisissez comment vous souhaitez envoyer des messages",
       "selectedContacts": "Vous avez sélectionné {count} contacts. Voulez-vous démarrer une discussion de groupe ou envoyer le message individuellement à chaque personne ?",
-      "sendIndividually": "Envoyer individuellement"
+      "sendIndividually": "Envoyer individuellement",
+      "startFailed": "Impossible de démarrer la conversation. Veuillez réessayer.",
+      "someNotStarted": "{started} discussions sur {total} démarrées. Veuillez réessayer pour les autres.",
+      "startedIndividually": "{count, plural, one {# discussion démarrée} other {# discussions démarrées}}"
     },
     "direct": {
       "online": "En ligne",
@@ -4769,7 +4987,9 @@
       "viewAndApply": "Voir et postuler",
       "viewListing": "Voir l'offre",
       "manage": "Gérer",
-      "applicants": "{count, plural, one {# candidature} other {# candidatures}}"
+      "applicants": "{count, plural, one {# candidature} other {# candidatures}}",
+      "archived": "Archivée",
+      "ended": "Terminée le {date}"
     }
   },
   "requests": {
@@ -7378,7 +7598,8 @@
     "status": {
       "open": "Ouvert",
       "closingSoon": "Bientôt clos",
-      "closed": "Clos"
+      "closed": "Clos",
+      "archived": "Archivé"
     },
     "deadline": {
       "by": "Postulez avant le {date}",

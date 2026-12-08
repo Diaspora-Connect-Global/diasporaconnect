@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import FilteredPosts from "./FilteredPosts";
 import ProfileCommunities from "./ProfileCommunities";
+import ProfileFriends from "./ProfileFriends";
 import { useTranslations } from 'next-intl';
 import AboutContent from "./AboutContent";
 import ProfileSocials from "./socials/ProfileSocials";
@@ -79,8 +80,11 @@ userData
   const searchParams = useSearchParams();
   const router = useRouter();
   const requested = searchParams.get('tab');
+  // "friends" exists only on someone else's profile: your own friends are the /friends page.
   const activeTab =
-    requested === 'communities' || requested === 'about' || requested === 'socials' ? requested : 'posts';
+    requested === 'communities' || requested === 'about' || requested === 'socials' || (requested === 'friends' && !isOwnProfile)
+      ? requested
+      : 'posts';
   const setActiveTab = (id: string) => {
     const params = new URLSearchParams(searchParams.toString());
     if (id === 'posts') params.delete('tab');
@@ -92,6 +96,7 @@ userData
   // Main horizontal tabs
   const mainTabs = [
     { id: 'posts', label: t('posts') },
+    ...(isOwnProfile ? [] : [{ id: 'friends', label: t('friends') }]),
     { id: 'communities', label: t('communities') },
     { id: 'about', label: t('about') },
     { id: 'socials', label: t('socials') },
@@ -111,6 +116,14 @@ userData
       case 'posts':
         return (
           <FilteredPosts userId={userId} isOwnProfile={isOwnProfile} />
+        );
+
+      case 'friends':
+        // Mounted only while open (lazy query); keyed so another profile starts fresh.
+        return (
+          <ContentCard>
+            <ProfileFriends key={userId} userId={userId} />
+          </ContentCard>
         );
 
       case 'communities':
@@ -138,7 +151,7 @@ userData
       {/* Main horizontal tabs — their own card, as in the desktop design */}
       <Card className="p-0 max-lg:rounded-b-none max-lg:border-b-0 lg:rounded-2xl lg:border-[#E7ECF5] lg:shadow-none">
         <CardContent className="p-0">
-          {/* Four tabs overflow narrow phones in longer locales: scroll rather than wrap. */}
+          {/* Four or five tabs overflow narrow phones in longer locales: scroll rather than wrap. */}
           <div role="tablist" className="flex px-2 lg:px-4 overflow-x-auto scrollbar-hide">
             {mainTabs.map((tab) => {
               const active = activeTab === tab.id;
