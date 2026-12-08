@@ -23,7 +23,11 @@ export interface VendorEarnings {
  * and paid out in its own currency.
  */
 export function useVendorEarnings(): VendorEarnings {
-  const { data, loading } = useQuery<GetVendorEarningsResponse>(GET_VENDOR_EARNINGS);
+  // Silent: on failure the screens fall back to the older figures, so a generic
+  // "Something went wrong" toast would only confuse the seller.
+  const { data, loading } = useQuery<GetVendorEarningsResponse>(GET_VENDOR_EARNINGS, {
+    context: { silentErrors: true },
+  });
   const figures = data?.getVendorDashboard ?? null;
   const list = Array.isArray(figures?.earningsByCurrency) ? figures.earningsByCurrency : null;
   const earnings = useAmountsInDisplayCurrency(list);
