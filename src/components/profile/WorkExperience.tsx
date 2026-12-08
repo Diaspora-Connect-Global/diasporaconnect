@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Fragment, useCallback, useMemo, useState } from 'react';
+import React, { Fragment, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { ButtonType3 } from '../custom/button';
 import {
@@ -10,7 +10,6 @@ import {
     AccordionTrigger,
 } from '@/components/ui/accordionA';
 import { AddWorkExperienceModal } from './modals/AddWorkExperienceModal';
-import { AutocompleteAsync } from '@/components/custom/autoCompleteAsync';
 import { ConfirmationModal } from '@/components/custom/confirmationModal';
 import {
   Dialog,
@@ -23,7 +22,8 @@ import { ButtonType2 } from '@/components/custom/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslations } from 'next-intl';
 import { useQuery, useMutation } from '@apollo/client/react';
-import { taxonomyOptions, useTaxonomyLabels } from '@/lib/profileTaxonomy';
+import { useTaxonomyLabels } from '@/lib/profileTaxonomy';
+import { SkillPicker } from '@/components/taxonomy/SkillPicker';
 import { useProfileTaxonomy } from '@/services/gql/peopleDirectory';
 import { 
     ADD_SKILLS, 
@@ -164,16 +164,11 @@ export default function WorkExperiencePage({ userId, isOwnProfile  }: WorkExperi
     // before the list existed are free text and shown as written.
     const taxonomyLabels = useTaxonomyLabels();
     const taxonomy = useProfileTaxonomy({ skip: !isOwnProfile || !showSkillModal });
-    const skillOptions = useMemo(() => {
-        const have = new Set((skillsData?.getUserSkills.skills ?? []).map((s) => s.skillName));
-        return taxonomyOptions(taxonomy.skills, taxonomyLabels.skill, taxonomyLabels.locale)
-            .filter((o) => !have.has(o.code))
-            .map((o) => ({ id: o.code, label: o.label }));
-    }, [taxonomy.skills, taxonomyLabels.skill, taxonomyLabels.locale, skillsData]);
-    const fetchSkills = useCallback(async (query: string): Promise<Option[]> => {
-        const q = query.trim().toLocaleLowerCase(taxonomyLabels.locale);
-        return skillOptions.filter((o) => o.label.toLocaleLowerCase(taxonomyLabels.locale).includes(q)).slice(0, 20);
-    }, [skillOptions, taxonomyLabels.locale]);
+    // Skills already on the profile are not offered again.
+    const haveSkillCodes = useMemo(
+        () => new Set((skillsData?.getUserSkills.skills ?? []).map((s) => s.skillName)),
+        [skillsData],
+    );
 
     const experiences: Experience[] = workExpData?.getUserWorkExperience.workExperience.map((exp: WorkExperience) => {
         const startDate = formatDate(exp.startDate);
@@ -365,18 +360,18 @@ export default function WorkExperiencePage({ userId, isOwnProfile  }: WorkExperi
             {/* Skill Modal - Only render for own profile */}
             {isOwnProfile && (
                 <Dialog open={showSkillModal} onOpenChange={handleSkillModalClose}>
-                    <DialogContent className="sm:max-w-[500px]">
+                    <DialogContent className="max-h-[85vh] w-[90vw] overflow-y-auto sm:max-w-[500px]">
                         <DialogHeader>
                             <DialogTitle>{t('addNewSkill')}</DialogTitle>
                         </DialogHeader>
                         
                         <div className="py-4">
-                            <AutocompleteAsync
-                                value={selectedSkills}
+                            <SkillPicker
+                                taxonomy={taxonomy}
+                                selected={selectedSkills}
                                 onChange={setSelectedSkills}
-                                fetchOptions={fetchSkills}
-                                placeholder={t('skillSearchPlaceholder')}
-                                label={t('skills') || 'Skills'}
+                                haveCodes={haveSkillCodes}
+                                idPrefix="profile-skill"
                             />
                         </div>
 

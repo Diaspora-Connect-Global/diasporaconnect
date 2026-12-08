@@ -24,6 +24,8 @@ import { SEARCH_EVENTS } from '@/services/gql/events';
 import { profileUrl } from '@/lib/profileUrl';
 import { countryName } from '@/lib/countryName';
 import { sectorLabel } from '@/lib/profileTaxonomy';
+import type { TaxonomyIndex } from '@/lib/taxonomyTree';
+import { useProfileTaxonomy } from '@/services/gql/taxonomy';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -130,7 +132,9 @@ function humanize(v?: string | null): string | undefined {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-function buildRows(uData: any, oData: any, eData: any, locale: string, isFallback: boolean): ResultRow[] {
+type RawResults = { u: unknown; o: unknown; e: unknown; isFb: boolean };
+
+function buildRows(uData: any, oData: any, eData: any, locale: string, isFallback: boolean, taxonomy?: TaxonomyIndex): ResultRow[] {
   const rows: ResultRow[] = [];
   const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 
@@ -141,7 +145,7 @@ function buildRows(uData: any, oData: any, eData: any, locale: string, isFallbac
       key: `user-${p.userId}`,
       group: 'people',
       label,
-      subtext: p.headline || sectorLabel(p.sector, locale) || countryName(p.residenceCountry, locale) || undefined,
+      subtext: p.headline || sectorLabel(p.sector, locale, taxonomy) || countryName(p.residenceCountry, locale) || undefined,
       href: `/${locale}${profileUrl({ username: p.username, userId: p.userId })}`,
       isFallback,
     });
@@ -189,6 +193,11 @@ export default function GlobalSearchBar() {
   const intlLocale = useLocale();
   const locale = (Array.isArray(params?.locale) ? params.locale[0] : params?.locale) ?? intlLocale ?? 'en';
   const client = useApolloClient();
+  // The category list is only needed to name sector/skills on results, so it is fetched the
+  // first time the search is opened (any trigger) and stays enabled afterwards. Cache-first:
+  // a page that already loaded it answers from cache with no second request.
+  const [taxonomyWanted, setTaxonomyWanted] = useState(false);
+  const taxonomyIndex: TaxonomyIndex | undefined = useProfileTaxonomy({ skip: !taxonomyWanted }).index;
   const uid = useId();
   const listId = `${uid}-list`;
   const optId = (i: number) => `${uid}-opt-${i}`;
@@ -198,7 +207,9 @@ export default function GlobalSearchBar() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState('');
-  const [rows, setRows] = useState<ResultRow[]>([]);
+  // Raw responses, kept so rows are re-labelled when the category list arrives late
+  // without re-running the network search.
+  const [raw, setRaw] = useState<RawResults | null>(null);
   const [status, setStatus] = useState<Status>('idle');
   const [activeIndex, setActiveIndex] = useState(-1);
 
@@ -212,6 +223,10 @@ export default function GlobalSearchBar() {
 
   const trimmed = query.trim();
   const canSearch = trimmed.length >= MIN_CHARS;
+  const rows = useMemo<ResultRow[]>(
+    () => (raw ? buildRows(raw.u, raw.o, raw.e, locale, raw.isFb, taxonomyIndex) : []),
+    [raw, locale, taxonomyIndex],
+  );
 
   // ── Fetching: one debounced fan-out, latest response wins ──
   const run = useCallback(
@@ -226,27 +241,28 @@ export default function GlobalSearchBar() {
           client.query({ query: SEARCH_EVENTS, variables: { input: { searchTerm: term, limit, offset: 0 } }, ...opts }),
         ]);
         const val = (i: number) => (settled[i].status === 'fulfilled' ? (settled[i] as PromiseFulfilledResult<{ data?: unknown }>).value.data : undefined);
-        return { failed: settled.filter((s) => s.status === 'rejected').length, rows: (isFb: boolean) => buildRows(val(0), val(1), val(2), locale, isFb) };
+        return { failed: settled.filter((s) => s.status === 'rejected').length, raw: (isFb: boolean): RawResults => ({ u: val(0), o: val(1), e: val(2), isFb }) };
       };
       try {
         const primary = await ask(q, PER_GROUP);
         if (seq !== seqRef.current) return;
-        let result = primary.rows(false);
+        let result = primary.raw(false);
         let failed = primary.failed;
-        if (result.length === 0 && failed < 3) {
+        // Whether anything came back does not depend on the category list (it only adds names).
+        if (buildRows(result.u, result.o, result.e, locale, false).length === 0 && failed < 3) {
           const variants = generateVariants(q);
           if (variants.length > 1) {
             const fb = await ask(variants[1], 3);
             if (seq !== seqRef.current) return;
-            result = fb.rows(true);
+            result = fb.raw(true);
             failed = Math.max(failed, fb.failed);
           }
         }
-        if (failed === 3) { setRows([]); setStatus('error'); return; }
-        setRows(result);
+        if (failed === 3) { setRaw(null); setStatus('error'); return; }
+        setRaw(result);
         setStatus('done');
       } catch {
-        if (seq === seqRef.current) { setRows([]); setStatus('error'); }
+        if (seq === seqRef.current) { setRaw(null); setStatus('error'); }
       }
     },
     [client, locale],
@@ -259,7 +275,7 @@ export default function GlobalSearchBar() {
     const q = value.trim();
     if (q.length < MIN_CHARS) {
       seqRef.current++; // invalidate anything in flight
-      setRows([]);
+      setRaw(null);
       setStatus('idle');
       return;
     }
@@ -268,13 +284,13 @@ export default function GlobalSearchBar() {
   };
 
   // ── Open / close ──
-  const openFrom = (el: HTMLElement) => { triggerRef.current = el; setOpen(true); };
+  const openFrom = (el: HTMLElement) => { triggerRef.current = el; setTaxonomyWanted(true); setOpen(true); };
   const close = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     seqRef.current++;
     setOpen(false);
     setQuery('');
-    setRows([]);
+    setRaw(null);
     setStatus('idle');
     setActiveIndex(-1);
     // Return focus after the dialog unmounts.

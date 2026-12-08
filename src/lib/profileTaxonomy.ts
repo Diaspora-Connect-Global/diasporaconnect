@@ -1,5 +1,7 @@
 import { useCallback } from 'react';
 import { useLocale } from 'next-intl';
+import { useProfileTaxonomy } from '@/services/gql/taxonomy';
+import { localName, type TaxonomyIndex, type TaxonomyNames } from '@/lib/taxonomyTree';
 
 /**
  * Labels for the fixed sector and skill lists.
@@ -104,29 +106,53 @@ function humanise(code: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-function label(table: Labels, value: string | null | undefined, locale: string): string {
+/**
+ * One label for a code, in this order:
+ *  1. the backend name in `locale` (`profileTaxonomy.areas[].names`);
+ *  2. the label table above (the fixed lists that shipped first);
+ *  3. the backend English name (a new code that has no translation yet);
+ *  4. the humanised code ("SUPPLY_CHAIN" → "Supply chain");
+ *  5. legacy free text, exactly as written.
+ */
+function label(table: Labels, names: ReadonlyMap<string, TaxonomyNames> | undefined, value: string | null | undefined, locale: string): string {
   const raw = (value ?? '').trim();
   if (!raw) return '';
+  const backend = names?.get(raw);
+  const own = localName(backend, locale);
+  if (own) return own;
   const entry = table[raw];
   if (entry) return entry[asLocale(locale)];
-  // An unlabelled code reads humanised; legacy free text is shown as written.
+  const en = localName(backend, 'en');
+  if (en) return en;
   return CODE.test(raw) ? humanise(raw) : raw;
 }
 
-export function sectorLabel(value: string | null | undefined, locale = 'en'): string {
-  return label(SECTOR_LABELS, value, locale);
+export function sectorLabel(value: string | null | undefined, locale = 'en', index?: TaxonomyIndex): string {
+  return label(SECTOR_LABELS, index?.sectorNames, value, locale);
 }
 
-export function skillLabel(value: string | null | undefined, locale = 'en'): string {
-  return label(SKILL_LABELS, value, locale);
+export function skillLabel(value: string | null | undefined, locale = 'en', index?: TaxonomyIndex): string {
+  return label(SKILL_LABELS, index?.skillNames, value, locale);
 }
 
-/** Labels in the current locale. Display only: submit the code, never the label. */
+/** Area labels have no legacy table: backend name, then humanised code. */
+export function areaLabel(value: string | null | undefined, locale = 'en', index?: TaxonomyIndex): string {
+  return label({}, index?.areaNames, value, locale);
+}
+
+/**
+ * Labels in the current locale: the ONE helper every place that shows a sector
+ * or skill uses. Display only: submit the code, never the label. The category
+ * list is fetched once (cache-first) and shared, so adding this hook to a
+ * screen costs no extra request once any screen has loaded it.
+ */
 export function useTaxonomyLabels() {
   const locale = useLocale();
-  const sector = useCallback((value: string | null | undefined) => sectorLabel(value, locale), [locale]);
-  const skill = useCallback((value: string | null | undefined) => skillLabel(value, locale), [locale]);
-  return { sector, skill, locale };
+  const { index } = useProfileTaxonomy();
+  const sector = useCallback((value: string | null | undefined) => sectorLabel(value, locale, index), [locale, index]);
+  const skill = useCallback((value: string | null | undefined) => skillLabel(value, locale, index), [locale, index]);
+  const area = useCallback((value: string | null | undefined) => areaLabel(value, locale, index), [locale, index]);
+  return { sector, skill, area, locale, index };
 }
 
 /** `{ code, label }` options for a picker, sorted by label in `locale`. */

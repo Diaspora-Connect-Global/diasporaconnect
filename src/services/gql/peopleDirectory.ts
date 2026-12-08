@@ -1,5 +1,4 @@
 import { gql } from '@apollo/client';
-import { useQuery } from '@apollo/client/react';
 
 /**
  * People directory (`/people`): name search + country / sector / skill
@@ -36,32 +35,5 @@ export const PEOPLE_DIRECTORY_SEARCH = gql`
   }
 `;
 
-/** The sector / skill codes (user-service is their one source). */
-export const PROFILE_TAXONOMY = gql`
-  query ProfileTaxonomy {
-    profileTaxonomy {
-      sectors
-      skills
-    }
-  }
-`;
-
-const NONE: string[] = [];
-
-type ProfileTaxonomyData = { profileTaxonomy?: { sectors?: string[] | null; skills?: string[] | null } | null };
-
-/** Sector and skill codes for pickers and filters. Static data: cache-first. */
-export function useProfileTaxonomy(options: { skip?: boolean } = {}) {
-  const { data, loading, error, refetch } = useQuery<ProfileTaxonomyData>(PROFILE_TAXONOMY, {
-    fetchPolicy: 'cache-first',
-    skip: options.skip,
-    context: { silentErrors: true },
-  });
-  return {
-    sectors: data?.profileTaxonomy?.sectors ?? NONE,
-    skills: data?.profileTaxonomy?.skills ?? NONE,
-    loading: loading && !data,
-    error,
-    refetch,
-  };
-}
+// The category list (query + hook) lives in ./taxonomy; re-exported so existing imports keep working.
+export { PROFILE_TAXONOMY, useProfileTaxonomy } from './taxonomy';

@@ -5,6 +5,8 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { COUNTRIES } from '@/data/CountryCodesWithFlags';
 import { taxonomyOptions, useTaxonomyLabels } from '@/lib/profileTaxonomy';
 import { PEOPLE_DIRECTORY_SEARCH, useProfileTaxonomy } from '@/services/gql/peopleDirectory';
+import { buildFlatEntries, buildSearchEntries } from '@/lib/taxonomyTree';
+import { TaxonomyCombobox } from '@/components/taxonomy/TaxonomyCombobox';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client/react';
 import { useTranslations } from 'next-intl';
@@ -61,12 +63,16 @@ function normaliseStatus(raw?: string | null): Status {
   return 'none';
 }
 
-function FilterSelect({ id, label, value, anyLabel, options, onChange, disabled }: {
+type FilterOption = { code: string; label: string };
+
+function FilterSelect({ id, label, value, anyLabel, options, groups, onChange, disabled }: {
   id: string;
   label: string;
   value: string;
   anyLabel: string;
-  options: { code: string; label: string }[];
+  options: FilterOption[];
+  /** When set, the options are shown under these headings instead (e.g. sectors grouped by area). */
+  groups?: { code: string; label: string; options: FilterOption[] }[];
   onChange: (value: string) => void;
   disabled?: boolean;
 }) {
@@ -84,11 +90,21 @@ function FilterSelect({ id, label, value, anyLabel, options, onChange, disabled 
         className="h-10 w-full min-w-0 truncate rounded-lg border border-border-subtle bg-surface-default px-3 text-base text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand disabled:opacity-60 md:text-sm"
       >
         <option value="">{anyLabel}</option>
-        {options.map((o) => (
-          <option key={o.code} value={o.code}>
-            {o.label}
-          </option>
-        ))}
+        {groups
+          ? groups.map((g) => (
+              <optgroup key={g.code} label={g.label}>
+                {g.options.map((o) => (
+                  <option key={o.code} value={o.code}>
+                    {o.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))
+          : options.map((o) => (
+              <option key={o.code} value={o.code}>
+                {o.label}
+              </option>
+            ))}
       </select>
     </div>
   );
@@ -103,8 +119,8 @@ function PersonAvatar({ src }: { src?: string | null }) {
 /**
  * `/people`: people to connect with. Without a search it lists suggestions
  * (from the recommender, with the real reason: mutual connections or shared
- * communities); with `?q=` and/or the country / sector / skill filters
- * (`?country=GH&sector=ACCOUNTING_FINANCE&skill=TAX`, all ANDed) it lists
+ * communities); with `?q=` and/or the country / area / sector / skill filters
+ * (`?country=GH&area=EDUCATION&sector=ACCOUNTING_FINANCE&skill=TAX`, all ANDed) it lists
  * matches from the people search, which leaves out anyone who turned
  * "Show me in search results" off. People are a plain divided list, not cards.
  * Connect / Accept / Message use the existing connection actions, and every
@@ -128,9 +144,11 @@ export function PeopleView() {
     const v = raw ?? '';
     return CODE_PARAM.test(v) && (known.length === 0 || known.includes(v)) ? v : '';
   };
+  const areaCodes = useMemo(() => taxonomy.index.areas.map((a) => a.code), [taxonomy.index.areas]);
+  const area = pick(searchParams.get('area'), areaCodes);
   const sector = pick(searchParams.get('sector'), taxonomy.sectors);
   const skill = pick(searchParams.get('skill'), taxonomy.skills);
-  const filtered = !!(country || sector || skill);
+  const filtered = !!(country || area || sector || skill);
   const searching = !!query || filtered;
   const me = useUserStore((s) => s.user?.userId);
   const countryName = useCountryName();
@@ -144,10 +162,11 @@ export function PeopleView() {
       query,
       limit: PAGE_SIZE,
       ...(country ? { residenceCountry: country } : {}),
+      ...(area ? { area } : {}),
       ...(sector ? { sector } : {}),
       ...(skill ? { skills: [skill] } : {}),
     }),
-    [query, country, sector, skill],
+    [query, country, area, sector, skill],
   );
 
   const suggestions = useQuery<SuggestionsData>(RECOMMENDED_PEOPLE, { variables: { limit: SUGGESTIONS }, skip: searching, fetchPolicy: 'cache-and-network', ...SILENT });
@@ -162,8 +181,25 @@ export function PeopleView() {
       ),
     [countryName, labels.locale],
   );
-  const sectorOptions = useMemo(() => taxonomyOptions(taxonomy.sectors, labels.sector, labels.locale), [taxonomy.sectors, labels.sector, labels.locale]);
-  const skillOptions = useMemo(() => taxonomyOptions(taxonomy.skills, labels.skill, labels.locale), [taxonomy.skills, labels.skill, labels.locale]);
+  const areaOptions = useMemo(() => taxonomyOptions(areaCodes, labels.area, labels.locale), [areaCodes, labels.area, labels.locale]);
+  // Sectors grouped under their area (one area only once an area is chosen). Without a tree: one flat list.
+  const { area: labelArea, sector: labelSector, locale: labelLocale } = labels;
+  const sectorGroups = useMemo(() => {
+    const areas = taxonomy.index.areas.filter((a) => !area || a.code === area);
+    return areas
+      .map((a) => ({ code: a.code, label: labelArea(a.code), options: taxonomyOptions((a.sectors ?? []).map((x) => x.code), labelSector, labelLocale) }))
+      .filter((g) => g.options.length > 0)
+      .sort((x, y) => x.label.localeCompare(y.label, labelLocale, { sensitivity: 'base' }));
+  }, [taxonomy.index.areas, area, labelArea, labelSector, labelLocale]);
+  const sectorOptions = useMemo(
+    () => (sectorGroups.length > 0 ? sectorGroups.flatMap((g) => g.options) : taxonomyOptions(taxonomy.sectors, labels.sector, labels.locale)),
+    [sectorGroups, taxonomy.sectors, labels.sector, labels.locale],
+  );
+  // The skills filter searches the whole list by name instead of scrolling a select of ~600 entries.
+  const skillEntries = useMemo(
+    () => (taxonomy.index.areas.length > 0 ? buildSearchEntries('skill', taxonomy.index, labels.skill, labels.locale) : buildFlatEntries(taxonomy.skills, labels.skill, labels.locale)),
+    [taxonomy.index, taxonomy.skills, labels.skill, labels.locale],
+  );
 
   type Row = { person: Person; reason?: string };
   const rows: Row[] = useMemo(() => {
@@ -340,16 +376,54 @@ export function PeopleView() {
 
             <fieldset className="mt-4 min-w-0">
               <legend className="sr-only">{t('filters.legend')}</legend>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <FilterSelect id="people-filter-country" label={t('filters.country')} anyLabel={t('filters.anyCountry')} value={country} options={countryOptions} onChange={(v) => updateParams({ country: v })} />
-                <FilterSelect id="people-filter-sector" label={t('filters.sector')} anyLabel={t('filters.anySector')} value={sector} options={sectorOptions} disabled={sectorOptions.length === 0} onChange={(v) => updateParams({ sector: v })} />
-                <FilterSelect id="people-filter-skill" label={t('filters.skill')} anyLabel={t('filters.anySkill')} value={skill} options={skillOptions} disabled={skillOptions.length === 0} onChange={(v) => updateParams({ skill: v })} />
+                {areaOptions.length > 0 && (
+                  <FilterSelect
+                    id="people-filter-area"
+                    label={t('filters.area')}
+                    anyLabel={t('filters.anyArea')}
+                    value={area}
+                    options={areaOptions}
+                    // A sector outside the newly chosen area could never match, so it is dropped.
+                    onChange={(v) => updateParams({ area: v, ...(sector && v && taxonomy.index.sectorArea.get(sector) !== v ? { sector: '' } : {}) })}
+                  />
+                )}
+                <FilterSelect id="people-filter-sector" label={t('filters.sector')} anyLabel={t('filters.anySector')} value={sector} options={sectorOptions} groups={sectorGroups.length > 0 ? sectorGroups : undefined} disabled={sectorOptions.length === 0} onChange={(v) => updateParams({ sector: v })} />
+                <div className="min-w-0">
+                  {skill ? (
+                    <>
+                      <span className="mb-1 block text-xs font-medium text-text-secondary">{t('filters.skill')}</span>
+                      <div className="flex min-h-10 min-w-0 items-center gap-1 rounded-lg border border-border-subtle bg-surface-subtle py-1 pl-3 pr-1">
+                        <span className="min-w-0 flex-1 break-words text-sm text-text-primary">{labels.skill(skill)}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateParams({ skill: '' })}
+                          aria-label={t('filters.removeSkill', { name: labels.skill(skill) })}
+                          className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-surface-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand"
+                        >
+                          <X className="size-4" aria-hidden />
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <TaxonomyCombobox
+                      entries={skillEntries}
+                      label={t('filters.skill')}
+                      placeholder={t('filters.searchSkill')}
+                      compact
+                      disabled={skillEntries.length === 0}
+                      describe={(e) => (e.parentCode ? labels.sector(e.parentCode) : '')}
+                      onSelect={(e) => updateParams({ skill: e.code })}
+                    />
+                  )}
+                </div>
               </div>
               {!!taxonomy.error && sectorOptions.length === 0 && <p className="mt-1 text-xs text-text-secondary">{t('filters.unavailable')}</p>}
               {filtered && (
                 <button
                   type="button"
-                  onClick={() => updateParams({ country: '', sector: '', skill: '' })}
+                  onClick={() => updateParams({ country: '', area: '', sector: '', skill: '' })}
                   className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand"
                 >
                   <X className="size-4" aria-hidden />
