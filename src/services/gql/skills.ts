@@ -40,6 +40,7 @@ export const GET_MY_SKILLS = gql`
         proficiencyLevel
         yearsOfExperience
         endorsements
+        sectorCode
         createdAt
         updatedAt
       }
@@ -69,6 +70,7 @@ export const GET_USER_SKILLS = gql`
         proficiencyLevel
         yearsOfExperience
         endorsements
+        sectorCode
         createdAt
         updatedAt
       }
@@ -121,6 +123,7 @@ export const ADD_SKILLS = gql`
         proficiencyLevel
         yearsOfExperience
         isPrimary
+        sectorCode
       }
     }
   }

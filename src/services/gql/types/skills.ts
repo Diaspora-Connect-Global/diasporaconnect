@@ -52,6 +52,8 @@ export interface Skill {
   yearsOfExperience?: number;
   isPrimary?: boolean;
   endorsements?: number;
+  /** Sector the person picked the skill under (null for old free-text skills). */
+  sectorCode?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -84,6 +86,8 @@ export interface SkillInput {
   proficiencyLevel: ProficiencyLevel;
   yearsOfExperience?: number;
   isPrimary?: boolean;
+  /** Sector the skill is picked under; the server defaults it to the skill's home sector. */
+  sectorCode?: string;
 }
 
 /**

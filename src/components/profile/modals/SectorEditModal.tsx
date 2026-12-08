@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ButtonType2, ButtonType3 } from '@/components/custom/button';
-import { taxonomyOptions, useTaxonomyLabels } from '@/lib/profileTaxonomy';
+import { useTaxonomyLabels } from '@/lib/profileTaxonomy';
+import { SectorPicker } from '@/components/taxonomy/SectorPicker';
 import { useProfileTaxonomy } from '@/services/gql/peopleDirectory';
 
 interface SectorEditModalProps {
@@ -17,19 +18,17 @@ interface SectorEditModalProps {
 }
 
 /**
- * Pick the profile's sector from the fixed list (codes from user-service via
- * `profileTaxonomy`; labels from `profileTaxonomy.ts`). Optional: "No sector"
+ * Pick the profile's sector from the category list (area → sector, or search by
+ * name; codes from user-service via `profileTaxonomy`). Optional: "No sector"
  * clears it. A legacy free-text value is not on the list, so it starts as
  * "no selection" and only changes if the person picks something.
  */
 export function SectorEditModal({ isOpen, onClose, onSave, initialData }: SectorEditModalProps) {
   const t = useTranslations('profile.personalDetails');
+  const tPicker = useTranslations('taxonomyPicker');
   const labels = useTaxonomyLabels();
   const taxonomy = useProfileTaxonomy({ skip: !isOpen });
-  const options = useMemo(
-    () => taxonomyOptions(taxonomy.sectors, labels.sector, labels.locale),
-    [taxonomy.sectors, labels.sector, labels.locale],
-  );
+  const canPick = taxonomy.sectors.length > 0 || taxonomy.index.areas.length > 0;
   const initialCode = initialData && taxonomy.sectors.includes(initialData) ? initialData : '';
   const [value, setValue] = useState(initialCode);
   const [isLoading, setIsLoading] = useState(false);
@@ -61,28 +60,24 @@ export function SectorEditModal({ isOpen, onClose, onSave, initialData }: Sector
           <DialogTitle>{t('sector')}</DialogTitle>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col space-y-2">
-          <label htmlFor="profile-sector" className="text-sm font-medium text-text-primary">
-            {t('sectorPlaceholder')}
-          </label>
-          {/* 16px on phones: iOS Safari zooms the page into smaller fields. */}
-          <select
-            id="profile-sector"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            disabled={options.length === 0}
-            aria-describedby="profile-sector-hint"
-            className="h-12 w-full rounded-lg border border-border-subtle bg-surface-default px-3 text-base text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-brand disabled:opacity-60 md:text-sm"
-          >
-            <option value="">{t('sectorNone')}</option>
-            {options.map((o) => (
-              <option key={o.code} value={o.code}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          <p id="profile-sector-hint" className="text-xs text-text-secondary">
-            {taxonomy.error && options.length === 0 ? t('sectorUnavailable') : t('sectorHint')}
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-0.5">
+          {canPick && <SectorPicker taxonomy={taxonomy} value={value} onChange={setValue} idPrefix="profile-sector" describedBy="profile-sector-hint" />}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-subtle px-3 py-2">
+            <p className="min-w-0 flex-1 break-words text-sm text-text-primary" aria-live="polite">
+              {value ? tPicker('selectedSector', { name: labels.sector(value) }) : tPicker('noSectorSelected')}
+            </p>
+            {value && (
+              <button
+                type="button"
+                onClick={() => setValue('')}
+                className="min-h-9 shrink-0 text-sm font-medium text-text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-brand"
+              >
+                {t('sectorNone')}
+              </button>
+            )}
+          </div>
+          <p id="profile-sector-hint" className="text-sm text-text-secondary">
+            {taxonomy.error && !canPick ? t('sectorUnavailable') : t('sectorHint')}
           </p>
         </div>
 
@@ -90,7 +85,7 @@ export function SectorEditModal({ isOpen, onClose, onSave, initialData }: Sector
           <ButtonType3 onClick={onClose} size="lg" disabled={isLoading}>
             {t('cancel')}
           </ButtonType3>
-          <ButtonType2 onClick={handleSave} size="lg" disabled={isLoading || unchanged || options.length === 0}>
+          <ButtonType2 onClick={handleSave} size="lg" disabled={isLoading || unchanged || !canPick}>
             {isLoading ? t('saving') : t('save')}
           </ButtonType2>
         </div>

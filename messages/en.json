@@ -434,7 +434,10 @@
     "privacyPolicy": "Privacy Policy",
     "contact": "Contact us",
     "and": "and",
-    "startOrganisation": "Start a community or association"
+    "startOrganisation": "Start a community or association",
+    "creditsTitle": "Credits",
+    "escoCredit": "This service uses the ESCO classification of the European Commission.",
+    "escoAdapted": "Occupation names are adapted from ESCO v1.2.1."
   },
   "passwordReset": {
     "step3": {
@@ -7027,7 +7030,11 @@
       "skillsLabel": "Skills",
       "moreSkills": "+{count}",
       "moreSkillsLabel": "{count, plural, one {# more skill} other {# more skills}}",
-      "unavailable": "The sector and skill filters are unavailable right now."
+      "unavailable": "The sector and skill filters are unavailable right now.",
+      "area": "Area",
+      "anyArea": "All areas",
+      "removeSkill": "Remove skill filter: {name}",
+      "searchSkill": "Search skills…"
     },
     "links": {
       "title": "More ways to connect",
@@ -8239,5 +8246,52 @@
       "readyTitle": "Ready to apply?",
       "readyBody": "Sign in or create an account to open the application form."
     }
+  },
+  "taxonomyPicker": {
+    "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "noMatches": "Nothing matches “{query}”. Try another word, or browse by area.",
+    "selected": "Selected",
+    "area": "Area",
+    "chooseArea": "Choose an area",
+    "chooseAreaFirst": "Choose an area first",
+    "sector": "Sector",
+    "chooseSector": "Choose a sector",
+    "searchSectors": "Search sectors",
+    "searchSectorsPlaceholder": "Type a sector name…",
+    "orBrowse": "Or browse by area",
+    "selectedSector": "Selected sector: {name}",
+    "noSectorSelected": "No sector selected",
+    "searchSkills": "Search skills",
+    "searchSkillsPlaceholder": "For example: plumber",
+    "selectedSkills": "Skills to add",
+    "removeSkill": "Remove {name}",
+    "skillsInSector": "Skills in {sector}",
+    "noSkillsInSector": "There are no skills to add in this sector yet.",
+    "alreadyAdded": "already on your profile",
+    "otherSuggest": "Other: suggest a skill that is missing",
+    "suggestLabel": "Which skill is missing in {sector}?",
+    "suggestPlaceholder": "For example: Solar panel installer",
+    "suggestHint": "Write {min} to {max} characters. We review suggestions and may add them to the list.",
+    "suggestCount": "{count}/{max}",
+    "suggestSend": "Send suggestion",
+    "suggestSending": "Sending…",
+    "suggestCancel": "Cancel",
+    "suggestClose": "Close",
+    "suggestThanks": "Thank you. We will review your suggestion.",
+    "suggestInvalid": "Please write between 2 and 80 characters.",
+    "suggestRateLimited": "You have sent several suggestions already. Please try again later.",
+    "suggestFailed": "We could not send your suggestion. Please try again.",
+    "suggestSectorUnknown": "That sector is not in the list any more. Close this and pick the sector again.",
+    "suggestRateLimitUnavailable": "We cannot accept suggestions right now. Please try again later.",
+    "suggestUnavailable": "Suggestions are not available right now. Please try again in a moment.",
+    "matchedAs": "also known as “{name}”",
+    "suggestAction": "Suggest “{query}”",
+    "noResultsCanSuggest": "No skill matches “{query}”. Press Enter to suggest it.",
+    "suggestLabelNeutral": "Which skill is missing?",
+    "searching": "Searching…",
+    "filterSkillsInSector": "Filter the skills in {sector}",
+    "filterSkillsPlaceholder": "Filter this list…",
+    "noFilterMatches": "No skill in this list matches “{query}”.",
+    "skillSectorInvalid": "That skill is not listed under the sector you picked. Please pick it again from the list."
   }
 }

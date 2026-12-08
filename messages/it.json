@@ -434,7 +434,10 @@
     "privacyPolicy": "Privacy Policy",
     "contact": "Contattaci",
     "and": "e",
-    "startOrganisation": "Avvia una comunità o un’associazione"
+    "startOrganisation": "Avvia una comunità o un’associazione",
+    "creditsTitle": "Crediti",
+    "escoCredit": "Questo servizio utilizza la classificazione ESCO della Commissione europea.",
+    "escoAdapted": "I nomi delle professioni sono adattati da ESCO v1.2.1."
   },
   "passwordReset": {
     "confirmVerification": {
@@ -7027,7 +7030,11 @@
       "skillsLabel": "Competenze",
       "moreSkills": "+{count}",
       "moreSkillsLabel": "{count, plural, one {# altra competenza} other {# altre competenze}}",
-      "unavailable": "I filtri per settore e competenze non sono disponibili al momento."
+      "unavailable": "I filtri per settore e competenze non sono disponibili al momento.",
+      "area": "Area",
+      "anyArea": "Tutte le aree",
+      "removeSkill": "Rimuovi il filtro competenza: {name}",
+      "searchSkill": "Cerca competenze…"
     },
     "links": {
       "title": "Altri modi per connettersi",
@@ -8239,5 +8246,52 @@
       "readyTitle": "Pronto a fare richiesta?",
       "readyBody": "Accedi o crea un account per aprire il modulo di richiesta."
     }
+  },
+  "taxonomyPicker": {
+    "results": "{count, plural, =0 {Nessun risultato} one {# risultato} other {# risultati}}",
+    "noMatches": "Nessuna corrispondenza per «{query}». Prova un’altra parola o sfoglia per area.",
+    "selected": "Selezionato",
+    "area": "Area",
+    "chooseArea": "Scegli un’area",
+    "chooseAreaFirst": "Scegli prima un’area",
+    "sector": "Settore",
+    "chooseSector": "Scegli un settore",
+    "searchSectors": "Cerca settori",
+    "searchSectorsPlaceholder": "Scrivi il nome di un settore…",
+    "orBrowse": "Oppure sfoglia per area",
+    "selectedSector": "Settore scelto: {name}",
+    "noSectorSelected": "Nessun settore scelto",
+    "searchSkills": "Cerca competenze",
+    "searchSkillsPlaceholder": "Ad esempio: idraulico",
+    "selectedSkills": "Competenze da aggiungere",
+    "removeSkill": "Rimuovi {name}",
+    "skillsInSector": "Competenze in {sector}",
+    "noSkillsInSector": "In questo settore non ci sono ancora competenze da aggiungere.",
+    "alreadyAdded": "già nel tuo profilo",
+    "otherSuggest": "Altro: suggerisci una competenza mancante",
+    "suggestLabel": "Quale competenza manca in {sector}?",
+    "suggestPlaceholder": "Ad esempio: installatore di pannelli solari",
+    "suggestHint": "Scrivi da {min} a {max} caratteri. Esaminiamo i suggerimenti e potremmo aggiungerli all’elenco.",
+    "suggestCount": "{count}/{max}",
+    "suggestSend": "Invia suggerimento",
+    "suggestSending": "Invio in corso…",
+    "suggestCancel": "Annulla",
+    "suggestClose": "Chiudi",
+    "suggestThanks": "Grazie. Esamineremo il tuo suggerimento.",
+    "suggestInvalid": "Scrivi tra 2 e 80 caratteri.",
+    "suggestRateLimited": "Hai già inviato diversi suggerimenti. Riprova più tardi.",
+    "suggestFailed": "Non siamo riusciti a inviare il tuo suggerimento. Riprova.",
+    "suggestSectorUnknown": "Questo settore non è più nell’elenco. Chiudi e scegli di nuovo il settore.",
+    "suggestRateLimitUnavailable": "Al momento non possiamo accettare suggerimenti. Riprova più tardi.",
+    "suggestUnavailable": "I suggerimenti non sono disponibili al momento. Riprova tra un attimo.",
+    "matchedAs": "noto anche come «{name}»",
+    "suggestAction": "Suggerisci «{query}»",
+    "noResultsCanSuggest": "Nessuna competenza corrisponde a «{query}». Premi Invio per suggerirla.",
+    "suggestLabelNeutral": "Quale competenza manca?",
+    "searching": "Ricerca in corso…",
+    "filterSkillsInSector": "Filtra le competenze in {sector}",
+    "filterSkillsPlaceholder": "Filtra questo elenco…",
+    "noFilterMatches": "Nessuna competenza di questo elenco corrisponde a «{query}».",
+    "skillSectorInvalid": "Questa competenza non è elencata nel settore scelto. Sceglila di nuovo dall’elenco."
   }
 }

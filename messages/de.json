@@ -434,7 +434,10 @@
     "privacyPolicy": "Datenschutzrichtlinie",
     "contact": "Kontaktieren Sie uns",
     "and": "und",
-    "startOrganisation": "Community oder Verein gründen"
+    "startOrganisation": "Community oder Verein gründen",
+    "creditsTitle": "Quellenangaben",
+    "escoCredit": "Dieser Dienst verwendet die ESCO-Klassifikation der Europäischen Kommission.",
+    "escoAdapted": "Die Berufsbezeichnungen sind aus ESCO v1.2.1 übernommen und angepasst."
   },
   "passwordReset": {
     "confirmVerification": {
@@ -7027,7 +7030,11 @@
       "skillsLabel": "Fähigkeiten",
       "moreSkills": "+{count}",
       "moreSkillsLabel": "{count, plural, one {# weitere Fähigkeit} other {# weitere Fähigkeiten}}",
-      "unavailable": "Die Filter für Branche und Fähigkeiten sind gerade nicht verfügbar."
+      "unavailable": "Die Filter für Branche und Fähigkeiten sind gerade nicht verfügbar.",
+      "area": "Bereich",
+      "anyArea": "Alle Bereiche",
+      "removeSkill": "Fähigkeitsfilter entfernen: {name}",
+      "searchSkill": "Fähigkeiten suchen…"
     },
     "links": {
       "title": "Weitere Wege zum Vernetzen",
@@ -8239,5 +8246,52 @@
       "readyTitle": "Bereit für die Bewerbung?",
       "readyBody": "Melden Sie sich an oder erstellen Sie ein Konto, um das Bewerbungsformular zu öffnen."
     }
+  },
+  "taxonomyPicker": {
+    "results": "{count, plural, =0 {Keine Ergebnisse} one {# Ergebnis} other {# Ergebnisse}}",
+    "noMatches": "Nichts passt zu „{query}“. Versuche ein anderes Wort oder stöbere nach Bereich.",
+    "selected": "Ausgewählt",
+    "area": "Bereich",
+    "chooseArea": "Bereich wählen",
+    "chooseAreaFirst": "Zuerst einen Bereich wählen",
+    "sector": "Branche",
+    "chooseSector": "Branche wählen",
+    "searchSectors": "Branchen suchen",
+    "searchSectorsPlaceholder": "Name einer Branche eingeben…",
+    "orBrowse": "Oder nach Bereich stöbern",
+    "selectedSector": "Gewählte Branche: {name}",
+    "noSectorSelected": "Keine Branche gewählt",
+    "searchSkills": "Fähigkeiten suchen",
+    "searchSkillsPlaceholder": "Zum Beispiel: Klempner",
+    "selectedSkills": "Hinzuzufügende Fähigkeiten",
+    "removeSkill": "{name} entfernen",
+    "skillsInSector": "Fähigkeiten in {sector}",
+    "noSkillsInSector": "In dieser Branche gibt es noch keine Fähigkeiten zum Hinzufügen.",
+    "alreadyAdded": "bereits in deinem Profil",
+    "otherSuggest": "Sonstiges: eine fehlende Fähigkeit vorschlagen",
+    "suggestLabel": "Welche Fähigkeit fehlt in {sector}?",
+    "suggestPlaceholder": "Zum Beispiel: Solaranlagen-Installateur",
+    "suggestHint": "Schreibe {min} bis {max} Zeichen. Wir prüfen Vorschläge und nehmen sie eventuell in die Liste auf.",
+    "suggestCount": "{count}/{max}",
+    "suggestSend": "Vorschlag senden",
+    "suggestSending": "Wird gesendet…",
+    "suggestCancel": "Abbrechen",
+    "suggestClose": "Schließen",
+    "suggestThanks": "Danke! Wir prüfen deinen Vorschlag.",
+    "suggestInvalid": "Bitte schreibe zwischen 2 und 80 Zeichen.",
+    "suggestRateLimited": "Du hast schon mehrere Vorschläge gesendet. Bitte versuche es später erneut.",
+    "suggestFailed": "Dein Vorschlag konnte nicht gesendet werden. Bitte versuche es erneut.",
+    "suggestSectorUnknown": "Dieser Sektor ist nicht mehr in der Liste. Schließe dieses Feld und wähle den Sektor erneut.",
+    "suggestRateLimitUnavailable": "Wir können gerade keine Vorschläge entgegennehmen. Bitte versuche es später erneut.",
+    "suggestUnavailable": "Vorschläge sind gerade nicht verfügbar. Bitte versuche es gleich noch einmal.",
+    "matchedAs": "auch bekannt als „{name}“",
+    "suggestAction": "„{query}“ vorschlagen",
+    "noResultsCanSuggest": "Keine Fähigkeit passt zu „{query}“. Drücke die Eingabetaste, um sie vorzuschlagen.",
+    "suggestLabelNeutral": "Welche Fähigkeit fehlt?",
+    "searching": "Suche läuft…",
+    "filterSkillsInSector": "Fähigkeiten in {sector} filtern",
+    "filterSkillsPlaceholder": "Diese Liste filtern…",
+    "noFilterMatches": "Keine Fähigkeit in dieser Liste passt zu „{query}“.",
+    "skillSectorInvalid": "Diese Fähigkeit ist im gewählten Bereich nicht aufgeführt. Bitte wähle sie erneut aus der Liste aus."
   }
 }

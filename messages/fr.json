@@ -434,7 +434,10 @@
     "privacyPolicy": "Politique de confidentialité",
     "contact": "Contactez-nous",
     "and": "et",
-    "startOrganisation": "Créer une communauté ou une association"
+    "startOrganisation": "Créer une communauté ou une association",
+    "creditsTitle": "Crédits",
+    "escoCredit": "Ce service utilise la classification ESCO de la Commission européenne.",
+    "escoAdapted": "Les intitulés de métiers sont adaptés d’ESCO v1.2.1."
   },
   "passwordReset": {
     "confirmVerification": {
@@ -7027,7 +7030,11 @@
       "skillsLabel": "Compétences",
       "moreSkills": "+{count}",
       "moreSkillsLabel": "{count, plural, one {# autre compétence} other {# autres compétences}}",
-      "unavailable": "Les filtres par secteur et par compétence sont indisponibles pour le moment."
+      "unavailable": "Les filtres par secteur et par compétence sont indisponibles pour le moment.",
+      "area": "Domaine",
+      "anyArea": "Tous les domaines",
+      "removeSkill": "Retirer le filtre de compétence : {name}",
+      "searchSkill": "Rechercher une compétence…"
     },
     "links": {
       "title": "D’autres façons de se connecter",
@@ -8239,5 +8246,52 @@
       "readyTitle": "Prêt à déposer votre demande ?",
       "readyBody": "Connectez-vous ou créez un compte pour ouvrir le formulaire de demande."
     }
+  },
+  "taxonomyPicker": {
+    "results": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+    "noMatches": "Rien ne correspond à « {query} ». Essayez un autre mot ou parcourez par domaine.",
+    "selected": "Sélectionné",
+    "area": "Domaine",
+    "chooseArea": "Choisir un domaine",
+    "chooseAreaFirst": "Choisissez d’abord un domaine",
+    "sector": "Secteur",
+    "chooseSector": "Choisir un secteur",
+    "searchSectors": "Rechercher un secteur",
+    "searchSectorsPlaceholder": "Saisissez le nom d’un secteur…",
+    "orBrowse": "Ou parcourir par domaine",
+    "selectedSector": "Secteur choisi : {name}",
+    "noSectorSelected": "Aucun secteur choisi",
+    "searchSkills": "Rechercher une compétence",
+    "searchSkillsPlaceholder": "Par exemple : plombier",
+    "selectedSkills": "Compétences à ajouter",
+    "removeSkill": "Retirer {name}",
+    "skillsInSector": "Compétences : {sector}",
+    "noSkillsInSector": "Aucune compétence à ajouter dans ce secteur pour le moment.",
+    "alreadyAdded": "déjà dans votre profil",
+    "otherSuggest": "Autre : suggérer une compétence manquante",
+    "suggestLabel": "Quelle compétence manque dans {sector} ?",
+    "suggestPlaceholder": "Par exemple : installateur de panneaux solaires",
+    "suggestHint": "Écrivez de {min} à {max} caractères. Nous examinons les suggestions et pouvons les ajouter à la liste.",
+    "suggestCount": "{count}/{max}",
+    "suggestSend": "Envoyer la suggestion",
+    "suggestSending": "Envoi…",
+    "suggestCancel": "Annuler",
+    "suggestClose": "Fermer",
+    "suggestThanks": "Merci. Nous examinerons votre suggestion.",
+    "suggestInvalid": "Veuillez écrire entre 2 et 80 caractères.",
+    "suggestRateLimited": "Vous avez déjà envoyé plusieurs suggestions. Réessayez plus tard.",
+    "suggestFailed": "Nous n’avons pas pu envoyer votre suggestion. Veuillez réessayer.",
+    "suggestSectorUnknown": "Ce secteur ne figure plus dans la liste. Fermez ce champ et choisissez de nouveau le secteur.",
+    "suggestRateLimitUnavailable": "Nous ne pouvons pas recevoir de suggestions pour le moment. Réessayez plus tard.",
+    "suggestUnavailable": "Les suggestions ne sont pas disponibles pour le moment. Réessayez dans un instant.",
+    "matchedAs": "aussi appelé « {name} »",
+    "suggestAction": "Suggérer « {query} »",
+    "noResultsCanSuggest": "Aucune compétence ne correspond à « {query} ». Appuyez sur Entrée pour la suggérer.",
+    "suggestLabelNeutral": "Quelle compétence manque ?",
+    "searching": "Recherche en cours…",
+    "filterSkillsInSector": "Filtrer les compétences de {sector}",
+    "filterSkillsPlaceholder": "Filtrer cette liste…",
+    "noFilterMatches": "Aucune compétence de cette liste ne correspond à « {query} ».",
+    "skillSectorInvalid": "Cette compétence ne figure pas dans le secteur choisi. Choisissez-la à nouveau dans la liste."
   }
 }
