@@ -1,180 +1,159 @@
 "use client";
-import { ButtonType3 } from "@/components/custom/button";
-import { GET_VENDOR_DASHBOARD, LIST_VENDOR_ORDERS } from "@/services/gql/vendor";
-import type {
-  GetVendorDashboardResponse,
-  ListVendorOrdersResponse,
-} from "@/services/gql/types/vendor";
+import { useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
-import React from "react";
-import { useRouter } from "next/navigation";
-import { useTranslations, useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { ChevronRight, Coins, PackageCheck, Receipt, ShoppingBag } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { GET_VENDOR_DASHBOARD, LIST_VENDOR_ORDERS } from "@/services/gql/vendor";
+import type { GetVendorDashboardResponse, ListVendorOrdersResponse } from "@/services/gql/types/vendor";
 import { circleUserDisplayName, useCircleUsers } from "@/hooks/useCircleUsers";
+import { formatMinorExact } from "@/lib/compensation";
 import PageLoader from "@/components/custom/PageLoader";
+import { EmptyState } from "@/components/feedback";
+import { ICON_CHIP_CLASS } from "@/components/more/MoreLinkCard";
+import {
+  VENDOR_BTN_PRIMARY,
+  VENDOR_CARD,
+  VENDOR_LINK,
+  VENDOR_SECTION_TITLE,
+  VendorScreenHeading,
+} from "@/components/vendors/shell";
+import { OrderList } from "@/components/vendors/orders/OrderList";
+import { OrderStatusPill } from "@/components/vendors/orders/OrderStatusPill";
 
 export default function OverviewPage() {
-  const t = useTranslations("vendors.orders");
-  const router = useRouter();
-  const locale = useLocale();
-  const { data: dashboardData, loading: dashboardLoading } =
-    useQuery<GetVendorDashboardResponse>(GET_VENDOR_DASHBOARD);
-  const { data: ordersData, loading: ordersLoading } = useQuery<ListVendorOrdersResponse>(
-    LIST_VENDOR_ORDERS,
-    { variables: { limit: 5, offset: 0 } }
-  );
-
-  const dashboard = dashboardData?.getVendorDashboard;
-  const orders = ordersData?.listVendorOrders.items ?? [];
-  // Customers are shown by name, resolved from their profiles — never by id.
+  const t = useTranslations("vendors.overview");
+  const tOrders = useTranslations("vendors.orders");
+  const tShell = useTranslations("vendors.shell");
   const tIdentity = useTranslations("common.identity");
-  const { usersById: buyersById } = useCircleUsers(orders.map((o) => o.buyerId));
-  const formatMinor = (amount: number) => (amount / 100).toFixed(2);
+  const locale = useLocale();
 
-  // Critical data for this page: the dashboard stats and the pending-orders
-  // table. Gate on both together so the page appears whole, never with 0
-  // stat values or a "Loading orders..." row.
+  const {
+    data: dashboardData,
+    loading: dashboardLoading,
+    error: dashboardError,
+    refetch: refetchDashboard,
+  } = useQuery<GetVendorDashboardResponse>(GET_VENDOR_DASHBOARD);
+  // Recent orders (no status filter): the query takes one status, so it cannot express
+  // "needs my action" (paid + in progress); an honest "Recent orders" beats a half-right filter.
+  const { data: ordersData, loading: ordersLoading } = useQuery<ListVendorOrdersResponse>(LIST_VENDOR_ORDERS, {
+    variables: { limit: 5, offset: 0 },
+  });
+
+  const dashboard = dashboardData?.getVendorDashboard ?? null;
+  const orders = useMemo(() => ordersData?.listVendorOrders?.items ?? [], [ordersData]);
+  const { usersById: buyersById } = useCircleUsers(useMemo(() => orders.map((o) => o.buyerId), [orders]));
+
   if ((dashboardLoading && !dashboardData) || (ordersLoading && !ordersData)) {
     return <PageLoader />;
   }
 
-  const statsCards = dashboard
-    ? [
-        {
-          id: "sales",
-          title: "Sales",
-          value: `${dashboard.totalSales}`,
-          subtitle: "sales made",
-        },
-        {
-          id: "orders",
-          title: "Orders",
-          value: `${dashboard.completedOrders}`,
-          subtitle: "completed orders",
-        },
-        {
-          id: "earnings",
-          title: "Earnings",
-          value: `${formatMinor(dashboard.totalEarnings)}`,
-          subtitle: "total earnings",
-        },
-      ]
-    : [
+  // Never show 0 as if real: a failed or null dashboard shows an em dash and a retry.
+  const dashboardFailed = !dashboard;
+  const dash = "—";
+  const count = new Intl.NumberFormat(locale);
+  // The dashboard carries no currency, so earnings are a plain 2-decimal number (minor / 100).
+  const earnings = (minor: number) =>
+    new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minor / 100);
+
+  const stats = [
     {
-      id: 'sales',
-      title: 'Sales',
-      value: '0',
-      subtitle: 'sales made',
+      id: "sales",
+      icon: ShoppingBag,
+      label: t("sales"),
+      value: dashboard ? count.format(dashboard.totalSales) : dash,
+      caption: t("salesCaption"),
     },
     {
-      id: 'orders',
-      title: 'Orders',
-      value: '0',
-      subtitle: 'completed orders',
+      id: "orders",
+      icon: PackageCheck,
+      label: t("orders"),
+      value: dashboard ? count.format(dashboard.completedOrders) : dash,
+      caption: t("ordersCaption"),
     },
     {
-      id: 'earnings',
-      title: 'Earnings',
-      value: '0',
-      subtitle: 'total earnings',
-    }
+      id: "earnings",
+      icon: Coins,
+      label: t("earnings"),
+      value: dashboard ? earnings(dashboard.totalEarnings) : dash,
+      caption: t("earningsCaption"),
+    },
   ];
 
-  const handleSeeAll = () => {
-    router.push(`/${locale}/vendors/orders`);
-  };
+  const rows = orders.map((o) => ({
+    id: o.id,
+    date: new Date(o.createdAt).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" }),
+    customer: circleUserDisplayName(buyersById[o.buyerId], tIdentity("unknownUser")),
+    amount: formatMinorExact(o.totalAmount, o.currency, locale),
+    badge: <OrderStatusPill status={o.status} />,
+  }));
 
   return (
-    <div className="">
-      <h1 className="text-text-primary heading-xsmall mb-6 break-words">Overview</h1>
+    <div className="space-y-6">
+      <VendorScreenHeading title={t("title")} subtitle={t("subtitle")} />
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 mb-8">
-        {statsCards.map((card) => (
-          <div key={card.id} className="bg-surface-default rounded-xl border border-border-default p-4 sm:p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-text-primary label-large">{card.title}</h3>
+      <section aria-label={t("title")}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {stats.map(({ id, icon: Icon, label, value, caption }) => (
+            <div key={id} className={`${VENDOR_CARD} p-4 sm:p-5`}>
+              <div className="flex items-center gap-3">
+                <span className={`grid size-10 shrink-0 place-items-center rounded-full ${ICON_CHIP_CLASS}`}>
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <h2 className="text-sm font-medium text-text-secondary">{label}</h2>
+              </div>
+              <p className="mt-3 break-words text-2xl font-bold text-text-primary sm:text-3xl">{value}</p>
+              <p className="mt-1 text-sm text-text-secondary">{caption}</p>
             </div>
-            <p className="heading-small mb-1 text-text-primary">
-              {card.value}
-            </p>
-            <p className="label-large text-text-secondary">
-              {card.subtitle}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      {/* Pending Orders Table */}
-      <div className="flex items-center justify-between py-4 border-b border-border-subtle mb-4">
-        <h2 className="heading-xsmall text-text-primary">Pending orders</h2>
-        <ButtonType3
-          onClick={handleSeeAll}
-          className="label-medium flex items-center gap-1 border-0 bg-transparent p-0 min-w-0 text-text-brand hover:underline"
-        >
-          See all
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        </ButtonType3>
-      </div>
-
-      <div className="bg-surface-default rounded-xl border border-border-subtle overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-surface-subtle">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
-                  {t("orderNumber")}
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
-                  {t("date")}
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
-                  {t("customer")}
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
-                  {t("amount")}
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">
-                  {t("actions")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.length > 0 ? (
-                orders.map((order) => (
-                  <tr key={order.id} className="border-t border-border-subtle hover:bg-surface-subtle transition-colors">
-                    <td className="px-6 py-4 text-sm text-text-primary">{order.id}</td>
-                    <td className="px-6 py-4 text-sm text-text-primary">
-                      {new Date(order.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-text-primary">
-                      {circleUserDisplayName(buyersById[order.buyerId], tIdentity("unknownUser"))}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-text-primary">
-                      {order.currency} {formatMinor(order.totalAmount)}
-                    </td>
-                    <td className="px-6 py-4">
-                      <ButtonType3
-                        onClick={() => router.push(`/${locale}/vendors/orders/${order.id}`)}
-                        className="text-text-brand hover:underline border-0 bg-transparent p-0 min-w-0 label-medium"
-                      >
-                        {t("processOrder")}
-                      </ButtonType3>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-text-secondary">
-                    {t("noOrdersFound")}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          ))}
         </div>
-      </div>
+        {dashboardFailed ? (
+          <p role="status" className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-text-secondary">
+            {dashboardError ? t("loadFailed") : t("noFigures")}
+            <button type="button" onClick={() => void refetchDashboard()} className={VENDOR_LINK}>
+              {t("retry")}
+            </button>
+          </p>
+        ) : null}
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className={VENDOR_SECTION_TITLE}>{t("recentOrders")}</h2>
+          <Link href="/vendors/orders" prefetch={false} className={VENDOR_LINK}>
+            {t("seeAll")}
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {rows.length > 0 ? (
+          <OrderList
+            rows={rows}
+            labels={{
+              customer: tOrders("customer"),
+              date: tOrders("date"),
+              amount: tOrders("amount"),
+              status: tOrders("status"),
+              actions: tOrders("actions"),
+              viewOrder: tOrders("viewOrder"),
+            }}
+          />
+        ) : (
+          <div className={VENDOR_CARD}>
+            <EmptyState
+              icon={Receipt}
+              size="sm"
+              title={t("emptyTitle")}
+              description={t("emptyDescription")}
+              action={
+                <Link href="/vendors/products/add-product" prefetch={false} className={VENDOR_BTN_PRIMARY}>
+                  {tShell("addProduct")}
+                </Link>
+              }
+            />
+          </div>
+        )}
+      </section>
     </div>
   );
 }
