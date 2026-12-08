@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { useState } from 'react';
-import { ChevronDown, Plus, ChevronRight, Minus } from 'lucide-react';
+import { Plus, Minus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client/react';
@@ -15,10 +15,20 @@ import {
 import type { GetMyVendorResponse } from '@/services/gql/types/vendor';
 import { handleVendorError } from '@/lib/vendor-error-mapper';
 import VendorKycRequiredModal from '@/components/vendors/VendorKycRequiredModal';
-import { CURRENCIES } from '@/types/money';
+import { cn } from '@/lib/utils';
+import {
+  VENDOR_BTN_PRIMARY,
+  VENDOR_BTN_SECONDARY,
+  VENDOR_INPUT,
+  VendorScreenHeading,
+} from '@/components/vendors/shell';
+import { BackLink, Field, FormSection, currencyOptions } from '@/components/vendors/catalog';
 import { readMutationOutcome, refusalMessageKey } from '@/lib/mutationOutcome';
 
 type Step = 1 | 2;
+
+/** Seller-typed major-unit amount; accepts a decimal comma ("12,50") as well as a point. */
+const parseMajor = (value: string) => Number.parseFloat(value.trim().replace(',', '.'));
 type PricingMode = 'single' | 'multiple';
 
 const AddServiceFlow = () => {
@@ -31,7 +41,8 @@ const AddServiceFlow = () => {
   const tRoot = useTranslations();
   const locale = useLocale();
   const router = useRouter();
-  
+  const currencies = React.useMemo(() => currencyOptions(locale), [locale]);
+
   const [currentStep, setCurrentStep] = useState<Step>(1);
   const [pricingMode, setPricingMode] = useState<PricingMode>('single');
   
@@ -40,6 +51,7 @@ const AddServiceFlow = () => {
   const [serviceCategory, setServiceCategory] = useState('');
   const [description, setDescription] = useState('');
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [errors, setErrors] = useState<{ title?: string; description?: string; price?: string }>({});
 
   // Step 2 - Single pricing state
   const [singlePrice, setSinglePrice] = useState('0.00');
@@ -85,9 +97,9 @@ const AddServiceFlow = () => {
 
   const deriveBasePrice = () => {
     if (pricingMode === 'single') {
-      return Number.parseFloat(singlePrice) || 0;
+      return parseMajor(singlePrice) || 0;
     }
-    const prices = packages.map((pkg) => Number.parseFloat(pkg.price) || 0).filter((value) => value > 0);
+    const prices = packages.map((pkg) => parseMajor(pkg.price) || 0).filter((value) => value > 0);
     return prices[0] ?? 0;
   };
 
@@ -100,14 +112,18 @@ const AddServiceFlow = () => {
       });
       return null;
     }
-    if (!serviceTitle.trim() || !description.trim()) {
-      toast.error('Please add a title and description');
+    const basePrice = deriveBasePrice();
+    const nextErrors: { title?: string; description?: string; price?: string } = {};
+    if (!serviceTitle.trim()) nextErrors.title = tForm('titleRequired');
+    if (!description.trim()) nextErrors.description = tForm('descriptionRequired');
+    if (!(basePrice > 0)) nextErrors.price = tForm('priceInvalid');
+    setErrors(nextErrors);
+    if (nextErrors.title || nextErrors.description) {
+      toast.error(tForm('titleAndDescriptionRequired'));
       return null;
     }
-
-    const basePrice = deriveBasePrice();
-    if (basePrice <= 0) {
-      toast.error('Please add a valid price');
+    if (nextErrors.price) {
+      toast.error(tForm('priceInvalid'));
       return null;
     }
 
@@ -116,6 +132,7 @@ const AddServiceFlow = () => {
         vendorId,
         title: serviceTitle.trim(),
         description: description.trim(),
+        // Major units typed by the seller -> integer minor units, converted exactly once, here.
         basePrice: Math.round(basePrice * 100),
         currency,
         estimatedDuration: parseEstimatedDuration(),
@@ -137,14 +154,14 @@ const AddServiceFlow = () => {
 
   const createMilestonesForPackage = async (packageId: string) => {
     if (pricingMode === 'multiple') {
-      const activePackages = packages.filter((pkg) => Number.parseFloat(pkg.price) > 0);
-      const total = activePackages.reduce((sum, pkg) => sum + (Number.parseFloat(pkg.price) || 0), 0) || 1;
+      const activePackages = packages.filter((pkg) => parseMajor(pkg.price) > 0);
+      const total = activePackages.reduce((sum, pkg) => sum + (parseMajor(pkg.price) || 0), 0) || 1;
       let allocated = 0;
 
       for (let index = 0; index < activePackages.length; index += 1) {
         const pkg = activePackages[index];
         const isLast = index === activePackages.length - 1;
-        const rawPercent = ((Number.parseFloat(pkg.price) || 0) / total) * 100;
+        const rawPercent = ((parseMajor(pkg.price) || 0) / total) * 100;
         const percent = isLast ? Number((100 - allocated).toFixed(2)) : Number(rawPercent.toFixed(2));
         allocated += percent;
         await addMilestone({
@@ -175,421 +192,371 @@ const AddServiceFlow = () => {
     });
   };
 
+  const busy = vendorLoading || creatingPackage;
+
+  const runDraft = async (after: () => void) => {
+    try {
+      const packageId = await createDraftServicePackage();
+      if (!packageId) return;
+      after();
+    } catch (error) {
+      handleVendorError({
+        error,
+        locale,
+        router,
+        openKycModal: () => setIsKycModalOpen(true),
+      });
+    }
+  };
+
+  const handlePublish = async () => {
+    try {
+      const packageId = await createDraftServicePackage();
+      if (!packageId) return;
+      await createMilestonesForPackage(packageId);
+      const publishResult = await publishServicePackage({ variables: { packageId } });
+      const publishOutcome = readMutationOutcome(publishResult, (d) => d.publishServicePackage);
+      if (!publishOutcome.ok) {
+        toast.error(tRoot(refusalMessageKey(publishOutcome.message, 'vendors.errors')));
+        return;
+      }
+      toast.success(tForm('servicePackagePublished'));
+    } catch (error) {
+      handleVendorError({
+        error,
+        locale,
+        router,
+        openKycModal: () => setIsKycModalOpen(true),
+      });
+    }
+  };
+
+  const pricingOptionClass = (active: boolean) =>
+    cn(
+      'w-full rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand',
+      active ? 'border-border-brand bg-surface-brand-light/40' : 'border-border-subtle hover:bg-surface-subtle',
+    );
+
+  const currencyChip = (
+    <span className="inline-flex min-h-11 items-center rounded-xl border border-border-subtle bg-surface-subtle px-3 text-sm font-medium text-text-primary">
+      {currency}
+    </span>
+  );
+
   return (
-    <div className="min-h-screen p-0 md:p-6">
-      <div className="max-w-5xl mx-auto">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-sm text-text-secondary mb-6">
-          <span className="hover:text-text-primary cursor-pointer">{t('breadcrumbProducts')}</span>
-          <span>{'>'}</span>
-          <span className="text-text-primary font-medium">{t('addNewService')}</span>
-        </div>
+    <div className="mx-auto w-full max-w-3xl space-y-6">
+      <VendorScreenHeading
+        back={<BackLink href="/vendors/services" label={tForm('backToServices')} />}
+        title={t('addNewService')}
+        subtitle={tForm('step', { current: currentStep, total: 2 })}
+      />
 
-        {/* Title */}
-        <h1 className="text-2xl sm:text-3xl font-bold text-text-primary mb-6 sm:mb-8 break-words">{t('addNewService')}</h1>
-
-        {/* Step 1: Service Details */}
-        {currentStep === 1 && (
-          <div className="bg-surface-default rounded-2xl p-4 sm:p-8 shadow-sm border border-border-subtle">
-            <div className="flex justify-between items-start gap-3 mb-6">
-              <div>
-                <h2 className="text-lg font-semibold text-text-primary mb-1">{tForm('serviceDetails')}</h2>
-                <p className="text-sm text-text-secondary">{tForm('serviceDetailsDescription')}</p>
-              </div>
-              <span className="text-sm text-text-secondary">{tForm('step', { current: 1, total: 2 })}</span>
-            </div>
-
-            {/* Service Title */}
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-text-primary mb-2">
-                {tForm('serviceTitle')}
-              </label>
+      {currentStep === 1 && (
+        <>
+          <FormSection title={tForm('serviceDetails')} description={tForm('serviceDetailsDescription')}>
+            <Field id="service-title" label={tForm('serviceTitle')} error={errors.title}>
               <input
+                id="service-title"
                 type="text"
                 value={serviceTitle}
-                onChange={(e) => setServiceTitle(e.target.value)}
+                onChange={(e) => {
+                  setServiceTitle(e.target.value);
+                  setErrors((prev) => ({ ...prev, title: undefined }));
+                }}
                 placeholder={tForm('serviceTitlePlaceholder')}
-                className="w-full px-4 py-3 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand bg-surface-default"
+                aria-invalid={Boolean(errors.title)}
+                aria-describedby={errors.title ? 'service-title-error' : undefined}
+                className={VENDOR_INPUT}
               />
-            </div>
+            </Field>
 
-            {/* Service Category */}
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-text-primary mb-2">
-                {tForm('serviceCategory')}
-              </label>
-              <div className="relative">
-                <select
-                  value={serviceCategory}
-                  onChange={(e) => setServiceCategory(e.target.value)}
-                  className="w-full px-4 py-3 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand bg-surface-default appearance-none cursor-pointer text-text-tertiary"
-                >
-                  <option value="">{tForm('serviceCategoryPlaceholder')}</option>
-                  <option>{tForm('webDevelopment')}</option>
-                  <option>{tForm('graphicDesign')}</option>
-                  <option>{tForm('digitalMarketing')}</option>
-                  <option>{tForm('writingTranslation')}</option>
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-text-tertiary pointer-events-none" aria-hidden="true" />
-              </div>
-            </div>
+            <Field id="service-category" label={tForm('serviceCategory')}>
+              <select
+                id="service-category"
+                value={serviceCategory}
+                onChange={(e) => setServiceCategory(e.target.value)}
+                className={cn(VENDOR_INPUT, !serviceCategory && 'text-text-secondary')}
+              >
+                <option value="">{tForm('serviceCategoryPlaceholder')}</option>
+                <option>{tForm('webDevelopment')}</option>
+                <option>{tForm('graphicDesign')}</option>
+                <option>{tForm('digitalMarketing')}</option>
+                <option>{tForm('writingTranslation')}</option>
+              </select>
+            </Field>
 
-            {/* Description */}
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-text-primary mb-2">
-                {tForm('description')}
-              </label>
+            <Field id="service-description" label={tForm('description')} error={errors.description}>
               <textarea
+                id="service-description"
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  setErrors((prev) => ({ ...prev, description: undefined }));
+                }}
                 placeholder={tForm('descriptionPlaceholder')}
                 rows={6}
-                className="w-full px-4 py-3 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand bg-surface-default resize-none"
+                aria-invalid={Boolean(errors.description)}
+                aria-describedby={errors.description ? 'service-description-error' : undefined}
+                className={cn(VENDOR_INPUT, 'resize-none')}
               />
-            </div>
+            </Field>
 
-            {/* Image Upload */}
-            <div className="mb-8">
-              <input
-                type="file"
-                id="image-upload"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="hidden"
-              />
+            <div>
+              <input type="file" id="image-upload" accept="image/*" onChange={handleImageUpload} className="sr-only peer" />
               <label
                 htmlFor="image-upload"
-                className="inline-flex flex-col items-center justify-center w-24 h-24 border-2 border-dashed border-border-brand rounded-lg cursor-pointer hover:border-border-brand hover:bg-surface-brand-subtle transition-colors"
+                className="inline-flex size-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border-subtle text-text-secondary transition-colors hover:bg-surface-subtle peer-focus-visible:ring-2 peer-focus-visible:ring-text-brand"
               >
                 {imagePreview ? (
-                  <img src={imagePreview} alt={tForm('preview')} className="w-full h-full object-cover rounded-lg" />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={imagePreview} alt={tForm('preview')} className="size-full rounded-[10px] object-cover" />
                 ) : (
                   <>
-                    <Plus className="w-6 h-6 text-text-brand mb-1" aria-hidden="true" />
-                    <span className="text-xs text-text-brand font-medium text-center px-2">
-                      {tForm('addImageOfService')}
-                    </span>
+                    <Plus className="mb-1 size-6 text-text-brand" aria-hidden="true" />
+                    <span className="px-2 text-center text-xs font-medium text-text-brand">{tForm('addImageOfService')}</span>
                   </>
                 )}
               </label>
             </div>
+          </FormSection>
 
-            {/* Buttons */}
-            <div className="flex flex-wrap gap-3 justify-between">
-              <button
-                onClick={async () => {
-                  try {
-                    const packageId = await createDraftServicePackage();
-                    if (!packageId) return;
-                    toast.success(tForm('saveToDraft'));
-                  } catch (error) {
-                    handleVendorError({
-                      error,
-                      locale,
-                      router,
-                      openKycModal: () => setIsKycModalOpen(true),
-                    });
-                  }
-                }}
-                disabled={vendorLoading || creatingPackage}
-                className="px-6 py-2.5 border-2 border-border-brand text-text-brand rounded-full font-medium hover:bg-surface-brand-subtle transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {tForm('saveToDraft')}
-              </button>
-              <button
-                onClick={() => setCurrentStep(2)}
-                className="px-8 py-2.5 bg-surface-brand text-text-white rounded-full font-medium"
-              >
-                {tForm('saveAndContinue')}
-              </button>
-            </div>
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              type="button"
+              onClick={() => runDraft(() => toast.success(tForm('savedAsDraft')))}
+              disabled={busy}
+              className={VENDOR_BTN_SECONDARY}
+            >
+              {tForm('saveToDraft')}
+            </button>
+            <button type="button" onClick={() => setCurrentStep(2)} className={cn(VENDOR_BTN_PRIMARY, 'w-full sm:w-auto')}>
+              {tForm('saveAndContinue')}
+            </button>
           </div>
-        )}
+        </>
+      )}
 
-        {/* Step 2: Pricing */}
-        {currentStep === 2 && (
-          <div className="bg-surface-default rounded-2xl p-4 sm:p-8 shadow-sm border border-border-subtle">
-            <div className="flex justify-between items-start gap-3 mb-6">
-              <div>
-                <h2 className="text-lg font-semibold text-text-primary mb-1">{tForm('pricing')}</h2>
-                <p className="text-sm text-text-secondary">{tForm('pricingDescription')}</p>
-              </div>
-              <span className="text-sm text-text-secondary">{tForm('step', { current: 2, total: 2 })}</span>
-            </div>
-
-            {/* Settlement currency (applies to all packages) */}
-            <div className="mb-6 max-w-xs">
-              <label className="block text-sm font-medium text-text-primary mb-2">Currency</label>
-              <div className="relative">
-                <select
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
-                  className="w-full px-4 py-2 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand bg-surface-default appearance-none cursor-pointer"
-                >
-                  {CURRENCIES.map((c) => (
+      {currentStep === 2 && (
+        <>
+          <FormSection title={tForm('pricing')} description={tForm('pricingDescription')}>
+            <div className="max-w-xs">
+              <Field id="service-currency" label={tForm('currency')}>
+                <select id="service-currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className={VENDOR_INPUT}>
+                  {currencies.map((c) => (
                     <option key={c.value} value={c.value}>
                       {c.label}
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-text-tertiary pointer-events-none" aria-hidden="true" />
-              </div>
+              </Field>
             </div>
 
-            {/* Single Pricing Option */}
-            <div
-              onClick={() => setPricingMode('single')}
-              className={`p-5 rounded-xl border-2 mb-4 cursor-pointer transition-all ${
-                pricingMode === 'single' ? 'border-border-brand bg-surface-brand-subtle' : 'border-border-subtle hover:border-border-subtle'
-              }`}
-            >
-              <div className="flex justify-between items-start gap-3">
-                <div className="flex-1">
-                  <h3 className="font-semibold text-text-primary mb-2">{tForm('singlePricing')}</h3>
-                  <p className="text-xs text-text-secondary leading-relaxed">
-                    {tForm('singlePricingDescription')}
-                  </p>
-                </div>
-                <ChevronRight className="w-5 h-5 text-text-tertiary ml-4 flex-shrink-0" aria-hidden="true" />
-              </div>
+            {errors.price ? (
+              <p role="alert" className="text-sm text-text-danger">
+                {errors.price}
+              </p>
+            ) : null}
 
-              {pricingMode === 'single' && (
-                <div className="mt-6 pt-6 border-t border-border-subtle">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-medium text-text-primary mb-2">{tForm('price')}</label>
-                      <div className="flex items-center gap-2">
-                        <span className="px-3 py-2 bg-surface-subtle border border-border-subtle rounded-lg text-sm flex items-center gap-1">
-                          <span className="font-medium">{currency}</span>
-                        </span>
-                        <input
-                          type="text"
-                          value={singlePrice}
-                          onChange={(e) => setSinglePrice(e.target.value)}
-                          className="flex-1 px-4 py-2 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-text-primary mb-2">{tForm('billingType')}</label>
-                      <div className="relative">
+            <div role="radiogroup" aria-label={tForm('pricing')} className="space-y-3">
+              <div className={pricingOptionClass(pricingMode === 'single')}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={pricingMode === 'single'}
+                  onClick={() => setPricingMode('single')}
+                  className="block w-full rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand"
+                >
+                  <span className="block font-semibold text-text-primary">{tForm('singlePricing')}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-text-secondary">{tForm('singlePricingDescription')}</span>
+                </button>
+
+                {pricingMode === 'single' && (
+                  <div className="mt-4 space-y-4 border-t border-border-subtle pt-4">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <Field id="single-price" label={tForm('price')}>
+                        <div className="flex items-center gap-2">
+                          {currencyChip}
+                          <input
+                            id="single-price"
+                            type="text"
+                            inputMode="decimal"
+                            value={singlePrice}
+                            onChange={(e) => {
+                              setSinglePrice(e.target.value);
+                              setErrors((prev) => ({ ...prev, price: undefined }));
+                            }}
+                            className={cn(VENDOR_INPUT, 'min-w-0 flex-1')}
+                          />
+                        </div>
+                      </Field>
+                      <Field id="billing-type" label={tForm('billingType')}>
                         <select
+                          id="billing-type"
                           value={billingType}
                           onChange={(e) => setBillingType(e.target.value)}
-                          className="w-full px-4 py-2 border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-border-brand bg-surface-default appearance-none cursor-pointer text-text-tertiary"
+                          className={cn(VENDOR_INPUT, !billingType && 'text-text-secondary')}
                         >
                           <option value="">{tForm('billingTypePlaceholder')}</option>
                           <option>{tForm('perHour')}</option>
                           <option>{tForm('perSession')}</option>
                           <option>{tForm('perProject')}</option>
                         </select>
-                        <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-text-tertiary pointer-events-none" aria-hidden="true" />
-                      </div>
+                      </Field>
                     </div>
-                  </div>
-                  <div className="mt-4">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={addExtras}
-                        onChange={(e) => setAddExtras(e.target.checked)}
-                        className="w-4 h-4 text-text-brand border-border-subtle rounded focus:ring-border-brand"
-                      />
-                      <span className="text-sm text-text-primary">{tForm('addExtras')}</span>
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-text-primary">
+                      <input type="checkbox" checked={addExtras} onChange={(e) => setAddExtras(e.target.checked)} className="size-4" />
+                      {tForm('addExtras')}
                     </label>
                   </div>
-                </div>
-              )}
-            </div>
-
-            {/* Multiple Package Pricing Option */}
-            <div
-              onClick={() => setPricingMode('multiple')}
-              className={`p-5 rounded-xl border-2 cursor-pointer transition-all ${
-                pricingMode === 'multiple' ? 'border-border-brand bg-surface-brand-subtle' : 'border-border-subtle hover:border-border-subtle'
-              }`}
-            >
-              <div className="flex justify-between items-start gap-3">
-                <div className="flex-1">
-                  <h3 className="font-semibold text-text-primary mb-2">{tForm('multiplePackagePricing')}</h3>
-                  <p className="text-xs text-text-secondary leading-relaxed">
-                    {tForm('multiplePackagePricingDescription')}
-                  </p>
-                </div>
-                <ChevronRight className="w-5 h-5 text-text-tertiary ml-4 flex-shrink-0" aria-hidden="true" />
+                )}
               </div>
 
-              {pricingMode === 'multiple' && (
-                <div className="mt-6 pt-6 border-t border-border-subtle">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                    {packages.map((pkg) => (
-                      <div key={pkg.id} className="border border-border-subtle rounded-lg p-4">
-                        <div className="flex items-center gap-2 mb-3">
-                          <input
-                            type="checkbox"
-                            className="w-4 h-4 text-text-brand border-border-subtle rounded focus:ring-border-brand"
-                          />
-                          <span className="font-semibold text-text-primary capitalize">{pkg.name}</span>
-                        </div>
-                        
-                        <div className="mb-3">
-                          <label className="block text-xs text-text-secondary mb-1">{tForm('price')}</label>
-                          <div className="flex items-center gap-2">
-                            <span className="px-2 py-1 bg-surface-subtle border border-border-subtle rounded text-xs flex items-center gap-1">
-                              <span className="font-medium">{currency}</span>
-                            </span>
-                            <input
-                              type="text"
-                              value={pkg.price}
-                              onChange={(e) => updatePackage(pkg.id, 'price', e.target.value)}
-                              className="flex-1 px-2 py-1 border border-border-subtle rounded text-sm focus:outline-none focus:ring-2 focus:ring-border-brand"
+              <div className={pricingOptionClass(pricingMode === 'multiple')}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={pricingMode === 'multiple'}
+                  onClick={() => setPricingMode('multiple')}
+                  className="block w-full rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand"
+                >
+                  <span className="block font-semibold text-text-primary">{tForm('multiplePackagePricing')}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-text-secondary">{tForm('multiplePackagePricingDescription')}</span>
+                </button>
+
+                {pricingMode === 'multiple' && (
+                  <div className="mt-4 space-y-4 border-t border-border-subtle pt-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      {packages.map((pkg) => (
+                        <div key={pkg.id} className="min-w-0 space-y-3 rounded-xl border border-border-subtle bg-surface-default p-4">
+                          <h3 className="break-words font-semibold text-text-primary">{pkg.name}</h3>
+
+                          <Field id={`${pkg.id}-price`} label={tForm('price')}>
+                            <div className="flex items-center gap-2">
+                              {currencyChip}
+                              <input
+                                id={`${pkg.id}-price`}
+                                type="text"
+                                inputMode="decimal"
+                                value={pkg.price}
+                                onChange={(e) => {
+                                  updatePackage(pkg.id, 'price', e.target.value);
+                                  setErrors((prev) => ({ ...prev, price: undefined }));
+                                }}
+                                className={cn(VENDOR_INPUT, 'min-w-0 flex-1')}
+                              />
+                            </div>
+                          </Field>
+
+                          <Field id={`${pkg.id}-features`} label={tForm('featuresIncluded')}>
+                            <textarea
+                              id={`${pkg.id}-features`}
+                              value={pkg.features}
+                              onChange={(e) => updatePackage(pkg.id, 'features', e.target.value)}
+                              placeholder={tForm('featuresPlaceholder')}
+                              rows={3}
+                              className={cn(VENDOR_INPUT, 'resize-none')}
                             />
+                          </Field>
+
+                          <Field id={`${pkg.id}-duration`} label={tForm('duration')}>
+                            <input
+                              id={`${pkg.id}-duration`}
+                              type="text"
+                              value={pkg.duration}
+                              onChange={(e) => updatePackage(pkg.id, 'duration', e.target.value)}
+                              placeholder={tForm('durationPlaceholder')}
+                              className={VENDOR_INPUT}
+                            />
+                          </Field>
+
+                          <div role="group" aria-labelledby={`${pkg.id}-revisions`}>
+                            <span id={`${pkg.id}-revisions`} className="mb-1.5 block text-sm font-medium text-text-primary">
+                              {tForm('maxRevisions')}
+                            </span>
+                            <div className="flex items-center gap-3">
+                              <button
+                                type="button"
+                                onClick={() => updatePackage(pkg.id, 'revisions', Math.max(0, pkg.revisions - 1))}
+                                className="grid size-11 place-items-center rounded-full border border-border-subtle hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand"
+                                aria-label={tCommon('decreaseRevisions')}
+                              >
+                                <Minus className="size-4 text-text-secondary" aria-hidden="true" />
+                              </button>
+                              <span className="min-w-6 text-center text-sm font-medium text-text-primary">{pkg.revisions}</span>
+                              <button
+                                type="button"
+                                onClick={() => updatePackage(pkg.id, 'revisions', pkg.revisions + 1)}
+                                className="grid size-11 place-items-center rounded-full border border-border-subtle hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand"
+                                aria-label={tCommon('increaseRevisions')}
+                              >
+                                <Plus className="size-4 text-text-secondary" aria-hidden="true" />
+                              </button>
+                            </div>
                           </div>
                         </div>
+                      ))}
+                    </div>
 
-                        <div className="mb-3">
-                          <label className="block text-xs text-text-secondary mb-1">{tForm('featuresIncluded')}</label>
-                          <textarea
-                            value={pkg.features}
-                            onChange={(e) => updatePackage(pkg.id, 'features', e.target.value)}
-                            placeholder={tForm('featuresPlaceholder')}
-                            rows={2}
-                            className="w-full px-2 py-1 border border-border-subtle rounded text-xs focus:outline-none focus:ring-2 focus:ring-border-brand resize-none"
-                          />
-                        </div>
-
-                        <div className="mb-3">
-                          <label className="block text-xs text-text-secondary mb-1">{tForm('duration')}</label>
-                          <input
-                            type="text"
-                            value={pkg.duration}
-                            onChange={(e) => updatePackage(pkg.id, 'duration', e.target.value)}
-                            placeholder={tForm('durationPlaceholder')}
-                            className="w-full px-2 py-1 border border-border-subtle rounded text-xs focus:outline-none focus:ring-2 focus:ring-border-brand"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs text-text-secondary mb-1">{tForm('maxRevisions')}</label>
-                          <div className="flex items-center justify-between gap-2">
-                            <button
-                              onClick={() => updatePackage(pkg.id, 'revisions', Math.max(0, pkg.revisions - 1))}
-                              className="w-8 h-8 flex items-center justify-center border border-border-subtle rounded-full hover:bg-surface-subtle"
-                              aria-label={tCommon('decreaseRevisions')}
-                            >
-                              <Minus className="w-4 h-4 text-text-secondary" />
-                            </button>
-                            <span className="text-sm font-medium">{pkg.revisions}</span>
-                            <button
-                              onClick={() => updatePackage(pkg.id, 'revisions', pkg.revisions + 1)}
-                              className="w-8 h-8 flex items-center justify-center border border-border-subtle rounded-full hover:bg-surface-subtle"
-                              aria-label={tCommon('increaseRevisions')}
-                            >
-                              <Plus className="w-4 h-4 text-text-secondary" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-text-primary">
+                      <input type="checkbox" checked={addExtras} onChange={(e) => setAddExtras(e.target.checked)} className="size-4" />
+                      {tForm('addExtras')}
+                    </label>
                   </div>
-
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="w-4 h-4 text-text-brand border-border-subtle rounded focus:ring-border-brand"
-                    />
-                    <span className="text-sm text-text-primary">{tForm('addExtras')}</span>
-                  </label>
-                </div>
-              )}
+                )}
+              </div>
             </div>
+          </FormSection>
 
-            {/* Buttons */}
-            <div className="flex flex-wrap gap-3 justify-between mt-8">
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button type="button" onClick={() => setCurrentStep(1)} className={VENDOR_BTN_SECONDARY}>
+                {tForm('back')}
+              </button>
               <button
-                onClick={async () => {
-                  try {
-                    const packageId = await createDraftServicePackage();
-                    if (!packageId) return;
-                    toast.success(tForm('saveToDraft'));
+                type="button"
+                onClick={() =>
+                  runDraft(() => {
+                    toast.success(tForm('savedAsDraft'));
                     setCurrentStep(1);
-                  } catch (error) {
-                    handleVendorError({
-                      error,
-                      locale,
-                      router,
-                      openKycModal: () => setIsKycModalOpen(true),
-                    });
-                  }
-                }}
-                disabled={vendorLoading || creatingPackage}
-                className="px-6 py-2.5 border-2 border-border-brand text-text-brand rounded-full font-medium hover:bg-surface-brand-subtle transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  })
+                }
+                disabled={busy}
+                className={VENDOR_BTN_SECONDARY}
               >
                 {tForm('saveToDraft')}
               </button>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={async () => {
-                    try {
-                      const packageId = await createDraftServicePackage();
-                      if (!packageId) return;
-                      toast.success(tForm('saveAndAddAnother'));
-                      setServiceTitle('');
-                      setServiceCategory('');
-                      setDescription('');
-                      setSinglePrice('0.00');
-                      setCurrency('GHS');
-                      setBillingType('');
-                    } catch (error) {
-                    handleVendorError({
-                      error,
-                      locale,
-                      router,
-                      openKycModal: () => setIsKycModalOpen(true),
-                    });
-                    }
-                  }}
-                  disabled={vendorLoading || creatingPackage}
-                  className="px-6 py-2.5 bg-surface-disabled text-text-secondary rounded-full font-medium hover:bg-surface-disabled transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {tForm('saveAndAddAnother')}
-                </button>
-                <button
-                  onClick={async () => {
-                    try {
-                      const packageId = await createDraftServicePackage();
-                      if (!packageId) return;
-                      await createMilestonesForPackage(packageId);
-                      const publishResult = await publishServicePackage({ variables: { packageId } });
-                      const publishOutcome = readMutationOutcome(publishResult, (d) => d.publishServicePackage);
-                      if (!publishOutcome.ok) {
-                        toast.error(tRoot(refusalMessageKey(publishOutcome.message, 'vendors.errors')));
-                        return;
-                      }
-                      toast.success(tForm('servicePackagePublished'));
-                    } catch (error) {
-                    handleVendorError({
-                      error,
-                      locale,
-                      router,
-                      openKycModal: () => setIsKycModalOpen(true),
-                    });
-                    }
-                  }}
-                  disabled={vendorLoading || creatingPackage || publishingPackage}
-                  className="px-8 py-2.5 bg-surface-brand text-text-white rounded-full font-medium disabled:opacity-60"
-                >
-                  {tForm('saveAndPreview')}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  runDraft(() => {
+                    toast.success(tForm('savedReadyAnother'));
+                    setServiceTitle('');
+                    setServiceCategory('');
+                    setDescription('');
+                    setSinglePrice('0.00');
+                    setCurrency('GHS');
+                    setBillingType('');
+                  })
+                }
+                disabled={busy}
+                className={VENDOR_BTN_SECONDARY}
+              >
+                {tForm('saveAndAddAnother')}
+              </button>
             </div>
+            <button
+              type="button"
+              onClick={handlePublish}
+              disabled={busy || publishingPackage}
+              className={cn(VENDOR_BTN_PRIMARY, 'w-full sm:w-auto')}
+            >
+              {tForm('saveAndPreview')}
+            </button>
           </div>
-        )}
-      </div>
-      <VendorKycRequiredModal
-        open={isKycModalOpen}
-        onClose={() => setIsKycModalOpen(false)}
-      />
+        </>
+      )}
+
+      <VendorKycRequiredModal open={isKycModalOpen} onClose={() => setIsKycModalOpen(false)} />
     </div>
   );
 };
