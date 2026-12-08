@@ -862,7 +862,8 @@
       "requestSubmitted": "Anfrage gesendet — Warte auf Genehmigung",
       "inviteOnly": "Diese Community ist nur auf Einladung",
       "leftCommunity": "Sie haben {name} verlassen",
-      "requestCancelled": "Beitrittsanfrage storniert"
+      "requestCancelled": "Beitrittsanfrage storniert",
+      "leaveFailed": "{name} konnte nicht verlassen werden. Bitte versuche es erneut."
     },
     "badges": {
       "suspended": "Ausgesetzt",
@@ -1700,7 +1701,8 @@
     "yourCommunities": {
       "title": "Deine Communitys",
       "communities": "Communitys",
-      "empty": "Du bist noch keiner Community beigetreten."
+      "empty": "Du bist noch keiner Community beigetreten.",
+      "rowMenu": "Optionen für {name}"
     },
     "memberList": {
       "title": "Mitglieder",
@@ -2253,7 +2255,8 @@
       "commented": "Kommentiert",
       "noCommunities": "Noch keine Communities beigetreten.",
       "noPosts": "Noch keine {type} Beiträge.",
-      "socials": "Social Media"
+      "socials": "Social Media",
+      "friends": "Freunde"
     },
     "profileCompletion": {
       "title": "Profilvollständigkeit",
@@ -2343,6 +2346,19 @@
         "RATE_LIMITED_NO_TIME": "Du kannst einen Link einmal pro Tag erneut prüfen.",
         "failed": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
       }
+    },
+    "friends": {
+      "title": "Freunde",
+      "loading": "Freunde werden geladen…",
+      "loadFailedTitle": "Freunde konnten nicht geladen werden",
+      "hiddenTitle": "Freundesliste nicht sichtbar",
+      "hiddenDescription": "Nur die Freunde dieser Person können sehen, mit wem sie befreundet ist.",
+      "privateTitle": "Freundesliste ist privat",
+      "privateDescription": "Diese Person hat entschieden, ihre Freunde nicht anzuzeigen.",
+      "unavailableTitle": "Diese Freundesliste ist nicht verfügbar",
+      "empty": "Noch keine Freunde zum Anzeigen.",
+      "mutualHeading": "Gemeinsame Freunde",
+      "othersHeading": "Weitere Freunde"
     }
   },
   "settings": {
@@ -2822,7 +2838,8 @@
       "declineReason": "Grund (optional)",
       "declineReasonPlaceholder": "z. B. Nicht vorrätig",
       "orderNotFound": "Bestellung nicht gefunden",
-      "orderNotFoundDescription": "Diese Bestellung wurde möglicherweise entfernt oder der Link ist falsch."
+      "orderNotFoundDescription": "Diese Bestellung wurde möglicherweise entfernt oder der Link ist falsch.",
+      "inProgress": "In Bearbeitung"
     },
     "products": {
       "title": "Produkte",
@@ -3111,7 +3128,9 @@
         "saveFailed": "Das Auszahlungskonto konnte nicht gespeichert werden. Bitte versuche es erneut.",
         "save": "Auszahlungsmethode speichern",
         "saving": "Wird gespeichert…"
-      }
+      },
+      "approxAmount": "≈ {amount}",
+      "convertedHint": "Gehalten als {amounts}, zum heutigen Kurs in deiner Währung angezeigt"
     },
     "errors": {
       "unknown_error": "Ein unbekannter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
@@ -3155,7 +3174,10 @@
       "recentOrders": "Letzte Bestellungen",
       "seeAll": "Alle ansehen",
       "emptyTitle": "Noch keine Bestellungen",
-      "emptyDescription": "Füge ein Produkt oder eine Dienstleistung hinzu, damit Kunden bei dir bestellen können."
+      "emptyDescription": "Füge ein Produkt oder eine Dienstleistung hinzu, damit Kunden bei dir bestellen können.",
+      "approxAmount": "≈ {amount}",
+      "openOrdersCaption": "offene Bestellungen",
+      "earningsConverted": "Verdient als {amounts}, zum heutigen Kurs in deiner Währung angezeigt"
     }
   },
   "common": {
@@ -4958,7 +4980,9 @@
       "viewAndApply": "Ansehen & bewerben",
       "viewListing": "Inserat ansehen",
       "manage": "Verwalten",
-      "applicants": "{count, plural, one {# Bewerbung} other {# Bewerbungen}}"
+      "applicants": "{count, plural, one {# Bewerbung} other {# Bewerbungen}}",
+      "archived": "Archiviert",
+      "ended": "Endete am {date}"
     }
   },
   "requests": {
@@ -7563,7 +7587,8 @@
     "status": {
       "open": "Offen",
       "closingSoon": "Endet bald",
-      "closed": "Geschlossen"
+      "closed": "Geschlossen",
+      "archived": "Archiviert"
     },
     "deadline": {
       "by": "Bewerben bis {date}",

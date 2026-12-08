@@ -862,7 +862,8 @@
       "requestSubmitted": "Demande envoyée — en attente d'approbation",
       "inviteOnly": "Cette communauté est sur invitation uniquement",
       "leftCommunity": "Vous avez quitté {name}",
-      "requestCancelled": "Demande d'adhésion annulée"
+      "requestCancelled": "Demande d'adhésion annulée",
+      "leaveFailed": "Impossible de quitter {name}. Veuillez réessayer."
     },
     "badges": {
       "suspended": "Suspendu",
@@ -1700,7 +1701,8 @@
     "yourCommunities": {
       "title": "Vos communautés",
       "communities": "Communautés",
-      "empty": "Vous n'avez encore rejoint aucune communauté."
+      "empty": "Vous n'avez encore rejoint aucune communauté.",
+      "rowMenu": "Options pour {name}"
     },
     "memberList": {
       "title": "Membres",
@@ -2253,7 +2255,8 @@
       "commented": "Commenté",
       "noCommunities": "Aucune communauté rejointe pour le moment.",
       "noPosts": "Aucune publication {type} pour le moment.",
-      "socials": "Réseaux"
+      "socials": "Réseaux",
+      "friends": "Amis"
     },
     "profileCompletion": {
       "title": "Complétion du profil",
@@ -2343,6 +2346,19 @@
         "RATE_LIMITED_NO_TIME": "Vous pouvez revérifier un lien une fois par jour.",
         "failed": "Une erreur s'est produite. Veuillez réessayer."
       }
+    },
+    "friends": {
+      "title": "Amis",
+      "loading": "Chargement des amis…",
+      "loadFailedTitle": "Impossible de charger les amis",
+      "hiddenTitle": "Liste d'amis non visible",
+      "hiddenDescription": "Seuls les amis de cette personne peuvent voir qui sont ses amis.",
+      "privateTitle": "La liste d'amis est privée",
+      "privateDescription": "Cette personne a choisi de ne pas afficher ses amis.",
+      "unavailableTitle": "Cette liste d'amis n'est pas disponible",
+      "empty": "Aucun ami à afficher pour le moment.",
+      "mutualHeading": "Amis en commun",
+      "othersHeading": "Autres amis"
     }
   },
   "settings": {
@@ -2822,7 +2838,8 @@
       "declineReason": "Motif (facultatif)",
       "declineReasonPlaceholder": "p. ex. Rupture de stock",
       "orderNotFound": "Commande introuvable",
-      "orderNotFoundDescription": "Cette commande a peut-être été supprimée, ou le lien est incorrect."
+      "orderNotFoundDescription": "Cette commande a peut-être été supprimée, ou le lien est incorrect.",
+      "inProgress": "En cours"
     },
     "products": {
       "title": "Produits",
@@ -3111,7 +3128,9 @@
         "saveFailed": "Nous n'avons pas pu enregistrer ce compte de versement. Veuillez réessayer.",
         "save": "Enregistrer le mode de versement",
         "saving": "Enregistrement…"
-      }
+      },
+      "approxAmount": "≈ {amount}",
+      "convertedHint": "Détenu en {amounts}, affiché dans votre devise au taux du jour"
     },
     "errors": {
       "unknown_error": "Une erreur inconnue s'est produite. Veuillez réessayer.",
@@ -3155,7 +3174,10 @@
       "recentOrders": "Commandes récentes",
       "seeAll": "Tout voir",
       "emptyTitle": "Aucune commande pour l'instant",
-      "emptyDescription": "Ajoutez un produit ou un service pour que les clients puissent commander chez vous."
+      "emptyDescription": "Ajoutez un produit ou un service pour que les clients puissent commander chez vous.",
+      "approxAmount": "≈ {amount}",
+      "openOrdersCaption": "commandes ouvertes",
+      "earningsConverted": "Gagné en {amounts}, affiché dans votre devise au taux du jour"
     }
   },
   "common": {
@@ -4958,7 +4980,9 @@
       "viewAndApply": "Voir et postuler",
       "viewListing": "Voir l'offre",
       "manage": "Gérer",
-      "applicants": "{count, plural, one {# candidature} other {# candidatures}}"
+      "applicants": "{count, plural, one {# candidature} other {# candidatures}}",
+      "archived": "Archivée",
+      "ended": "Terminée le {date}"
     }
   },
   "requests": {
@@ -7563,7 +7587,8 @@
     "status": {
       "open": "Ouvert",
       "closingSoon": "Bientôt clos",
-      "closed": "Clos"
+      "closed": "Clos",
+      "archived": "Archivé"
     },
     "deadline": {
       "by": "Postulez avant le {date}",

@@ -865,7 +865,8 @@
       "requestSubmitted": "Verzoek ingediend — in afwachting van goedkeuring",
       "inviteOnly": "Deze gemeenschap is alleen op uitnodiging",
       "leftCommunity": "U heeft {name} verlaten",
-      "requestCancelled": "Lidmaatschapsverzoek geannuleerd"
+      "requestCancelled": "Lidmaatschapsverzoek geannuleerd",
+      "leaveFailed": "We konden {name} niet verlaten. Probeer het opnieuw."
     },
     "badges": {
       "suspended": "Geschorst",
@@ -1700,7 +1701,8 @@
     "yourCommunities": {
       "title": "Jouw gemeenschappen",
       "communities": "Gemeenschappen",
-      "empty": "Je bent nog geen lid van een gemeenschap."
+      "empty": "Je bent nog geen lid van een gemeenschap.",
+      "rowMenu": "Opties voor {name}"
     },
     "memberList": {
       "title": "Leden",
@@ -2253,7 +2255,8 @@
       "commented": "Gereageerd",
       "noCommunities": "Nog geen gemeenschappen deelgenomen.",
       "noPosts": "Nog geen {type} berichten.",
-      "socials": "Socials"
+      "socials": "Socials",
+      "friends": "Vrienden"
     },
     "profileCompletion": {
       "title": "Profielafronding",
@@ -2343,6 +2346,19 @@
         "RATE_LIMITED_NO_TIME": "Je kunt een link één keer per dag opnieuw controleren.",
         "failed": "Er ging iets mis. Probeer het opnieuw."
       }
+    },
+    "friends": {
+      "title": "Vrienden",
+      "loading": "Vrienden laden…",
+      "loadFailedTitle": "Vrienden konden niet worden geladen",
+      "hiddenTitle": "Vriendenlijst niet zichtbaar",
+      "hiddenDescription": "Alleen de vrienden van deze persoon kunnen zien met wie diegene bevriend is.",
+      "privateTitle": "Vriendenlijst is privé",
+      "privateDescription": "Deze persoon heeft ervoor gekozen de eigen vrienden niet te tonen.",
+      "unavailableTitle": "Deze vriendenlijst is niet beschikbaar",
+      "empty": "Nog geen vrienden om te tonen.",
+      "mutualHeading": "Gemeenschappelijke vrienden",
+      "othersHeading": "Andere vrienden"
     }
   },
   "common": {
@@ -3129,7 +3145,8 @@
       "declineReason": "Reden (optioneel)",
       "declineReasonPlaceholder": "bijv. Niet op voorraad",
       "orderNotFound": "Bestelling niet gevonden",
-      "orderNotFoundDescription": "Deze bestelling is mogelijk verwijderd, of de link klopt niet."
+      "orderNotFoundDescription": "Deze bestelling is mogelijk verwijderd, of de link klopt niet.",
+      "inProgress": "In behandeling"
     },
     "products": {
       "title": "Producten",
@@ -3418,7 +3435,9 @@
         "saveFailed": "We konden deze uitbetalingsrekening niet opslaan. Probeer het opnieuw.",
         "save": "Uitbetalingsmethode opslaan",
         "saving": "Opslaan…"
-      }
+      },
+      "approxAmount": "≈ {amount}",
+      "convertedHint": "Aangehouden als {amounts}, getoond in je valuta tegen de koers van vandaag"
     },
     "errors": {
       "unknown_error": "Er is een onbekende fout opgetreden. Probeer het opnieuw.",
@@ -3462,7 +3481,10 @@
       "recentOrders": "Recente bestellingen",
       "seeAll": "Alles bekijken",
       "emptyTitle": "Nog geen bestellingen",
-      "emptyDescription": "Voeg een product of dienst toe zodat klanten bij je kunnen bestellen."
+      "emptyDescription": "Voeg een product of dienst toe zodat klanten bij je kunnen bestellen.",
+      "approxAmount": "≈ {amount}",
+      "openOrdersCaption": "openstaande bestellingen",
+      "earningsConverted": "Verdiend als {amounts}, getoond in je valuta tegen de koers van vandaag"
     }
   },
   "search": {
@@ -4958,7 +4980,9 @@
       "viewAndApply": "Bekijken en solliciteren",
       "viewListing": "Vacature bekijken",
       "manage": "Beheren",
-      "applicants": "{count, plural, one {# sollicitatie} other {# sollicitaties}}"
+      "applicants": "{count, plural, one {# sollicitatie} other {# sollicitaties}}",
+      "archived": "Gearchiveerd",
+      "ended": "Verlopen op {date}"
     }
   },
   "requests": {
@@ -7563,7 +7587,8 @@
     "status": {
       "open": "Open",
       "closingSoon": "Sluit binnenkort",
-      "closed": "Gesloten"
+      "closed": "Gesloten",
+      "archived": "Gearchiveerd"
     },
     "deadline": {
       "by": "Reageer vóór {date}",

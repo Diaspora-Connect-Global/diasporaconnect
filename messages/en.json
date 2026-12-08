@@ -865,7 +865,8 @@
       "requestSubmitted": "Request submitted — pending approval",
       "inviteOnly": "This community is invite only",
       "leftCommunity": "You left {name}",
-      "requestCancelled": "Join request cancelled"
+      "requestCancelled": "Join request cancelled",
+      "leaveFailed": "We couldn't leave {name}. Please try again."
     },
     "badges": {
       "suspended": "Suspended",
@@ -1700,7 +1701,8 @@
     "yourCommunities": {
       "title": "Your communities",
       "communities": "Communities",
-      "empty": "You haven't joined any communities yet."
+      "empty": "You haven't joined any communities yet.",
+      "rowMenu": "Options for {name}"
     },
     "memberList": {
       "title": "Members",
@@ -2253,7 +2255,8 @@
       "commented": "Commented",
       "noCommunities": "No communities joined yet.",
       "noPosts": "No {type} posts yet.",
-      "socials": "Socials"
+      "socials": "Socials",
+      "friends": "Friends"
     },
     "profileCompletion": {
       "title": "Profile completion",
@@ -2343,6 +2346,19 @@
         "RATE_LIMITED_NO_TIME": "You can re-check a link once a day.",
         "failed": "Something went wrong. Please try again."
       }
+    },
+    "friends": {
+      "title": "Friends",
+      "loading": "Loading friends…",
+      "loadFailedTitle": "Couldn't load friends",
+      "hiddenTitle": "Friends list not visible",
+      "hiddenDescription": "Only this person's friends can see who they're friends with.",
+      "privateTitle": "Friends list is private",
+      "privateDescription": "This person has chosen not to show their friends.",
+      "unavailableTitle": "This friends list isn't available",
+      "empty": "No friends to show yet.",
+      "mutualHeading": "Mutual friends",
+      "othersHeading": "Other friends"
     }
   },
   "common": {
@@ -3129,7 +3145,8 @@
       "declineReason": "Reason (optional)",
       "declineReasonPlaceholder": "e.g. Out of stock",
       "orderNotFound": "Order not found",
-      "orderNotFoundDescription": "This order may have been removed, or the link is wrong."
+      "orderNotFoundDescription": "This order may have been removed, or the link is wrong.",
+      "inProgress": "In progress"
     },
     "products": {
       "title": "Products",
@@ -3418,7 +3435,9 @@
         "saveFailed": "We couldn't save this payout account. Please try again.",
         "save": "Save payout method",
         "saving": "Saving…"
-      }
+      },
+      "approxAmount": "≈ {amount}",
+      "convertedHint": "Held as {amounts}, shown in your currency at today's rate"
     },
     "errors": {
       "unknown_error": "An unknown error occurred. Please try again.",
@@ -3462,7 +3481,10 @@
       "recentOrders": "Recent orders",
       "seeAll": "See all",
       "emptyTitle": "No orders yet",
-      "emptyDescription": "Add a product or service so customers can start ordering from you."
+      "emptyDescription": "Add a product or service so customers can start ordering from you.",
+      "approxAmount": "≈ {amount}",
+      "openOrdersCaption": "open orders",
+      "earningsConverted": "Earned as {amounts}, shown in your currency at today's rate"
     }
   },
   "search": {
@@ -4968,7 +4990,9 @@
       "viewAndApply": "View & apply",
       "viewListing": "View listing",
       "manage": "Manage",
-      "applicants": "{count, plural, one {# applicant} other {# applicants}}"
+      "applicants": "{count, plural, one {# applicant} other {# applicants}}",
+      "archived": "Archived",
+      "ended": "Ended {date}"
     }
   },
   "events": {
@@ -7563,7 +7587,8 @@
     "status": {
       "open": "Open",
       "closingSoon": "Closing soon",
-      "closed": "Closed"
+      "closed": "Closed",
+      "archived": "Archived"
     },
     "deadline": {
       "by": "Apply by {date}",

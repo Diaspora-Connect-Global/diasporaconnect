@@ -862,7 +862,8 @@
       "requestSubmitted": "Richiesta inviata — in attesa di approvazione",
       "inviteOnly": "Questa community è solo su invito",
       "leftCommunity": "Hai lasciato {name}",
-      "requestCancelled": "Richiesta di adesione annullata"
+      "requestCancelled": "Richiesta di adesione annullata",
+      "leaveFailed": "Non è stato possibile lasciare {name}. Riprova."
     },
     "badges": {
       "suspended": "Sospeso",
@@ -1700,7 +1701,8 @@
     "yourCommunities": {
       "title": "Le tue community",
       "communities": "Community",
-      "empty": "Non sei ancora entrato in nessuna community."
+      "empty": "Non sei ancora entrato in nessuna community.",
+      "rowMenu": "Opzioni per {name}"
     },
     "memberList": {
       "title": "Membri",
@@ -2253,7 +2255,8 @@
       "commented": "Commentato",
       "noCommunities": "Nessuna community ancora.",
       "noPosts": "Nessun post {type} ancora.",
-      "socials": "Social"
+      "socials": "Social",
+      "friends": "Amici"
     },
     "profileCompletion": {
       "title": "Completamento profilo",
@@ -2343,6 +2346,19 @@
         "RATE_LIMITED_NO_TIME": "Puoi ricontrollare un link una volta al giorno.",
         "failed": "Qualcosa è andato storto. Riprova."
       }
+    },
+    "friends": {
+      "title": "Amici",
+      "loading": "Caricamento degli amici…",
+      "loadFailedTitle": "Impossibile caricare gli amici",
+      "hiddenTitle": "Elenco amici non visibile",
+      "hiddenDescription": "Solo gli amici di questa persona possono vedere chi sono i suoi amici.",
+      "privateTitle": "L'elenco amici è privato",
+      "privateDescription": "Questa persona ha scelto di non mostrare i propri amici.",
+      "unavailableTitle": "Questo elenco amici non è disponibile",
+      "empty": "Ancora nessun amico da mostrare.",
+      "mutualHeading": "Amici in comune",
+      "othersHeading": "Altri amici"
     }
   },
   "settings": {
@@ -2822,7 +2838,8 @@
       "declineReason": "Motivo (facoltativo)",
       "declineReasonPlaceholder": "es. Esaurito",
       "orderNotFound": "Ordine non trovato",
-      "orderNotFoundDescription": "Questo ordine potrebbe essere stato rimosso, oppure il link non è corretto."
+      "orderNotFoundDescription": "Questo ordine potrebbe essere stato rimosso, oppure il link non è corretto.",
+      "inProgress": "In corso"
     },
     "products": {
       "title": "Prodotti",
@@ -3111,7 +3128,9 @@
         "saveFailed": "Non siamo riusciti a salvare questo conto di accredito. Riprova.",
         "save": "Salva metodo di pagamento",
         "saving": "Salvataggio…"
-      }
+      },
+      "approxAmount": "≈ {amount}",
+      "convertedHint": "Detenuto in {amounts}, mostrato nella tua valuta al cambio di oggi"
     },
     "errors": {
       "unknown_error": "Si è verificato un errore sconosciuto. Riprova.",
@@ -3155,7 +3174,10 @@
       "recentOrders": "Ordini recenti",
       "seeAll": "Vedi tutto",
       "emptyTitle": "Ancora nessun ordine",
-      "emptyDescription": "Aggiungi un prodotto o un servizio perché i clienti possano ordinare da te."
+      "emptyDescription": "Aggiungi un prodotto o un servizio perché i clienti possano ordinare da te.",
+      "approxAmount": "≈ {amount}",
+      "openOrdersCaption": "ordini aperti",
+      "earningsConverted": "Guadagnato in {amounts}, mostrato nella tua valuta al cambio di oggi"
     }
   },
   "common": {
@@ -4958,7 +4980,9 @@
       "viewAndApply": "Vedi e candidati",
       "viewListing": "Vedi l'offerta",
       "manage": "Gestisci",
-      "applicants": "{count, plural, one {# candidatura} other {# candidature}}"
+      "applicants": "{count, plural, one {# candidatura} other {# candidature}}",
+      "archived": "Archiviata",
+      "ended": "Scaduta il {date}"
     }
   },
   "requests": {
@@ -7563,7 +7587,8 @@
     "status": {
       "open": "Aperta",
       "closingSoon": "In scadenza",
-      "closed": "Chiusa"
+      "closed": "Chiusa",
+      "archived": "Archiviata"
     },
     "deadline": {
       "by": "Candidati entro il {date}",
