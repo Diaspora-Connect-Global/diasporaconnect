@@ -9,6 +9,7 @@ import type { EmbassyProfile } from './embassyData';
 import type { EmbassyViewProps } from './types';
 import { toCdnUrl } from '@/lib/cdn';
 import { ExpandableText } from './ExpandableText';
+import { VerifiedBadge } from '@/components/custom/VerifiedBadge';
 
 interface EmbassyHeaderProps {
   community: EmbassyViewProps['community'];
@@ -99,6 +100,7 @@ export function EmbassyHeader({ community, profile, membership }: EmbassyHeaderP
               <div className="min-w-0 pt-1">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <h1 className="heading-xsmall line-clamp-2 min-w-0 break-words text-gray-900">{community.name}</h1>
+                  {community.isVerified && <VerifiedBadge />}
                   {profile.isOfficial && (
                     <BadgeCheck
                       className="size-5 flex-shrink-0 fill-blue-600 text-white"

@@ -4,12 +4,14 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { RailCard } from '@/components/redesign/RailCard';
 import { useImageFallback } from '@/components/ui/ImageWithFallback';
+import { VerifiedBadge } from '@/components/custom/VerifiedBadge';
 
 export interface JoinableCommunity {
   id: string;
   name: string;
   avatarUrl?: string | null;
   memberCount?: number | null;
+  isVerified?: boolean | null;
 }
 
 const MAX_SHOWN = 5;
@@ -48,7 +50,10 @@ export function CommunitiesToJoin({
               <Link href={`/community/${encodeURIComponent(c.id)}`} prefetch={false} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand">
                 <CommunityAvatar src={c.avatarUrl} />
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-text-primary">{c.name}</span>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className="min-w-0 truncate text-sm font-semibold text-text-primary">{c.name}</span>
+                    {c.isVerified && <VerifiedBadge iconOnly />}
+                  </span>
                   {members > 0 && (
                     <span className="block truncate text-xs text-text-secondary">
                       {members === 1 ? tJoinModal('membersOne') : tJoinModal('membersOther', { count: members })}

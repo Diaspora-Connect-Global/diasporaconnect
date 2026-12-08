@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { AccessBadges } from './AccessBadges';
 import type { AccessProfile } from '@/types/membership';
+import { VerifiedBadge } from '@/components/custom/VerifiedBadge';
 
 interface JoinAssociationCardProps {
   title: string;
@@ -18,6 +19,7 @@ interface JoinAssociationCardProps {
   profileImage: string;
   profileName: string;
   access?: AccessProfile;
+  verified?: boolean;
 }
 
 export default function JoinAssociationCard({
@@ -29,6 +31,7 @@ export default function JoinAssociationCard({
   profileImage,
   profileName,
   access,
+  verified = false,
 }: JoinAssociationCardProps) {
   const t = useTranslations('community');
 
@@ -49,6 +52,7 @@ export default function JoinAssociationCard({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1 sm:gap-2">
               <h3 className="label-large text-text-primary text-sm sm:text-base truncate">{title}</h3>
+              {verified && <VerifiedBadge iconOnly />}
             </div>
             <p className="body-small text-text-secondary text-xs sm:text-sm flex flex-start">
               {members ? `${members.toLocaleString()} ${t('members')}` : t('noMembers')}

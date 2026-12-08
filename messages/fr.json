@@ -433,7 +433,8 @@
     "terms": "Conditions",
     "privacyPolicy": "Politique de confidentialité",
     "contact": "Contactez-nous",
-    "and": "et"
+    "and": "et",
+    "startOrganisation": "Créer une communauté ou une association"
   },
   "passwordReset": {
     "confirmVerification": {
@@ -1917,7 +1918,8 @@
         "liked": "Commentaire aimé"
       },
       "community": {
-        "mentioned": "Communauté mentionnée"
+        "mentioned": "Communauté mentionnée",
+        "announcement": "Annonce"
       },
       "digest": {
         "whats_new": "Quoi de neuf"
@@ -2065,7 +2067,9 @@
       "associations": "Aucune notification d'association pour le moment",
       "communities": "Aucune notification de communauté pour le moment"
     },
-    "newNotifications": "{count, plural, =1 {1 nouvelle notification} other {# nouvelles notifications}} — appuyez pour actualiser"
+    "newNotifications": "{count, plural, =1 {1 nouvelle notification} other {# nouvelles notifications}} — appuyez pour actualiser",
+    "showMore": "Afficher plus",
+    "showLess": "Afficher moins"
   },
   "privacy": {
     "public": "Public",
@@ -7979,6 +7983,261 @@
       "ticket": "Billet",
       "quantity": "Quantité",
       "registered": "Inscrit le"
+    }
+  },
+  "orgApply": {
+    "verified": {
+      "label": "Vérifié",
+      "tooltip": "L’équipe DiaspoPlug a vérifié les documents de cette organisation."
+    },
+    "cta": {
+      "title": "Vous dirigez une communauté ou une association ?",
+      "body": "Déposez une demande pour accueillir votre groupe sur DiaspoPlug. Cela prend quelques minutes et l’équipe examine chaque demande.",
+      "button": "Créer une communauté ou une association"
+    },
+    "kind": {
+      "COMMUNITY": {
+        "label": "Communauté",
+        "hint": "Des personnes réunies par un lieu, un intérêt, une foi, une profession ou une origine commune."
+      },
+      "ASSOCIATION": {
+        "label": "Association",
+        "hint": "Une structure formellement organisée, comme une association à but non lucratif déclarée, un club ou un organisme professionnel."
+      }
+    },
+    "fields": {
+      "kind": "Que souhaitez-vous créer ?",
+      "name": "Nom",
+      "country": "Pays",
+      "countryPlaceholder": "Choisir un pays",
+      "city": "Ville (facultatif)",
+      "description": "Description",
+      "publicLink": "Lien public (facultatif)",
+      "contactName": "Votre nom",
+      "contactRole": "Votre rôle",
+      "contactEmail": "E-mail de contact",
+      "contactPhone": "Téléphone (facultatif)",
+      "requestVerifiedBadge": "Je souhaite le badge Vérifié"
+    },
+    "hints": {
+      "name": "De {min} à {max} caractères. Le nom ne doit pas déjà être pris.",
+      "description": "À qui cela s’adresse et ce que cela fait. De {min} à {max} caractères, 2 liens au maximum.",
+      "publicLink": "Un site web ou une page de réseau social qui montre que votre groupe existe. Il doit commencer par https://",
+      "contactRole": "Par exemple fondateur, président ou secrétaire.",
+      "contactPhone": "Format international, par exemple +233201234567.",
+      "requestVerifiedBadge": "Facultatif. Après l’envoi de votre demande, vous pourrez téléverser jusqu’à 3 documents, comme un certificat d’enregistrement, pour que l’équipe vérifie votre organisation.",
+      "accountEmail": "Nous vous contacterons à cette adresse. C’est l’e-mail de votre compte."
+    },
+    "counter": "{count} / {max}",
+    "validation": {
+      "required": "Ce champ est obligatoire.",
+      "tooShort": "Veuillez saisir au moins {min} caractères.",
+      "tooLong": "Veuillez utiliser {max} caractères au maximum.",
+      "invalidUrl": "Veuillez saisir une seule adresse web commençant par https://",
+      "invalidPhone": "Veuillez utiliser le format international, par exemple +233201234567.",
+      "tooManyUrls": "Veuillez inclure {max} liens au maximum dans la description.",
+      "privacyRequired": "Veuillez confirmer que vous avez lu l’avis de confidentialité."
+    },
+    "errors": {
+      "notEnabled": "Les demandes ouvrent bientôt. Revenez dans quelques instants.",
+      "nameTaken": "Une organisation ou une demande portant ce nom existe déjà. Veuillez choisir un autre nom.",
+      "openApplicationExists": "Vous avez déjà une demande en cours. Terminez-la ou retirez-la avant d’en commencer une autre.",
+      "emailNotAllowed": "Cette adresse e-mail ne peut pas être utilisée. Veuillez utiliser une autre adresse e-mail permanente.",
+      "cannotAccept": "Nous ne pouvons pas accepter cette demande.",
+      "rateLimited": "Trop de tentatives. Veuillez patienter un moment puis réessayer.",
+      "invalidFormToken": "Le formulaire a expiré. Veuillez réessayer.",
+      "alreadyDecided": "Une décision a déjà été prise sur cette demande, elle ne peut donc plus être modifiée.",
+      "validationFailed": "Certaines informations n’ont pas été acceptées. Veuillez vérifier le formulaire et réessayer.",
+      "documentLimit": "Vous pouvez téléverser jusqu’à 3 documents.",
+      "notFound": "Nous n’avons pas trouvé cette demande.",
+      "generic": "Une erreur s’est produite. Veuillez réessayer.",
+      "unauthenticated": "Veuillez vous connecter pour continuer.",
+      "accountEmailNotVerified": "Veuillez d’abord vérifier l’adresse e-mail de votre compte, puis déposer à nouveau votre demande.",
+      "verifyEmailLink": "Aller aux paramètres"
+    },
+    "form": {
+      "title": "Créer une communauté ou une association",
+      "intro": "Parlez-nous de votre groupe. Un membre de l’équipe DiaspoPlug examine chaque demande. Vous compléterez votre profil (logo, description, paramètres) après l’approbation.",
+      "fixErrors": "Veuillez corriger les champs signalés et réessayer.",
+      "submit": "Envoyer la demande",
+      "preparing": "Préparation…",
+      "sending": "Envoi…",
+      "preparingHint": "Une courte vérification de sécurité est en cours. Votre demande sera envoyée dans un instant."
+    },
+    "privacy": {
+      "title": "Comment nous utilisons vos informations",
+      "body": "Nous utilisons ce que vous saisissez ici uniquement pour examiner votre demande et vous contacter à ce sujet, à l’e-mail de votre compte. L’équipe d’examen de DiaspoPlug peut le consulter. Si vous demandez le badge Vérifié, les documents téléversés sont conservés de façon privée et servent uniquement à cette vérification. Les demandes rejetées ou retirées sont supprimées après 6 mois. Vous pouvez retirer et supprimer votre demande à tout moment depuis sa page de suivi.",
+      "accept": "J’ai lu cet avis et la <link>Politique de confidentialité</link>."
+    },
+    "status": {
+      "loading": "Chargement de votre demande…",
+      "reference": "Référence {reference}",
+      "SUBMITTED": {
+        "label": "Envoyée",
+        "hint": "Nous avons bien reçu votre demande. Un membre de l’équipe commencera bientôt l’examen."
+      },
+      "UNDER_REVIEW": {
+        "label": "En cours d’examen",
+        "hint": "L’équipe examine votre demande. Nous vous écrirons dès qu’une décision sera prise."
+      },
+      "CHANGES_REQUESTED": {
+        "label": "Modifications demandées",
+        "hint": "L’équipe demande quelques modifications. Mettez votre demande à jour et renvoyez-la."
+      },
+      "APPROVED": {
+        "label": "Approuvée",
+        "hint": "Votre demande a été approuvée et votre page est en ligne."
+      },
+      "REJECTED": {
+        "label": "Non approuvée",
+        "hint": "L’équipe n’a pas pu approuver cette demande. Vous pouvez en déposer une nouvelle."
+      },
+      "WITHDRAWN": {
+        "label": "Retirée",
+        "hint": "Vous avez retiré cette demande."
+      },
+      "SPAM": {
+        "label": "Non acceptée",
+        "hint": "Nous ne pouvons pas accepter cette demande."
+      }
+    },
+    "timeline": {
+      "label": "Avancement de la demande",
+      "done": "terminé",
+      "current": "étape en cours",
+      "pending": "pas encore",
+      "changes": "Modifications demandées",
+      "rejected": "Non approuvée",
+      "SUBMITTED": "Envoyée",
+      "UNDER_REVIEW": "En cours d’examen",
+      "APPROVED": "Décision"
+    },
+    "note": {
+      "changesTitle": "Ce que l’équipe demande",
+      "rejectedTitle": "Motif de l’équipe"
+    },
+    "approved": {
+      "openCommunity": "Ouvrir votre communauté",
+      "openAssociation": "Ouvrir votre association",
+      "adminEmail": "Vous recevrez un e-mail distinct pour configurer l’accès à la console d’administration."
+    },
+    "summary": {
+      "title": "Votre demande",
+      "submitted": "Envoyée le",
+      "decided": "Décision le",
+      "badge": "Badge Vérifié",
+      "badgeGranted": "Accordé",
+      "badgeRequested": "Demandé",
+      "badgeNo": "Non demandé",
+      "opensNewTab": "(s’ouvre dans un nouvel onglet)"
+    },
+    "edit": {
+      "open": "Modifier et renvoyer",
+      "title": "Modifier votre demande",
+      "submit": "Renvoyer la demande",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler"
+    },
+    "withdraw": {
+      "title": "Retirer la demande",
+      "intro": "Vous avez changé d’avis ? Vous pouvez retirer la demande à tout moment.",
+      "open": "Retirer la demande",
+      "confirm": "Retirer cette demande ? L’équipe cessera de l’examiner.",
+      "deleteData": "Supprimer aussi mes données de demande maintenant",
+      "submit": "Oui, retirer",
+      "working": "Retrait en cours…",
+      "keep": "Garder la demande"
+    },
+    "documents": {
+      "title": "Documents pour le badge Vérifié",
+      "intro": "Téléversez jusqu’à {max} documents, par exemple un certificat d’enregistrement, vos statuts ou une lettre officielle. Seule l’équipe d’examen peut les voir.",
+      "typeLabel": "Type de document",
+      "types": {
+        "REGISTRATION_CERTIFICATE": "Certificat d’enregistrement",
+        "CONSTITUTION": "Statuts",
+        "OFFICIAL_LETTER": "Lettre officielle",
+        "OTHER": "Autre"
+      },
+      "fileLabel": "Fichier",
+      "fileHint": "PDF, JPEG ou PNG, jusqu’à {mb} Mo.",
+      "upload": "Téléverser le document",
+      "uploading": "Téléversement…",
+      "limitReached": "Vous avez téléversé le maximum de {max} documents. Supprimez-en un pour en ajouter un autre.",
+      "removeNamed": "Supprimer {name}",
+      "errors": {
+        "noFile": "Veuillez d’abord choisir un fichier.",
+        "limit": "Vous pouvez téléverser jusqu’à 3 documents.",
+        "type": "Seuls les fichiers PDF, JPEG ou PNG sont acceptés.",
+        "tooBig": "Ce fichier dépasse 10 Mo.",
+        "empty": "Ce fichier est vide.",
+        "transfer": "Le téléversement n’a pas abouti. Veuillez réessayer."
+      },
+      "notices": {
+        "uploaded": "Document téléversé.",
+        "removed": "Document supprimé."
+      }
+    },
+    "gone": {
+      "title": "Demande retirée",
+      "deleted": "Votre demande et les informations fournies ont été supprimées.",
+      "applyAgain": "Déposer une nouvelle demande"
+    },
+    "unavailable": {
+      "title": "Nous ne pouvons pas afficher cette demande",
+      "body": "Nous n’avons pas trouvé cette demande sur votre compte. Vérifiez le lien ou choisissez l’une de vos demandes ci-dessous.",
+      "cta": "Déposer une demande"
+    },
+    "none": {
+      "title": "Vos demandes",
+      "body": "Choisissez l’une de vos demandes ci-dessous ou déposez-en une nouvelle.",
+      "cta": "Déposer une demande"
+    },
+    "mine": {
+      "title": "Mes demandes",
+      "empty": "Vous n’avez pas encore déposé de demande.",
+      "noOthers": "Vous n’avez pas d’autre demande.",
+      "view": "Voir la demande",
+      "startAnother": "Déposer une autre demande"
+    },
+    "signIn": {
+      "title": "Pour déposer une demande, connectez-vous ou créez d’abord un compte",
+      "body": "Un compte nous permet de vous contacter au sujet de votre demande et la garde privée. Cela prend une minute et vous reviendrez directement ici.",
+      "signIn": "Se connecter",
+      "signUp": "Créer un compte"
+    },
+    "intro": {
+      "eyebrow": "Pour les organisateurs",
+      "title": "Créer une communauté ou une association",
+      "lede": "Donnez une place à votre groupe sur DiaspoPlug. Les gens trouvent votre page et la rejoignent, et vous partagez des publications et des événements avec vos membres.",
+      "createAccount": "Créer un compte",
+      "signIn": "Se connecter",
+      "comeBack": "Il faut un compte pour déposer une demande. Après la connexion ou la création du compte, vous revenez directement ici.",
+      "kindsTitle": "Laquelle correspond à votre groupe ?",
+      "kindsNote": "Vous en choisissez une dans le formulaire.",
+      "stepsTitle": "Comment ça marche",
+      "steps": {
+        "account": {
+          "title": "Connectez-vous ou créez un compte",
+          "body": "Il nous sert à vous contacter. Seuls vous et l’équipe d’examen voyez votre demande."
+        },
+        "apply": {
+          "title": "Parlez-nous de votre groupe",
+          "body": "Remplissez un court formulaire. Cela prend quelques minutes."
+        },
+        "review": {
+          "title": "Nous l’examinons",
+          "body": "Un membre de l’équipe DiaspoPlug examine chaque demande et vous envoie la décision par e-mail. Après l’approbation, vous ajoutez votre logo et complétez votre page."
+        }
+      },
+      "needTitle": "Préparez ces éléments",
+      "need": {
+        "basics": "Le nom et le pays de votre groupe",
+        "description": "Une courte description : à qui il s’adresse et ce qu’il fait",
+        "role": "Votre nom et votre rôle dans le groupe, par exemple fondateur ou président",
+        "optional": "Facultatif : un site web ou une page sur un réseau social, un numéro de téléphone et des documents pour le badge Vérifié, comme un certificat d’enregistrement"
+      },
+      "readyTitle": "Prêt à déposer votre demande ?",
+      "readyBody": "Connectez-vous ou créez un compte pour ouvrir le formulaire de demande."
     }
   }
 }

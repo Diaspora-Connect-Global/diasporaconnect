@@ -433,7 +433,8 @@
     "terms": "Terms",
     "privacyPolicy": "Privacy Policy",
     "contact": "Contact us",
-    "and": "and"
+    "and": "and",
+    "startOrganisation": "Start a community or association"
   },
   "passwordReset": {
     "step3": {
@@ -1917,7 +1918,8 @@
         "liked": "Comment liked"
       },
       "community": {
-        "mentioned": "Community mentioned"
+        "mentioned": "Community mentioned",
+        "announcement": "Announcement"
       },
       "digest": {
         "whats_new": "What's new"
@@ -2065,7 +2067,9 @@
       "associations": "No association notifications at the moment",
       "communities": "No community notifications at the moment"
     },
-    "newNotifications": "{count, plural, =1 {1 new notification} other {# new notifications}} — tap to refresh"
+    "newNotifications": "{count, plural, =1 {1 new notification} other {# new notifications}} — tap to refresh",
+    "showMore": "Show more",
+    "showLess": "Show less"
   },
   "privacy": {
     "public": "Public",
@@ -7979,6 +7983,261 @@
       "ticket": "Ticket",
       "quantity": "Quantity",
       "registered": "Registered on"
+    }
+  },
+  "orgApply": {
+    "verified": {
+      "label": "Verified",
+      "tooltip": "The DiaspoPlug team has checked this organisation's documents."
+    },
+    "cta": {
+      "title": "Run a community or association?",
+      "body": "Apply to bring your group onto DiaspoPlug. It takes a few minutes and the team reviews every application.",
+      "button": "Start a community or association"
+    },
+    "kind": {
+      "COMMUNITY": {
+        "label": "Community",
+        "hint": "People connected by a place, interest, faith, profession or shared background."
+      },
+      "ASSOCIATION": {
+        "label": "Association",
+        "hint": "A formally organised body, such as a registered non-profit, club or professional body."
+      }
+    },
+    "fields": {
+      "kind": "What are you applying for?",
+      "name": "Name",
+      "country": "Country",
+      "countryPlaceholder": "Select a country",
+      "city": "City (optional)",
+      "description": "Description",
+      "publicLink": "Public link (optional)",
+      "contactName": "Your name",
+      "contactRole": "Your role",
+      "contactEmail": "Contact email",
+      "contactPhone": "Phone (optional)",
+      "requestVerifiedBadge": "I'd like the Verified badge"
+    },
+    "hints": {
+      "name": "{min} to {max} characters. It must not already be taken.",
+      "description": "Who it serves and what it does. {min} to {max} characters, at most 2 links.",
+      "publicLink": "A website or social page that shows your group exists. It must start with https://",
+      "contactRole": "For example founder, chair or secretary.",
+      "contactPhone": "International format, for example +233201234567.",
+      "requestVerifiedBadge": "Optional. After you apply you can upload up to 3 documents, such as a registration certificate, so the team can verify your organisation.",
+      "accountEmail": "We'll contact you at this address. It is the email of your account."
+    },
+    "counter": "{count} / {max}",
+    "validation": {
+      "required": "This field is required.",
+      "tooShort": "Please enter at least {min} characters.",
+      "tooLong": "Please use at most {max} characters.",
+      "invalidUrl": "Please enter one web address that starts with https://",
+      "invalidPhone": "Please use the international format, for example +233201234567.",
+      "tooManyUrls": "Please include at most {max} links in the description.",
+      "privacyRequired": "Please confirm that you have read the privacy notice."
+    },
+    "errors": {
+      "notEnabled": "Applications open soon. Please check back shortly.",
+      "nameTaken": "An organisation or application with this name already exists. Please choose another name.",
+      "openApplicationExists": "You already have an open application. Finish or withdraw it before starting another.",
+      "emailNotAllowed": "This email address cannot be used. Please use a different, permanent email address.",
+      "cannotAccept": "We can't accept this application.",
+      "rateLimited": "Too many attempts. Please wait a while and try again.",
+      "invalidFormToken": "The form expired. Please try again.",
+      "alreadyDecided": "This application has already been decided, so it can't be changed.",
+      "validationFailed": "Some details were not accepted. Please check the form and try again.",
+      "documentLimit": "You can upload up to 3 documents.",
+      "notFound": "We couldn't find this application.",
+      "generic": "Something went wrong. Please try again.",
+      "unauthenticated": "Please sign in to continue.",
+      "accountEmailNotVerified": "Please verify your account email address first, then apply again.",
+      "verifyEmailLink": "Go to settings"
+    },
+    "form": {
+      "title": "Start a community or association",
+      "intro": "Tell us about your group. A DiaspoPlug team member reviews every application. You can finish your profile (logo, description, settings) after approval.",
+      "fixErrors": "Please fix the highlighted fields and try again.",
+      "submit": "Submit application",
+      "preparing": "Getting ready…",
+      "sending": "Sending…",
+      "preparingHint": "A short security check is running. Your application will be sent in a moment."
+    },
+    "privacy": {
+      "title": "How we use your details",
+      "body": "We use what you enter here only to review your application and to contact you about it, at the email of your account. The DiaspoPlug review team can see it. If you ask for the Verified badge, the documents you upload are stored privately and used only for that check. Rejected or withdrawn applications are deleted after 6 months. You can withdraw and delete your application at any time from its status page.",
+      "accept": "I have read this notice and the <link>Privacy Policy</link>."
+    },
+    "status": {
+      "loading": "Loading your application…",
+      "reference": "Reference {reference}",
+      "SUBMITTED": {
+        "label": "Submitted",
+        "hint": "We have your application. A team member will start the review soon."
+      },
+      "UNDER_REVIEW": {
+        "label": "Under review",
+        "hint": "The team is reviewing your application. We'll email you when there is a decision."
+      },
+      "CHANGES_REQUESTED": {
+        "label": "Changes requested",
+        "hint": "The team asked for a few changes. Update your application and send it again."
+      },
+      "APPROVED": {
+        "label": "Approved",
+        "hint": "Your application was approved and your page is live."
+      },
+      "REJECTED": {
+        "label": "Not approved",
+        "hint": "The team could not approve this application. You are welcome to apply again."
+      },
+      "WITHDRAWN": {
+        "label": "Withdrawn",
+        "hint": "You withdrew this application."
+      },
+      "SPAM": {
+        "label": "Not accepted",
+        "hint": "We can't accept this application."
+      }
+    },
+    "timeline": {
+      "label": "Application progress",
+      "done": "done",
+      "current": "current step",
+      "pending": "not yet",
+      "changes": "Changes requested",
+      "rejected": "Not approved",
+      "SUBMITTED": "Submitted",
+      "UNDER_REVIEW": "Under review",
+      "APPROVED": "Decision"
+    },
+    "note": {
+      "changesTitle": "What the team asked for",
+      "rejectedTitle": "Reason from the team"
+    },
+    "approved": {
+      "openCommunity": "Open your community",
+      "openAssociation": "Open your association",
+      "adminEmail": "You will receive a separate email to set up access to the admin console."
+    },
+    "summary": {
+      "title": "Your application",
+      "submitted": "Submitted",
+      "decided": "Decided",
+      "badge": "Verified badge",
+      "badgeGranted": "Granted",
+      "badgeRequested": "Requested",
+      "badgeNo": "Not requested",
+      "opensNewTab": "(opens in a new tab)"
+    },
+    "edit": {
+      "open": "Edit and resubmit",
+      "title": "Edit your application",
+      "submit": "Resubmit application",
+      "saving": "Saving…",
+      "cancel": "Cancel"
+    },
+    "withdraw": {
+      "title": "Withdraw application",
+      "intro": "Changed your mind? You can withdraw the application at any time.",
+      "open": "Withdraw application",
+      "confirm": "Withdraw this application? The team will stop reviewing it.",
+      "deleteData": "Also delete my application data now",
+      "submit": "Yes, withdraw",
+      "working": "Withdrawing…",
+      "keep": "Keep application"
+    },
+    "documents": {
+      "title": "Documents for the Verified badge",
+      "intro": "Upload up to {max} documents, for example a registration certificate, your constitution or an official letter. Only the review team can see them.",
+      "typeLabel": "Document type",
+      "types": {
+        "REGISTRATION_CERTIFICATE": "Registration certificate",
+        "CONSTITUTION": "Constitution",
+        "OFFICIAL_LETTER": "Official letter",
+        "OTHER": "Other"
+      },
+      "fileLabel": "File",
+      "fileHint": "PDF, JPEG or PNG, up to {mb} MB.",
+      "upload": "Upload document",
+      "uploading": "Uploading…",
+      "limitReached": "You have uploaded the maximum of {max} documents. Remove one to add another.",
+      "removeNamed": "Remove {name}",
+      "errors": {
+        "noFile": "Please choose a file first.",
+        "limit": "You can upload up to 3 documents.",
+        "type": "Only PDF, JPEG or PNG files are accepted.",
+        "tooBig": "This file is larger than 10 MB.",
+        "empty": "This file is empty.",
+        "transfer": "The upload did not finish. Please try again."
+      },
+      "notices": {
+        "uploaded": "Document uploaded.",
+        "removed": "Document removed."
+      }
+    },
+    "gone": {
+      "title": "Application withdrawn",
+      "deleted": "Your application and the details you gave were deleted.",
+      "applyAgain": "Start a new application"
+    },
+    "unavailable": {
+      "title": "We can't show this application",
+      "body": "We couldn't find this application on your account. Check the link, or pick one of your applications below.",
+      "cta": "Start an application"
+    },
+    "none": {
+      "title": "Your applications",
+      "body": "Choose one of your applications below, or start a new one.",
+      "cta": "Start an application"
+    },
+    "mine": {
+      "title": "My applications",
+      "empty": "You have not applied yet.",
+      "noOthers": "You have no other applications.",
+      "view": "View application",
+      "startAnother": "Start another application"
+    },
+    "signIn": {
+      "title": "To apply, sign in or create an account first",
+      "body": "An account lets us contact you about your application and keeps it private to you. It only takes a minute, and you'll come straight back here.",
+      "signIn": "Sign in",
+      "signUp": "Create an account"
+    },
+    "intro": {
+      "eyebrow": "For organisers",
+      "title": "Start a community or association",
+      "lede": "Give your group a home on DiaspoPlug. People can find your page and join, and you can share posts and events with your members.",
+      "createAccount": "Create an account",
+      "signIn": "Sign in",
+      "comeBack": "Applying needs an account. After you sign in or create one, you come straight back here.",
+      "kindsTitle": "Which one fits your group?",
+      "kindsNote": "You pick one on the form.",
+      "stepsTitle": "How it works",
+      "steps": {
+        "account": {
+          "title": "Sign in or create an account",
+          "body": "We use it to contact you. Only you and the review team can see your application."
+        },
+        "apply": {
+          "title": "Tell us about your group",
+          "body": "Fill in a short form. It takes a few minutes."
+        },
+        "review": {
+          "title": "We review it",
+          "body": "A DiaspoPlug team member checks every application and emails you the decision. After approval, you add your logo and finish your page."
+        }
+      },
+      "needTitle": "Have these ready",
+      "need": {
+        "basics": "Your group's name and country",
+        "description": "A short description of who it serves and what it does",
+        "role": "Your name and your role in the group, for example founder or chair",
+        "optional": "Optional: a website or social page, a phone number, and documents for the Verified badge, such as a registration certificate"
+      },
+      "readyTitle": "Ready to apply?",
+      "readyBody": "Sign in or create an account to open the application form."
     }
   }
 }

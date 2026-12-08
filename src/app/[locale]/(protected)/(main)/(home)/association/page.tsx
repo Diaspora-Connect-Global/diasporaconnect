@@ -51,6 +51,7 @@ interface MyAssociationItem {
 interface SearchAssociationItem {
   id: string;
   name: string;
+  isVerified?: boolean | null;
   description?: string | null;
   memberCount?: number;
   joinPolicy?: string;
@@ -521,6 +522,7 @@ export default function AssociationsPage() {
                 buttonText={buttonText}
                 onButtonClick={() => handleJoinClick(assn)}
                 access={access ?? undefined}
+                verified={!!assn.isVerified}
               />
             );
           })

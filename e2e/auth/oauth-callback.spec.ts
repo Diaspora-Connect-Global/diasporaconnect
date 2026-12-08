@@ -48,6 +48,20 @@ test.describe('OAuth callback', () => {
         await context.close();
     });
 
+    test('a page saved before sign-in (e.g. /apply) is where it lands, once', async () => {
+        const { context, page } = await open();
+        await context.addInitScript(() => {
+            if (!sessionStorage.getItem('e2e-seeded')) {
+                sessionStorage.setItem('e2e-seeded', '1');
+                sessionStorage.setItem('diaspoplug:post-signin-redirect', '/apply');
+            }
+        });
+        await page.goto(`/en/callback?${FLAGS}&oauthRegistrationRequired=false#sessionToken=e2e-oauth-session&role=diaspora`, { waitUntil: 'load' });
+        await expect(page).toHaveURL(/\/en\/apply$/, { timeout: 400_000 });
+        expect(await page.evaluate(() => sessionStorage.getItem('diaspoplug:post-signin-redirect'))).toBeNull();
+        await context.close();
+    });
+
     test('token in the query (gateway before the fragment change): still signs in', async () => {
         const { context, page } = await open();
         await page.goto(`/en/callback?success=true&sessionToken=e2e-legacy-session&oauthRegistrationRequired=false&userId=${ME}&role=diaspora`, { waitUntil: 'load' });

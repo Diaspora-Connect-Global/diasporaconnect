@@ -621,8 +621,14 @@ export function useEnrichedNotification(
   const eventId = pickString(data, ['eventId']);
   const groupId = pickString(data, ['groupId']);
   const requestId = pickString(data, ['requestId']);
-  const entityId = pickString(data, ['entityId']);
-  const entityType = pickString(data, ['entityType'])?.toLowerCase();
+  // A member announcement names its organisation as `ownerType` / `ownerId`; reading them as the
+  // entity lets the existing community / association lookups supply its name and picture.
+  const isOrgAnnouncement = subjectType === 'community.announcement';
+  const entityId =
+    pickString(data, ['entityId']) ?? (isOrgAnnouncement ? pickString(data, ['ownerId']) : undefined);
+  const entityType = (
+    pickString(data, ['entityType']) ?? (isOrgAnnouncement ? pickString(data, ['ownerType']) : undefined)
+  )?.toLowerCase();
   const connectionIdInPayload = pickString(data, [
     'connectionId',
     'connection_id',

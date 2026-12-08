@@ -433,7 +433,8 @@
     "terms": "Bedingungen",
     "privacyPolicy": "Datenschutzrichtlinie",
     "contact": "Kontaktieren Sie uns",
-    "and": "und"
+    "and": "und",
+    "startOrganisation": "Community oder Verein gründen"
   },
   "passwordReset": {
     "confirmVerification": {
@@ -1917,7 +1918,8 @@
         "liked": "Kommentar gefällt"
       },
       "community": {
-        "mentioned": "Community erwähnt"
+        "mentioned": "Community erwähnt",
+        "announcement": "Mitteilung"
       },
       "digest": {
         "whats_new": "Das ist neu"
@@ -2065,7 +2067,9 @@
       "associations": "Derzeit keine Vereinsbenachrichtigungen",
       "communities": "Derzeit keine Community-Benachrichtigungen"
     },
-    "newNotifications": "{count, plural, =1 {1 neue Benachrichtigung} other {# neue Benachrichtigungen}} — zum Aktualisieren tippen"
+    "newNotifications": "{count, plural, =1 {1 neue Benachrichtigung} other {# neue Benachrichtigungen}} — zum Aktualisieren tippen",
+    "showMore": "Mehr anzeigen",
+    "showLess": "Weniger anzeigen"
   },
   "privacy": {
     "public": "Öffentlich",
@@ -7979,6 +7983,261 @@
       "ticket": "Ticket",
       "quantity": "Anzahl",
       "registered": "Angemeldet am"
+    }
+  },
+  "orgApply": {
+    "verified": {
+      "label": "Verifiziert",
+      "tooltip": "Das DiaspoPlug-Team hat die Unterlagen dieser Organisation geprüft."
+    },
+    "cta": {
+      "title": "Sie leiten eine Community oder einen Verein?",
+      "body": "Bewerben Sie sich, um Ihre Gruppe auf DiaspoPlug zu bringen. Es dauert nur wenige Minuten, und das Team prüft jede Bewerbung.",
+      "button": "Community oder Verein gründen"
+    },
+    "kind": {
+      "COMMUNITY": {
+        "label": "Community",
+        "hint": "Menschen, die ein Ort, ein Interesse, ein Glaube, ein Beruf oder ein gemeinsamer Hintergrund verbindet."
+      },
+      "ASSOCIATION": {
+        "label": "Verein",
+        "hint": "Eine formell organisierte Einrichtung, etwa ein eingetragener gemeinnütziger Verein, ein Club oder ein Berufsverband."
+      }
+    },
+    "fields": {
+      "kind": "Wofür bewerben Sie sich?",
+      "name": "Name",
+      "country": "Land",
+      "countryPlaceholder": "Land auswählen",
+      "city": "Stadt (optional)",
+      "description": "Beschreibung",
+      "publicLink": "Öffentlicher Link (optional)",
+      "contactName": "Ihr Name",
+      "contactRole": "Ihre Funktion",
+      "contactEmail": "Kontakt-E-Mail",
+      "contactPhone": "Telefon (optional)",
+      "requestVerifiedBadge": "Ich möchte das Verifiziert-Abzeichen"
+    },
+    "hints": {
+      "name": "{min} bis {max} Zeichen. Der Name darf noch nicht vergeben sein.",
+      "description": "Für wen es da ist und was es tut. {min} bis {max} Zeichen, höchstens 2 Links.",
+      "publicLink": "Eine Website oder Social-Media-Seite, die zeigt, dass Ihre Gruppe existiert. Sie muss mit https:// beginnen.",
+      "contactRole": "Zum Beispiel Gründer, Vorsitzende oder Schriftführer.",
+      "contactPhone": "Internationales Format, zum Beispiel +233201234567.",
+      "requestVerifiedBadge": "Optional. Nach dem Absenden können Sie bis zu 3 Dokumente hochladen, etwa eine Registrierungsurkunde, damit das Team Ihre Organisation verifizieren kann.",
+      "accountEmail": "Wir kontaktieren Sie unter dieser Adresse. Es ist die E-Mail-Adresse Ihres Kontos."
+    },
+    "counter": "{count} / {max}",
+    "validation": {
+      "required": "Dieses Feld ist erforderlich.",
+      "tooShort": "Bitte geben Sie mindestens {min} Zeichen ein.",
+      "tooLong": "Bitte verwenden Sie höchstens {max} Zeichen.",
+      "invalidUrl": "Bitte geben Sie eine einzelne Webadresse ein, die mit https:// beginnt.",
+      "invalidPhone": "Bitte verwenden Sie das internationale Format, zum Beispiel +233201234567.",
+      "tooManyUrls": "Bitte fügen Sie höchstens {max} Links in die Beschreibung ein.",
+      "privacyRequired": "Bitte bestätigen Sie, dass Sie den Datenschutzhinweis gelesen haben."
+    },
+    "errors": {
+      "notEnabled": "Bewerbungen öffnen bald. Bitte schauen Sie in Kürze wieder vorbei.",
+      "nameTaken": "Eine Organisation oder Bewerbung mit diesem Namen gibt es bereits. Bitte wählen Sie einen anderen Namen.",
+      "openApplicationExists": "Sie haben bereits eine offene Bewerbung. Schließen Sie sie ab oder ziehen Sie sie zurück, bevor Sie eine neue starten.",
+      "emailNotAllowed": "Diese E-Mail-Adresse kann nicht verwendet werden. Bitte nutzen Sie eine andere, dauerhafte E-Mail-Adresse.",
+      "cannotAccept": "Wir können diese Bewerbung nicht annehmen.",
+      "rateLimited": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.",
+      "invalidFormToken": "Das Formular ist abgelaufen. Bitte versuchen Sie es erneut.",
+      "alreadyDecided": "Über diese Bewerbung wurde bereits entschieden, daher kann sie nicht mehr geändert werden.",
+      "validationFailed": "Einige Angaben wurden nicht akzeptiert. Bitte prüfen Sie das Formular und versuchen Sie es erneut.",
+      "documentLimit": "Sie können bis zu 3 Dokumente hochladen.",
+      "notFound": "Wir konnten diese Bewerbung nicht finden.",
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "unauthenticated": "Bitte melden Sie sich an, um fortzufahren.",
+      "accountEmailNotVerified": "Bitte bestätigen Sie zuerst die E-Mail-Adresse Ihres Kontos und bewerben Sie sich dann erneut.",
+      "verifyEmailLink": "Zu den Einstellungen"
+    },
+    "form": {
+      "title": "Community oder Verein gründen",
+      "intro": "Erzählen Sie uns von Ihrer Gruppe. Ein Mitglied des DiaspoPlug-Teams prüft jede Bewerbung. Ihr Profil (Logo, Beschreibung, Einstellungen) vervollständigen Sie nach der Freigabe.",
+      "fixErrors": "Bitte korrigieren Sie die markierten Felder und versuchen Sie es erneut.",
+      "submit": "Bewerbung absenden",
+      "preparing": "Wird vorbereitet…",
+      "sending": "Wird gesendet…",
+      "preparingHint": "Eine kurze Sicherheitsprüfung läuft. Ihre Bewerbung wird gleich gesendet."
+    },
+    "privacy": {
+      "title": "Wie wir Ihre Angaben verwenden",
+      "body": "Wir verwenden Ihre Angaben nur, um Ihre Bewerbung zu prüfen und Sie dazu unter der E-Mail-Adresse Ihres Kontos zu kontaktieren. Das Prüfteam von DiaspoPlug kann sie einsehen. Wenn Sie das Verifiziert-Abzeichen beantragen, werden die hochgeladenen Dokumente privat gespeichert und nur für diese Prüfung verwendet. Abgelehnte oder zurückgezogene Bewerbungen werden nach 6 Monaten gelöscht. Sie können Ihre Bewerbung jederzeit auf der Statusseite zurückziehen und löschen.",
+      "accept": "Ich habe diesen Hinweis und die <link>Datenschutzrichtlinie</link> gelesen."
+    },
+    "status": {
+      "loading": "Ihre Bewerbung wird geladen…",
+      "reference": "Referenz {reference}",
+      "SUBMITTED": {
+        "label": "Eingereicht",
+        "hint": "Ihre Bewerbung ist bei uns eingegangen. Ein Teammitglied beginnt bald mit der Prüfung."
+      },
+      "UNDER_REVIEW": {
+        "label": "In Prüfung",
+        "hint": "Das Team prüft Ihre Bewerbung. Wir schreiben Ihnen, sobald es eine Entscheidung gibt."
+      },
+      "CHANGES_REQUESTED": {
+        "label": "Änderungen erbeten",
+        "hint": "Das Team bittet um einige Änderungen. Aktualisieren Sie Ihre Bewerbung und senden Sie sie erneut."
+      },
+      "APPROVED": {
+        "label": "Freigegeben",
+        "hint": "Ihre Bewerbung wurde freigegeben und Ihre Seite ist online."
+      },
+      "REJECTED": {
+        "label": "Nicht freigegeben",
+        "hint": "Das Team konnte diese Bewerbung nicht freigeben. Sie können sich gern erneut bewerben."
+      },
+      "WITHDRAWN": {
+        "label": "Zurückgezogen",
+        "hint": "Sie haben diese Bewerbung zurückgezogen."
+      },
+      "SPAM": {
+        "label": "Nicht angenommen",
+        "hint": "Wir können diese Bewerbung nicht annehmen."
+      }
+    },
+    "timeline": {
+      "label": "Stand der Bewerbung",
+      "done": "erledigt",
+      "current": "aktueller Schritt",
+      "pending": "noch nicht",
+      "changes": "Änderungen erbeten",
+      "rejected": "Nicht freigegeben",
+      "SUBMITTED": "Eingereicht",
+      "UNDER_REVIEW": "In Prüfung",
+      "APPROVED": "Entscheidung"
+    },
+    "note": {
+      "changesTitle": "Was das Team erbittet",
+      "rejectedTitle": "Begründung des Teams"
+    },
+    "approved": {
+      "openCommunity": "Ihre Community öffnen",
+      "openAssociation": "Ihren Verein öffnen",
+      "adminEmail": "Sie erhalten eine separate E-Mail, um den Zugang zur Admin-Konsole einzurichten."
+    },
+    "summary": {
+      "title": "Ihre Bewerbung",
+      "submitted": "Eingereicht",
+      "decided": "Entschieden",
+      "badge": "Verifiziert-Abzeichen",
+      "badgeGranted": "Vergeben",
+      "badgeRequested": "Beantragt",
+      "badgeNo": "Nicht beantragt",
+      "opensNewTab": "(öffnet in einem neuen Tab)"
+    },
+    "edit": {
+      "open": "Bearbeiten und erneut einreichen",
+      "title": "Bewerbung bearbeiten",
+      "submit": "Bewerbung erneut einreichen",
+      "saving": "Wird gespeichert…",
+      "cancel": "Abbrechen"
+    },
+    "withdraw": {
+      "title": "Bewerbung zurückziehen",
+      "intro": "Anders entschieden? Sie können die Bewerbung jederzeit zurückziehen.",
+      "open": "Bewerbung zurückziehen",
+      "confirm": "Diese Bewerbung zurückziehen? Das Team beendet dann die Prüfung.",
+      "deleteData": "Meine Bewerbungsdaten außerdem jetzt löschen",
+      "submit": "Ja, zurückziehen",
+      "working": "Wird zurückgezogen…",
+      "keep": "Bewerbung behalten"
+    },
+    "documents": {
+      "title": "Dokumente für das Verifiziert-Abzeichen",
+      "intro": "Laden Sie bis zu {max} Dokumente hoch, zum Beispiel eine Registrierungsurkunde, Ihre Satzung oder ein offizielles Schreiben. Nur das Prüfteam kann sie sehen.",
+      "typeLabel": "Dokumenttyp",
+      "types": {
+        "REGISTRATION_CERTIFICATE": "Registrierungsurkunde",
+        "CONSTITUTION": "Satzung",
+        "OFFICIAL_LETTER": "Offizielles Schreiben",
+        "OTHER": "Sonstiges"
+      },
+      "fileLabel": "Datei",
+      "fileHint": "PDF, JPEG oder PNG, bis zu {mb} MB.",
+      "upload": "Dokument hochladen",
+      "uploading": "Wird hochgeladen…",
+      "limitReached": "Sie haben die maximale Anzahl von {max} Dokumenten hochgeladen. Entfernen Sie eines, um ein weiteres hinzuzufügen.",
+      "removeNamed": "{name} entfernen",
+      "errors": {
+        "noFile": "Bitte wählen Sie zuerst eine Datei aus.",
+        "limit": "Sie können bis zu 3 Dokumente hochladen.",
+        "type": "Es werden nur PDF-, JPEG- oder PNG-Dateien akzeptiert.",
+        "tooBig": "Diese Datei ist größer als 10 MB.",
+        "empty": "Diese Datei ist leer.",
+        "transfer": "Der Upload wurde nicht abgeschlossen. Bitte versuchen Sie es erneut."
+      },
+      "notices": {
+        "uploaded": "Dokument hochgeladen.",
+        "removed": "Dokument entfernt."
+      }
+    },
+    "gone": {
+      "title": "Bewerbung zurückgezogen",
+      "deleted": "Ihre Bewerbung und Ihre Angaben wurden gelöscht.",
+      "applyAgain": "Neue Bewerbung starten"
+    },
+    "unavailable": {
+      "title": "Diese Bewerbung kann nicht angezeigt werden",
+      "body": "Wir konnten diese Bewerbung in Ihrem Konto nicht finden. Prüfen Sie den Link oder wählen Sie unten eine Ihrer Bewerbungen.",
+      "cta": "Bewerbung starten"
+    },
+    "none": {
+      "title": "Ihre Bewerbungen",
+      "body": "Wählen Sie unten eine Ihrer Bewerbungen oder starten Sie eine neue.",
+      "cta": "Bewerbung starten"
+    },
+    "mine": {
+      "title": "Meine Bewerbungen",
+      "empty": "Sie haben sich noch nicht beworben.",
+      "noOthers": "Sie haben keine weiteren Bewerbungen.",
+      "view": "Bewerbung ansehen",
+      "startAnother": "Weitere Bewerbung starten"
+    },
+    "signIn": {
+      "title": "Um sich zu bewerben, melden Sie sich an oder erstellen Sie zuerst ein Konto",
+      "body": "Mit einem Konto können wir Sie zu Ihrer Bewerbung kontaktieren, und sie bleibt nur für Sie sichtbar. Es dauert nur eine Minute, und Sie kommen direkt hierher zurück.",
+      "signIn": "Anmelden",
+      "signUp": "Konto erstellen"
+    },
+    "intro": {
+      "eyebrow": "Für Organisatoren",
+      "title": "Community oder Verein gründen",
+      "lede": "Geben Sie Ihrer Gruppe ein Zuhause auf DiaspoPlug. Menschen finden Ihre Seite und treten bei, und Sie teilen Beiträge und Veranstaltungen mit Ihren Mitgliedern.",
+      "createAccount": "Konto erstellen",
+      "signIn": "Anmelden",
+      "comeBack": "Für die Bewerbung brauchen Sie ein Konto. Nach der Anmeldung oder Registrierung kommen Sie direkt hierher zurück.",
+      "kindsTitle": "Was passt zu Ihrer Gruppe?",
+      "kindsNote": "Sie wählen eines davon im Formular.",
+      "stepsTitle": "So funktioniert es",
+      "steps": {
+        "account": {
+          "title": "Anmelden oder Konto erstellen",
+          "body": "Darüber kontaktieren wir Sie. Ihre Bewerbung sehen nur Sie und das Prüfteam."
+        },
+        "apply": {
+          "title": "Erzählen Sie uns von Ihrer Gruppe",
+          "body": "Füllen Sie ein kurzes Formular aus. Das dauert nur wenige Minuten."
+        },
+        "review": {
+          "title": "Wir prüfen die Bewerbung",
+          "body": "Ein Mitglied des DiaspoPlug-Teams prüft jede Bewerbung und teilt Ihnen die Entscheidung per E-Mail mit. Nach der Freigabe fügen Sie Ihr Logo hinzu und vervollständigen Ihre Seite."
+        }
+      },
+      "needTitle": "Halten Sie das bereit",
+      "need": {
+        "basics": "Name und Land Ihrer Gruppe",
+        "description": "Eine kurze Beschreibung: wen sie anspricht und was sie tut",
+        "role": "Ihr Name und Ihre Rolle in der Gruppe, zum Beispiel Gründer oder Vorsitzende",
+        "optional": "Optional: eine Website oder Social-Media-Seite, eine Telefonnummer und Dokumente für das Verifiziert-Abzeichen, etwa eine Registrierungsurkunde"
+      },
+      "readyTitle": "Bereit für die Bewerbung?",
+      "readyBody": "Melden Sie sich an oder erstellen Sie ein Konto, um das Bewerbungsformular zu öffnen."
     }
   }
 }

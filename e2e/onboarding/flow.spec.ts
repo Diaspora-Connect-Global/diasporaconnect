@@ -43,14 +43,19 @@ const VERIFIED = {
     },
 };
 
-async function open(kind: 'password' | 'oauth', opts: { width?: number; badCode?: boolean } = {}) {
+async function open(kind: 'password' | 'oauth', opts: { width?: number; badCode?: boolean; redirect?: string } = {}) {
     const context = await browser.newContext({
         baseURL: test.info().project.use.baseURL,
         viewport: { width: opts.width ?? 1280, height: opts.width && opts.width < 500 ? 740 : 900 },
     });
     await context.addInitScript(
-        ({ kind }) => {
+        ({ kind, redirect }) => {
             localStorage.setItem('privacy_policy_accepted', 'true');
+            // Seeded once: the page someone clicked Sign up on before onboarding started.
+            if (redirect && !sessionStorage.getItem('e2e-seeded')) {
+                sessionStorage.setItem('e2e-seeded', '1');
+                sessionStorage.setItem('diaspoplug:post-signin-redirect', redirect);
+            }
             if (kind === 'password') {
                 sessionStorage.setItem('signupEmail', 'ama@example.com');
                 sessionStorage.setItem('signupPassword', 'Sup3r-secret-pass!');
@@ -58,7 +63,7 @@ async function open(kind: 'password' | 'oauth', opts: { width?: number; badCode?
                 sessionStorage.setItem('oauthRegistration', JSON.stringify({ oauthRegistrationToken: 'oauth-token' }));
             }
         },
-        { kind },
+        { kind, redirect: opts.redirect },
     );
     const gql = fakeGraphql({
         RegisterUser: { registerUser: { __typename: 'RegisterPayload', ...REG } },
@@ -217,5 +222,20 @@ test('360px: every step fits, no horizontal scroll, inputs are 16px', async () =
     expect(h).toBeLessThanOrEqual(28);
     await page.setViewportSize({ width: 1280, height: 900 });
     expect(await page.getByRole('heading', { level: 3 }).evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBe(32);
+    await context.close();
+});
+
+test('a page saved before sign-up (e.g. /apply) is where onboarding finishes', async () => {
+    const { page, context } = await open('password', { redirect: '/apply' });
+    await page.locator('#firstName').waitFor();
+    await throughNameRoleCountry(page);
+    await expect(stepLabel(page)).toHaveText('Step 4 of 5');
+    await page.locator('input[autocomplete="one-time-code"]').pressSequentially('123456');
+    await page.getByRole('button', { name: 'Submit' }).click();
+    await expect(stepLabel(page)).toHaveText('Step 5 of 5');
+    await page.getByRole('button', { name: 'Technology' }).click();
+    await page.getByRole('button', { name: 'Finish' }).click();
+    await page.waitForURL(/\/apply(\?|$)/, { waitUntil: 'commit', timeout: 120_000 });
+    expect(await page.evaluate(() => sessionStorage.getItem('diaspoplug:post-signin-redirect'))).toBeNull();
     await context.close();
 });

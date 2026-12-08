@@ -74,6 +74,8 @@ export interface EmbassyCommunity {
   address?: string | null;
   locationCountry?: string | null;
   communityType?: { name: string; isEmbassy: boolean } | null;
+  /** The team checked this organisation's documents. */
+  isVerified?: boolean | null;
   /** Real backend embassy metadata; null for non-embassy communities. */
   embassyProfile?: EmbassyProfileSource | null;
 }

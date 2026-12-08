@@ -314,6 +314,16 @@ function resolvePrimaryPath(
     return section && ownerId ? `/${section}/${enc(ownerId)}` : '/feed';
   }
 
+  // Message from a community / association to its members → that organisation's page.
+  // The type arrives dotted (`community.announcement`) or as the enum (`COMMUNITY_ANNOUNCEMENT`);
+  // `data.ownerType` tells the two organisations apart. Without it the stored actionUrl is used.
+  if (t.replace(/_/g, '.') === 'community.announcement') {
+    const section = ownerSection(pickString(d, ['ownerType']));
+    const ownerId = pickString(d, ['ownerId']);
+    if (section && ownerId) return `/${section}/${enc(ownerId)}`;
+    return sanitizeServerPath(notification.actionUrl ?? notification.link) ?? '/notification';
+  }
+
   // Calendar reminder → that owner's calendar (personal reminders → events)
   if (t === 'calendar.reminder') {
     const section = ownerSection(pickString(d, ['ownerType']));

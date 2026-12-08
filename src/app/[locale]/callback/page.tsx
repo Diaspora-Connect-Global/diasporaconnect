@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import LoadingScreen from '@/components/custom/LoadingScreen';
+import { getAndClearRedirectUrl } from '@/lib/authRedirect';
 import { useUserStore } from '@/store/useUserStore';
 import gqlClient from '@/lib/graph-client';
 import { GET_MY_PROFILE, type GetProfileResponse } from '@/services/gql/profile';
@@ -116,7 +117,8 @@ export default function OAuthCallbackPage() {
           const profile = data?.getProfile?.success ? data.getProfile.profile : null;
           if (!profile?.userId) throw new Error('profile unavailable');
           setUser({ ...profile, role });
-          router.replace('/home');
+          // Back to the page they started from, like the password sign-in form.
+          router.replace(getAndClearRedirectUrl() ?? '/home');
         } catch {
           if (cancelled) return;
           useAuthStore.getState().clearAuth();

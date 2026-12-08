@@ -19,6 +19,8 @@ export const APP_ROUTE_PATTERNS: readonly string[] = [
   '/',
   '/[id]', // user profile by id: UUID-shaped only (see isKnownAppPath)
   '/about',
+  '/apply',
+  '/apply/status',
   '/association',
   '/association/[id]',
   '/becomeavendor',

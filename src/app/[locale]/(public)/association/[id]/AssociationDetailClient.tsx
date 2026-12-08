@@ -1,5 +1,6 @@
 'use client';
 
+import { VerifiedBadge } from '@/components/custom/VerifiedBadge';
 import { useState, useEffect } from 'react';
 import AboutAssociation from "@/components/cards/association/AboutAssociation";
 import { ButtonType1 } from "@/components/custom/button";
@@ -63,6 +64,7 @@ import { isCommunityContentLockedError } from '@/lib/communityLock';
 interface AssociationDetails {
     id: string;
     name: string;
+    isVerified?: boolean | null;
     description?: string;
     avatarUrl?: string;
     memberCount?: number;
@@ -747,7 +749,10 @@ export default function AssociationPage() {
                         className="w-12 h-12 rounded-full object-cover border border-border-subtle flex-shrink-0"
                     />
                     <div className="min-w-0">
-                        <p className="font-semibold text-text-primary truncate">{association.name}</p>
+                        <div className="flex min-w-0 items-center gap-1.5">
+                            <p className="min-w-0 truncate font-semibold text-text-primary">{association.name}</p>
+                            {association.isVerified && <VerifiedBadge iconOnly />}
+                        </div>
                         <p className="text-xs text-text-secondary truncate">
                             {typeName ? `${typeName} · ` : ''}
                             {memberCount === 1

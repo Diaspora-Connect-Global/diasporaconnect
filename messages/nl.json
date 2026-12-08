@@ -433,7 +433,8 @@
     "terms": "Voorwaarden",
     "privacyPolicy": "Privacybeleid",
     "contact": "Neem contact op",
-    "and": "en"
+    "and": "en",
+    "startOrganisation": "Start een gemeenschap of vereniging"
   },
   "passwordReset": {
     "step3": {
@@ -1917,7 +1918,8 @@
         "liked": "Reactie geliket"
       },
       "community": {
-        "mentioned": "Community genoemd"
+        "mentioned": "Community genoemd",
+        "announcement": "Mededeling"
       },
       "digest": {
         "whats_new": "Wat is er nieuw"
@@ -2065,7 +2067,9 @@
       "associations": "Momenteel geen verenigingsmeldingen",
       "communities": "Momenteel geen gemeenschapsmeldingen"
     },
-    "newNotifications": "{count, plural, =1 {1 nieuwe melding} other {# nieuwe meldingen}} — tik om te vernieuwen"
+    "newNotifications": "{count, plural, =1 {1 nieuwe melding} other {# nieuwe meldingen}} — tik om te vernieuwen",
+    "showMore": "Meer tonen",
+    "showLess": "Minder tonen"
   },
   "privacy": {
     "public": "Openbaar",
@@ -7979,6 +7983,261 @@
       "ticket": "Ticket",
       "quantity": "Aantal",
       "registered": "Ingeschreven op"
+    }
+  },
+  "orgApply": {
+    "verified": {
+      "label": "Geverifieerd",
+      "tooltip": "Het DiaspoPlug-team heeft de documenten van deze organisatie gecontroleerd."
+    },
+    "cta": {
+      "title": "Leid je een gemeenschap of vereniging?",
+      "body": "Dien een aanvraag in om je groep op DiaspoPlug te brengen. Het kost een paar minuten en het team beoordeelt elke aanvraag.",
+      "button": "Start een gemeenschap of vereniging"
+    },
+    "kind": {
+      "COMMUNITY": {
+        "label": "Gemeenschap",
+        "hint": "Mensen die verbonden zijn door een plaats, interesse, geloof, beroep of gedeelde achtergrond."
+      },
+      "ASSOCIATION": {
+        "label": "Vereniging",
+        "hint": "Een formeel georganiseerde organisatie, zoals een geregistreerde non-profit, club of beroepsvereniging."
+      }
+    },
+    "fields": {
+      "kind": "Waarvoor dien je een aanvraag in?",
+      "name": "Naam",
+      "country": "Land",
+      "countryPlaceholder": "Kies een land",
+      "city": "Plaats (optioneel)",
+      "description": "Beschrijving",
+      "publicLink": "Openbare link (optioneel)",
+      "contactName": "Je naam",
+      "contactRole": "Je rol",
+      "contactEmail": "Contact-e-mail",
+      "contactPhone": "Telefoon (optioneel)",
+      "requestVerifiedBadge": "Ik wil graag de badge Geverifieerd"
+    },
+    "hints": {
+      "name": "{min} tot {max} tekens. De naam mag nog niet in gebruik zijn.",
+      "description": "Voor wie het is en wat het doet. {min} tot {max} tekens, maximaal 2 links.",
+      "publicLink": "Een website of socialemediapagina die laat zien dat je groep bestaat. De link moet beginnen met https://",
+      "contactRole": "Bijvoorbeeld oprichter, voorzitter of secretaris.",
+      "contactPhone": "Internationaal formaat, bijvoorbeeld +233201234567.",
+      "requestVerifiedBadge": "Optioneel. Na het indienen kun je tot 3 documenten uploaden, zoals een inschrijvingsbewijs, zodat het team je organisatie kan verifiëren.",
+      "accountEmail": "We nemen contact met je op via dit adres. Het is het e-mailadres van je account."
+    },
+    "counter": "{count} / {max}",
+    "validation": {
+      "required": "Dit veld is verplicht.",
+      "tooShort": "Voer minstens {min} tekens in.",
+      "tooLong": "Gebruik maximaal {max} tekens.",
+      "invalidUrl": "Voer één webadres in dat begint met https://",
+      "invalidPhone": "Gebruik het internationale formaat, bijvoorbeeld +233201234567.",
+      "tooManyUrls": "Neem maximaal {max} links op in de beschrijving.",
+      "privacyRequired": "Bevestig dat je de privacyverklaring hebt gelezen."
+    },
+    "errors": {
+      "notEnabled": "Aanvragen openen binnenkort. Kom straks nog eens terug.",
+      "nameTaken": "Er bestaat al een organisatie of aanvraag met deze naam. Kies een andere naam.",
+      "openApplicationExists": "Je hebt al een openstaande aanvraag. Rond die af of trek hem in voordat je een nieuwe start.",
+      "emailNotAllowed": "Dit e-mailadres kan niet worden gebruikt. Gebruik een ander, vast e-mailadres.",
+      "cannotAccept": "We kunnen deze aanvraag niet accepteren.",
+      "rateLimited": "Te veel pogingen. Wacht even en probeer het opnieuw.",
+      "invalidFormToken": "Het formulier is verlopen. Probeer het opnieuw.",
+      "alreadyDecided": "Over deze aanvraag is al beslist, dus ze kan niet meer worden gewijzigd.",
+      "validationFailed": "Sommige gegevens zijn niet geaccepteerd. Controleer het formulier en probeer het opnieuw.",
+      "documentLimit": "Je kunt tot 3 documenten uploaden.",
+      "notFound": "We konden deze aanvraag niet vinden.",
+      "generic": "Er ging iets mis. Probeer het opnieuw.",
+      "unauthenticated": "Log in om door te gaan.",
+      "accountEmailNotVerified": "Bevestig eerst het e-mailadres van je account en dien je aanvraag daarna opnieuw in.",
+      "verifyEmailLink": "Naar instellingen"
+    },
+    "form": {
+      "title": "Start een gemeenschap of vereniging",
+      "intro": "Vertel ons over je groep. Een teamlid van DiaspoPlug beoordeelt elke aanvraag. Je vult je profiel (logo, beschrijving, instellingen) aan na goedkeuring.",
+      "fixErrors": "Corrigeer de gemarkeerde velden en probeer het opnieuw.",
+      "submit": "Aanvraag versturen",
+      "preparing": "Voorbereiden…",
+      "sending": "Versturen…",
+      "preparingHint": "Er loopt een korte beveiligingscontrole. Je aanvraag wordt zo verstuurd."
+    },
+    "privacy": {
+      "title": "Hoe we je gegevens gebruiken",
+      "body": "We gebruiken wat je hier invult alleen om je aanvraag te beoordelen en je erover te mailen, op het e-mailadres van je account. Het beoordelingsteam van DiaspoPlug kan het zien. Als je de badge Geverifieerd aanvraagt, worden de documenten die je uploadt privé bewaard en alleen voor die controle gebruikt. Afgewezen of ingetrokken aanvragen worden na 6 maanden verwijderd. Je kunt je aanvraag op elk moment intrekken en verwijderen via de statuspagina.",
+      "accept": "Ik heb deze verklaring en het <link>privacybeleid</link> gelezen."
+    },
+    "status": {
+      "loading": "Je aanvraag wordt geladen…",
+      "reference": "Referentie {reference}",
+      "SUBMITTED": {
+        "label": "Ingediend",
+        "hint": "We hebben je aanvraag ontvangen. Een teamlid begint binnenkort met de beoordeling."
+      },
+      "UNDER_REVIEW": {
+        "label": "In beoordeling",
+        "hint": "Het team beoordeelt je aanvraag. We mailen je zodra er een beslissing is."
+      },
+      "CHANGES_REQUESTED": {
+        "label": "Wijzigingen gevraagd",
+        "hint": "Het team vraagt om een paar wijzigingen. Pas je aanvraag aan en verstuur hem opnieuw."
+      },
+      "APPROVED": {
+        "label": "Goedgekeurd",
+        "hint": "Je aanvraag is goedgekeurd en je pagina staat online."
+      },
+      "REJECTED": {
+        "label": "Niet goedgekeurd",
+        "hint": "Het team kon deze aanvraag niet goedkeuren. Je mag opnieuw een aanvraag indienen."
+      },
+      "WITHDRAWN": {
+        "label": "Ingetrokken",
+        "hint": "Je hebt deze aanvraag ingetrokken."
+      },
+      "SPAM": {
+        "label": "Niet geaccepteerd",
+        "hint": "We kunnen deze aanvraag niet accepteren."
+      }
+    },
+    "timeline": {
+      "label": "Voortgang van de aanvraag",
+      "done": "klaar",
+      "current": "huidige stap",
+      "pending": "nog niet",
+      "changes": "Wijzigingen gevraagd",
+      "rejected": "Niet goedgekeurd",
+      "SUBMITTED": "Ingediend",
+      "UNDER_REVIEW": "In beoordeling",
+      "APPROVED": "Beslissing"
+    },
+    "note": {
+      "changesTitle": "Wat het team vraagt",
+      "rejectedTitle": "Reden van het team"
+    },
+    "approved": {
+      "openCommunity": "Open je gemeenschap",
+      "openAssociation": "Open je vereniging",
+      "adminEmail": "Je ontvangt een aparte e-mail om toegang tot de beheerconsole in te stellen."
+    },
+    "summary": {
+      "title": "Je aanvraag",
+      "submitted": "Ingediend op",
+      "decided": "Beslist op",
+      "badge": "Badge Geverifieerd",
+      "badgeGranted": "Toegekend",
+      "badgeRequested": "Aangevraagd",
+      "badgeNo": "Niet aangevraagd",
+      "opensNewTab": "(opent in een nieuw tabblad)"
+    },
+    "edit": {
+      "open": "Bewerken en opnieuw indienen",
+      "title": "Je aanvraag bewerken",
+      "submit": "Aanvraag opnieuw indienen",
+      "saving": "Opslaan…",
+      "cancel": "Annuleren"
+    },
+    "withdraw": {
+      "title": "Aanvraag intrekken",
+      "intro": "Bedacht je je? Je kunt de aanvraag op elk moment intrekken.",
+      "open": "Aanvraag intrekken",
+      "confirm": "Deze aanvraag intrekken? Het team stopt dan met de beoordeling.",
+      "deleteData": "Verwijder ook nu mijn aanvraaggegevens",
+      "submit": "Ja, intrekken",
+      "working": "Intrekken…",
+      "keep": "Aanvraag behouden"
+    },
+    "documents": {
+      "title": "Documenten voor de badge Geverifieerd",
+      "intro": "Upload tot {max} documenten, bijvoorbeeld een inschrijvingsbewijs, je statuten of een officiële brief. Alleen het beoordelingsteam kan ze zien.",
+      "typeLabel": "Soort document",
+      "types": {
+        "REGISTRATION_CERTIFICATE": "Inschrijvingsbewijs",
+        "CONSTITUTION": "Statuten",
+        "OFFICIAL_LETTER": "Officiële brief",
+        "OTHER": "Overig"
+      },
+      "fileLabel": "Bestand",
+      "fileHint": "PDF, JPEG of PNG, tot {mb} MB.",
+      "upload": "Document uploaden",
+      "uploading": "Uploaden…",
+      "limitReached": "Je hebt het maximum van {max} documenten geüpload. Verwijder er een om een ander toe te voegen.",
+      "removeNamed": "{name} verwijderen",
+      "errors": {
+        "noFile": "Kies eerst een bestand.",
+        "limit": "Je kunt tot 3 documenten uploaden.",
+        "type": "Alleen PDF-, JPEG- of PNG-bestanden worden geaccepteerd.",
+        "tooBig": "Dit bestand is groter dan 10 MB.",
+        "empty": "Dit bestand is leeg.",
+        "transfer": "De upload is niet voltooid. Probeer het opnieuw."
+      },
+      "notices": {
+        "uploaded": "Document geüpload.",
+        "removed": "Document verwijderd."
+      }
+    },
+    "gone": {
+      "title": "Aanvraag ingetrokken",
+      "deleted": "Je aanvraag en de gegevens die je hebt opgegeven zijn verwijderd.",
+      "applyAgain": "Nieuwe aanvraag starten"
+    },
+    "unavailable": {
+      "title": "We kunnen deze aanvraag niet tonen",
+      "body": "We konden deze aanvraag niet vinden in je account. Controleer de link of kies hieronder een van je aanvragen.",
+      "cta": "Aanvraag starten"
+    },
+    "none": {
+      "title": "Je aanvragen",
+      "body": "Kies hieronder een van je aanvragen of start een nieuwe.",
+      "cta": "Aanvraag starten"
+    },
+    "mine": {
+      "title": "Mijn aanvragen",
+      "empty": "Je hebt nog geen aanvraag ingediend.",
+      "noOthers": "Je hebt geen andere aanvragen.",
+      "view": "Aanvraag bekijken",
+      "startAnother": "Nog een aanvraag starten"
+    },
+    "signIn": {
+      "title": "Log eerst in of maak een account aan om een aanvraag in te dienen",
+      "body": "Met een account kunnen we je over je aanvraag mailen en blijft ze privé. Het kost een minuut en je komt direct hier terug.",
+      "signIn": "Inloggen",
+      "signUp": "Account aanmaken"
+    },
+    "intro": {
+      "eyebrow": "Voor organisatoren",
+      "title": "Start een gemeenschap of vereniging",
+      "lede": "Geef je groep een thuis op DiaspoPlug. Mensen vinden je pagina en worden lid, en jij deelt berichten en evenementen met je leden.",
+      "createAccount": "Account aanmaken",
+      "signIn": "Inloggen",
+      "comeBack": "Voor een aanvraag heb je een account nodig. Na het inloggen of aanmelden kom je direct hier terug.",
+      "kindsTitle": "Wat past bij je groep?",
+      "kindsNote": "Je kiest er een in het formulier.",
+      "stepsTitle": "Zo werkt het",
+      "steps": {
+        "account": {
+          "title": "Log in of maak een account aan",
+          "body": "Daarmee nemen we contact met je op. Alleen jij en het beoordelingsteam zien je aanvraag."
+        },
+        "apply": {
+          "title": "Vertel ons over je groep",
+          "body": "Vul een kort formulier in. Dat duurt een paar minuten."
+        },
+        "review": {
+          "title": "Wij beoordelen het",
+          "body": "Een teamlid van DiaspoPlug beoordeelt elke aanvraag en mailt je het besluit. Na goedkeuring voeg je je logo toe en maak je je pagina af."
+        }
+      },
+      "needTitle": "Houd dit bij de hand",
+      "need": {
+        "basics": "De naam en het land van je groep",
+        "description": "Een korte beschrijving: voor wie de groep is en wat ze doet",
+        "role": "Je naam en je rol in de groep, bijvoorbeeld oprichter of voorzitter",
+        "optional": "Optioneel: een website of sociale-mediapagina, een telefoonnummer en documenten voor de badge Geverifieerd, zoals een registratiebewijs"
+      },
+      "readyTitle": "Klaar om aan te vragen?",
+      "readyBody": "Log in of maak een account aan om het aanvraagformulier te openen."
     }
   }
 }
