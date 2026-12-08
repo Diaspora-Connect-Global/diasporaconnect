@@ -1,10 +1,12 @@
 'use client';
 
 import { useCountryName } from '@/lib/countryName';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useMemo, useState, type FormEvent } from 'react';
 import { COUNTRIES } from '@/data/CountryCodesWithFlags';
 import { taxonomyOptions, useTaxonomyLabels } from '@/lib/profileTaxonomy';
 import { PEOPLE_DIRECTORY_SEARCH, useProfileTaxonomy } from '@/services/gql/peopleDirectory';
+import { useTaxonomySkillSearch } from '@/services/gql/taxonomy';
+import { hitsToEntries, onePerSkill } from '@/lib/taxonomySkillSearch';
 import { buildFlatEntries, buildSearchEntries } from '@/lib/taxonomyTree';
 import { TaxonomyCombobox } from '@/components/taxonomy/TaxonomyCombobox';
 import { useSearchParams } from 'next/navigation';
@@ -197,8 +199,16 @@ export function PeopleView() {
   );
   // The skills filter searches the whole list by name instead of scrolling a select of ~600 entries.
   const skillEntries = useMemo(
-    () => (taxonomy.index.areas.length > 0 ? buildSearchEntries('skill', taxonomy.index, labels.skill, labels.locale) : buildFlatEntries(taxonomy.skills, labels.skill, labels.locale)),
+    () => (taxonomy.index.areas.length > 0 ? buildSearchEntries('skill', taxonomy.index, labels.skill, labels.locale, { uniqueSkills: true }) : buildFlatEntries(taxonomy.skills, labels.skill, labels.locale)),
     [taxonomy.index, taxonomy.skills, labels.skill, labels.locale],
+  );
+
+  // Server search for the skills filter: each skill once (the filter only needs the skill, not the sector).
+  const { search: searchSkills } = useTaxonomySkillSearch();
+  const skillIndex = taxonomy.index;
+  const serverSkillSearch = useCallback(
+    async (q: string, signal: AbortSignal) => hitsToEntries(onePerSkill(await searchSkills(q, { signal })), skillIndex),
+    [searchSkills, skillIndex],
   );
 
   type Row = { person: Person; reason?: string };
@@ -414,6 +424,7 @@ export function PeopleView() {
                       compact
                       disabled={skillEntries.length === 0}
                       describe={(e) => (e.parentCode ? labels.sector(e.parentCode) : '')}
+                      serverSearch={taxonomy.index.areas.length > 0 ? serverSkillSearch : undefined}
                       onSelect={(e) => updateParams({ skill: e.code })}
                     />
                   )}

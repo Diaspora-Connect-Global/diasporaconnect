@@ -434,7 +434,10 @@
     "privacyPolicy": "Privacy Policy",
     "contact": "Contattaci",
     "and": "e",
-    "startOrganisation": "Avvia una comunità o un’associazione"
+    "startOrganisation": "Avvia una comunità o un’associazione",
+    "creditsTitle": "Crediti",
+    "escoCredit": "Questo servizio utilizza la classificazione ESCO della Commissione europea.",
+    "escoAdapted": "I nomi delle professioni sono adattati da ESCO v1.2.1."
   },
   "passwordReset": {
     "confirmVerification": {
@@ -8063,6 +8066,11 @@
     "matchedAs": "noto anche come «{name}»",
     "suggestAction": "Suggerisci «{query}»",
     "noResultsCanSuggest": "Nessuna competenza corrisponde a «{query}». Premi Invio per suggerirla.",
-    "suggestLabelNeutral": "Quale competenza manca?"
+    "suggestLabelNeutral": "Quale competenza manca?",
+    "searching": "Ricerca in corso…",
+    "filterSkillsInSector": "Filtra le competenze in {sector}",
+    "filterSkillsPlaceholder": "Filtra questo elenco…",
+    "noFilterMatches": "Nessuna competenza di questo elenco corrisponde a «{query}».",
+    "skillSectorInvalid": "Questa competenza non è elencata nel settore scelto. Sceglila di nuovo dall’elenco."
   }
 }

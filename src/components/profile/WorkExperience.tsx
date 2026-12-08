@@ -23,6 +23,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslations } from 'next-intl';
 import { useQuery, useMutation } from '@apollo/client/react';
 import { useTaxonomyLabels } from '@/lib/profileTaxonomy';
+import { isSkillSectorInvalid } from '@/lib/taxonomySuggest';
 import { SkillPicker } from '@/components/taxonomy/SkillPicker';
 import { useProfileTaxonomy } from '@/services/gql/peopleDirectory';
 import { 
@@ -60,6 +61,8 @@ interface Experience {
 interface Option {
     id: string;
     label: string;
+    /** Sector the skill was picked under (sent as `sectorCode`). */
+    sectorCode?: string;
 }
 
 // Skills Section Skeleton
@@ -102,6 +105,7 @@ export default function WorkExperiencePage({ userId, isOwnProfile  }: WorkExperi
     const t = useTranslations('profile.workExperience');
     const tCommon = useTranslations('common');
     const tActions = useTranslations('actions');
+    const tPicker = useTranslations('taxonomyPicker');
     
     const [showSkillModal, setShowSkillModal] = useState(false);
     const [showExperienceModal, setShowExperienceModal] = useState(false);
@@ -139,7 +143,7 @@ export default function WorkExperiencePage({ userId, isOwnProfile  }: WorkExperi
         },
         onError: (error) => {
             console.error('Error adding skill:', error);
-            alert('Failed to add skill. Please try again.');
+            alert(isSkillSectorInvalid(error) ? tPicker('skillSectorInvalid') : 'Failed to add skill. Please try again.');
         }
     });
 
@@ -198,16 +202,22 @@ export default function WorkExperiencePage({ userId, isOwnProfile  }: WorkExperi
         if (!isOwnProfile || selectedSkills.length === 0) return;
 
         try {
-            await addSkillsMutation({
+            const result = await addSkillsMutation({
                 variables: {
                     input: {
                         skills: selectedSkills.map(skill => ({
                             skillName: skill.id, // the code, never the translated label
-                            proficiencyLevel: 'intermediate' // Default level
+                            proficiencyLevel: 'intermediate', // Default level
+                            // The sector it was picked under; left out, the server uses the skill's home sector.
+                            ...(skill.sectorCode ? { sectorCode: skill.sectorCode } : {})
                         }))
                     }
                 }
             });
+            // A refused mutation can RESOLVE with errors (errorPolicy 'all'): say why, in the person's language.
+            if (isSkillSectorInvalid((result as { error?: unknown } | undefined)?.error ?? result)) {
+                alert(tPicker('skillSectorInvalid'));
+            }
         } catch (error) {
             console.error('Error in addSkills:', error);
         }

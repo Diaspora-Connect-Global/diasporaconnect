@@ -32,6 +32,7 @@ const SECTOR_LABELS: Labels = {
   GOVERNMENT_PUBLIC: { en: 'Government & public sector', de: 'Verwaltung & öffentlicher Sektor', fr: 'Administration et secteur public', it: 'Pubblica amministrazione', nl: 'Overheid en publieke sector' },
   HEALTHCARE: { en: 'Healthcare', de: 'Gesundheitswesen', fr: 'Santé', it: 'Sanità', nl: 'Gezondheidszorg' },
   HOSPITALITY_TOURISM: { en: 'Hospitality & tourism', de: 'Gastgewerbe & Tourismus', fr: 'Hôtellerie et tourisme', it: 'Ospitalità e turismo', nl: 'Horeca en toerisme' },
+  OFFICE_ADMINISTRATION: { en: 'Office & administration', de: 'Büro & Verwaltung', fr: 'Secrétariat et administration', it: 'Segreteria e amministrazione', nl: 'Kantoor en administratie' },
   HUMAN_RESOURCES: { en: 'Human resources', de: 'Personalwesen', fr: 'Ressources humaines', it: 'Risorse umane', nl: 'Personeelszaken' },
   INFORMATION_TECHNOLOGY: { en: 'Technology & IT', de: 'Technologie & IT', fr: 'Technologie et informatique', it: 'Tecnologia e IT', nl: 'Technologie en IT' },
   LEGAL: { en: 'Legal', de: 'Recht', fr: 'Juridique', it: 'Legale', nl: 'Juridisch' },
@@ -108,15 +109,25 @@ function humanise(code: string): string {
 
 /**
  * One label for a code, in this order:
- *  1. the backend name in `locale` (`profileTaxonomy.areas[].names`);
+ *  0. the server `label` (`profileTaxonomy(locale)`: the person's language, English when untranslated;
+ *     since the label-only download this is where nearly every label comes from);
+ *  1. the backend name in `locale` (`profileTaxonomy.areas[].names`, an all-languages download);
  *  2. the label table above (the fixed lists that shipped first);
  *  3. the backend English name (a new code that has no translation yet);
  *  4. the humanised code ("SUPPLY_CHAIN" → "Supply chain");
  *  5. legacy free text, exactly as written.
  */
-function label(table: Labels, names: ReadonlyMap<string, TaxonomyNames> | undefined, value: string | null | undefined, locale: string): string {
+function label(
+  table: Labels,
+  names: ReadonlyMap<string, TaxonomyNames> | undefined,
+  value: string | null | undefined,
+  locale: string,
+  served?: ReadonlyMap<string, string>,
+): string {
   const raw = (value ?? '').trim();
   if (!raw) return '';
+  const fromServer = served?.get(raw)?.trim();
+  if (fromServer) return fromServer;
   const backend = names?.get(raw);
   const own = localName(backend, locale);
   if (own) return own;
@@ -128,16 +139,16 @@ function label(table: Labels, names: ReadonlyMap<string, TaxonomyNames> | undefi
 }
 
 export function sectorLabel(value: string | null | undefined, locale = 'en', index?: TaxonomyIndex): string {
-  return label(SECTOR_LABELS, index?.sectorNames, value, locale);
+  return label(SECTOR_LABELS, index?.sectorNames, value, locale, index?.sectorLabels);
 }
 
 export function skillLabel(value: string | null | undefined, locale = 'en', index?: TaxonomyIndex): string {
-  return label(SKILL_LABELS, index?.skillNames, value, locale);
+  return label(SKILL_LABELS, index?.skillNames, value, locale, index?.skillLabels);
 }
 
 /** Area labels have no legacy table: backend name, then humanised code. */
 export function areaLabel(value: string | null | undefined, locale = 'en', index?: TaxonomyIndex): string {
-  return label({}, index?.areaNames, value, locale);
+  return label({}, index?.areaNames, value, locale, index?.areaLabels);
 }
 
 /**

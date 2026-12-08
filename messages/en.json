@@ -434,7 +434,10 @@
     "privacyPolicy": "Privacy Policy",
     "contact": "Contact us",
     "and": "and",
-    "startOrganisation": "Start a community or association"
+    "startOrganisation": "Start a community or association",
+    "creditsTitle": "Credits",
+    "escoCredit": "This service uses the ESCO classification of the European Commission.",
+    "escoAdapted": "Occupation names are adapted from ESCO v1.2.1."
   },
   "passwordReset": {
     "step3": {
@@ -8063,6 +8066,11 @@
     "matchedAs": "also known as “{name}”",
     "suggestAction": "Suggest “{query}”",
     "noResultsCanSuggest": "No skill matches “{query}”. Press Enter to suggest it.",
-    "suggestLabelNeutral": "Which skill is missing?"
+    "suggestLabelNeutral": "Which skill is missing?",
+    "searching": "Searching…",
+    "filterSkillsInSector": "Filter the skills in {sector}",
+    "filterSkillsPlaceholder": "Filter this list…",
+    "noFilterMatches": "No skill in this list matches “{query}”.",
+    "skillSectorInvalid": "That skill is not listed under the sector you picked. Please pick it again from the list."
   }
 }

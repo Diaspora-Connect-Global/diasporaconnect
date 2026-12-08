@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Globe, Users, Target, Zap, Building2, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import JsonLd from '@/components/seo/JsonLd';
 import PlatformStatsBand from '@/components/public/PlatformStatsBand';
 import { BASE, SITE_NAME, buildAlternates, publicRobots, organisationSchema, websiteSchema, ogImages, twitterImages } from '@/lib/seo';
@@ -125,7 +126,9 @@ const values = [
   { icon: Globe, title: 'Cross-border by design', body: 'Distance is not a barrier. Our platform is built to work across languages, time zones, and borders.' },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const tLegal = await getTranslations({ locale, namespace: 'legal' });
   return (
     <>
       <JsonLd schema={[organisationSchema, websiteSchema, aboutPageSchema, faqSchema]} />
@@ -205,6 +208,24 @@ export default function AboutPage() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Credits: ESCO licence condition (credit + note that the names are adapted) */}
+        <section className="border-t border-border-subtle bg-surface-subtle">
+          <div className="mx-auto max-w-5xl px-6 py-8">
+            <h2 className="mb-2 text-sm font-semibold text-text-primary">{tLegal('creditsTitle')}</h2>
+            <p className="break-words text-sm leading-relaxed text-text-secondary">
+              <a
+                href="https://ec.europa.eu/esco"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-text-brand underline underline-offset-2 hover:opacity-80"
+              >
+                {tLegal('escoCredit')}
+              </a>{' '}
+              {tLegal('escoAdapted')}
+            </p>
           </div>
         </section>
 

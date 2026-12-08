@@ -75,3 +75,11 @@ export function isValidSuggestion(text: string): boolean {
   const n = text.trim().length;
   return n >= SUGGESTION_MIN && n <= SUGGESTION_MAX;
 }
+
+/** The server refused a skill picked under a sector it is not listed in (`addSkills` / `addSkill`). */
+export const SKILL_SECTOR_INVALID_CODE = 'TAXONOMY_SKILL_SECTOR_INVALID';
+
+/** True for a thrown or returned (errorPolicy 'all') error that carries `TAXONOMY_SKILL_SECTOR_INVALID`. */
+export function isSkillSectorInvalid(err: unknown): boolean {
+  return suggestionErrorCode(err) === SKILL_SECTOR_INVALID_CODE;
+}

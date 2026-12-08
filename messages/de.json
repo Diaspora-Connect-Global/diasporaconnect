@@ -434,7 +434,10 @@
     "privacyPolicy": "Datenschutzrichtlinie",
     "contact": "Kontaktieren Sie uns",
     "and": "und",
-    "startOrganisation": "Community oder Verein gründen"
+    "startOrganisation": "Community oder Verein gründen",
+    "creditsTitle": "Quellenangaben",
+    "escoCredit": "Dieser Dienst verwendet die ESCO-Klassifikation der Europäischen Kommission.",
+    "escoAdapted": "Die Berufsbezeichnungen sind aus ESCO v1.2.1 übernommen und angepasst."
   },
   "passwordReset": {
     "confirmVerification": {
@@ -8063,6 +8066,11 @@
     "matchedAs": "auch bekannt als „{name}“",
     "suggestAction": "„{query}“ vorschlagen",
     "noResultsCanSuggest": "Keine Fähigkeit passt zu „{query}“. Drücke die Eingabetaste, um sie vorzuschlagen.",
-    "suggestLabelNeutral": "Welche Fähigkeit fehlt?"
+    "suggestLabelNeutral": "Welche Fähigkeit fehlt?",
+    "searching": "Suche läuft…",
+    "filterSkillsInSector": "Fähigkeiten in {sector} filtern",
+    "filterSkillsPlaceholder": "Diese Liste filtern…",
+    "noFilterMatches": "Keine Fähigkeit in dieser Liste passt zu „{query}“.",
+    "skillSectorInvalid": "Diese Fähigkeit ist im gewählten Bereich nicht aufgeführt. Bitte wähle sie erneut aus der Liste aus."
   }
 }

@@ -3,7 +3,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Plus, Search } from 'lucide-react';
-import { searchEntries, type SearchEntry } from '@/lib/taxonomyTree';
+import { entryKey, searchEntries, type SearchEntry } from '@/lib/taxonomyTree';
+import { SERVER_SEARCH_DEBOUNCE_MS, SERVER_SEARCH_MIN_CHARS } from '@/lib/taxonomySkillSearch';
 import { isValidSuggestion } from '@/lib/taxonomySuggest';
 import { cn } from '@/lib/utils';
 
@@ -17,6 +18,14 @@ interface TaxonomyComboboxProps {
   placeholder: string;
   /** Second line of a result, e.g. "Education · Tutoring & coaching". */
   describe?: (entry: SearchEntry) => string;
+  /** Muted text right after the label on the first line, e.g. the sector of a skill: "Teacher — Education". */
+  suffix?: (entry: SearchEntry) => string;
+  /**
+   * Search on the server. Used from 2 characters, 250 ms after the last keystroke; `signal` is aborted
+   * when the person keeps typing. While it is pending nothing is listed; if it rejects, the list falls
+   * back to the local match over `entries`. Must be a stable function (memoised by the caller).
+   */
+  serverSearch?: (query: string, signal: AbortSignal) => Promise<SearchEntry[]>;
   /** Codes already chosen: shown with a check and the word "Selected". */
   selectedCodes?: ReadonlySet<string>;
   onSelect: (entry: SearchEntry) => void;
@@ -39,7 +48,7 @@ interface TaxonomyComboboxProps {
  * re-filters ~600 entries per keystroke, and only the (at most 50) matches are
  * rendered. Arrow keys move, Enter picks, Escape clears the text first.
  */
-export function TaxonomyCombobox({ entries, label, placeholder, describe, selectedCodes, onSelect, onSuggest, hideLabel, compact, disabled, className }: TaxonomyComboboxProps) {
+export function TaxonomyCombobox({ entries, label, placeholder, describe, suffix, serverSearch, selectedCodes, onSelect, onSuggest, hideLabel, compact, disabled, className }: TaxonomyComboboxProps) {
   const t = useTranslations('taxonomyPicker');
   const uid = useId();
   const inputId = `${uid}-input`;
@@ -57,9 +66,36 @@ export function TaxonomyCombobox({ entries, label, placeholder, describe, select
     return () => window.clearTimeout(id);
   }, [text]);
 
-  const results = useMemo(() => searchEntries(entries, query, MAX_RESULTS), [entries, query]);
-  const open = !dismissed && query.length > 0;
-  const canSuggest = !!onSuggest && open && results.length === 0 && isValidSuggestion(query);
+  // Server search: the reply is only used while it answers the CURRENT text (a stale reply is ignored).
+  const [remote, setRemote] = useState<{ q: string; entries: SearchEntry[] | null } | null>(null);
+  const trimmed = text.trim();
+  useEffect(() => {
+    if (!serverSearch || trimmed.length < SERVER_SEARCH_MIN_CHARS) return;
+    const ctrl = new AbortController();
+    const id = window.setTimeout(() => {
+      serverSearch(trimmed, ctrl.signal).then(
+        (found) => {
+          if (!ctrl.signal.aborted) setRemote({ q: trimmed, entries: found.slice(0, MAX_RESULTS) });
+        },
+        () => {
+          if (!ctrl.signal.aborted) setRemote({ q: trimmed, entries: null }); // failed: fall back to the local match
+        },
+      );
+    }, SERVER_SEARCH_DEBOUNCE_MS);
+    return () => {
+      window.clearTimeout(id);
+      ctrl.abort();
+    };
+  }, [serverSearch, trimmed]);
+
+  const serverMode = !!serverSearch && trimmed.length >= SERVER_SEARCH_MIN_CHARS;
+  const reply = serverMode && remote && remote.q === trimmed ? remote : null;
+  const pending = serverMode && !reply;
+  const localResults = useMemo(() => searchEntries(entries, query, MAX_RESULTS), [entries, query]);
+  const results = pending ? [] : reply?.entries ?? localResults;
+  const shownQuery = serverMode ? trimmed : query;
+  const open = !dismissed && shownQuery.length > 0;
+  const canSuggest = !!onSuggest && open && !pending && results.length === 0 && isValidSuggestion(shownQuery);
   const activeIndex = Math.min(active, Math.max(0, results.length - 1));
 
   const pick = (entry: SearchEntry) => {
@@ -88,8 +124,9 @@ export function TaxonomyCombobox({ entries, label, placeholder, describe, select
     } else if (e.key === 'Enter') {
       // Never submit a surrounding form or confirm a dialog while the list is in use.
       if (open) e.preventDefault();
+      if (pending) return; // the server has not answered yet: nothing to pick or suggest
       const current = text.trim();
-      if (onSuggest && current && current !== query) {
+      if (onSuggest && !serverMode && current && current !== query) {
         // Enter came within the debounce: the list still shows an older, shorter query.
         // Act on what is typed now, so a half-typed word is never the one suggested.
         e.preventDefault();
@@ -98,7 +135,7 @@ export function TaxonomyCombobox({ entries, label, placeholder, describe, select
         return;
       }
       if (open && results[activeIndex]) pick(results[activeIndex]);
-      else if (canSuggest) suggest(query);
+      else if (canSuggest) suggest(shownQuery);
     } else if (e.key === 'Escape' && text) {
       // First Escape only clears the search; a second one reaches the dialog.
       e.preventDefault();
@@ -150,7 +187,7 @@ export function TaxonomyCombobox({ entries, label, placeholder, describe, select
 
       {/* Announces the result count to screen readers without moving focus. */}
       <p role="status" aria-live="polite" className="sr-only">
-        {!open ? '' : canSuggest ? t('noResultsCanSuggest', { query }) : t('results', { count: results.length })}
+        {!open ? '' : pending ? t('searching') : canSuggest ? t('noResultsCanSuggest', { query: shownQuery }) : t('results', { count: results.length })}
       </p>
 
       {open && (
@@ -160,10 +197,14 @@ export function TaxonomyCombobox({ entries, label, placeholder, describe, select
           aria-label={label}
           className="mt-1 max-h-56 overflow-y-auto overscroll-contain rounded-lg border border-border-subtle bg-surface-default py-1 shadow-sm"
         >
-          {results.length === 0 ? (
+          {pending ? (
+            <li role="presentation" className="px-3 py-3 text-sm text-text-secondary">
+              {t('searching')}
+            </li>
+          ) : results.length === 0 ? (
             <>
               <li role="presentation" className="px-3 py-3 text-sm text-text-secondary break-words">
-                {t('noMatches', { query })}
+                {t('noMatches', { query: shownQuery })}
               </li>
               {canSuggest && (
                 <li
@@ -171,11 +212,11 @@ export function TaxonomyCombobox({ entries, label, placeholder, describe, select
                   role="option"
                   aria-selected={false}
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => suggest(query)}
+                  onClick={() => suggest(shownQuery)}
                   className="flex min-h-11 cursor-pointer items-center gap-2 bg-surface-brand-light/40 px-3 py-2 outline outline-2 -outline-offset-2 outline-border-brand"
                 >
                   <Plus className="size-4 shrink-0 text-text-brand" aria-hidden />
-                  <span className="min-w-0 flex-1 break-words text-sm font-medium text-text-brand">{t('suggestAction', { query })}</span>
+                  <span className="min-w-0 flex-1 break-words text-sm font-medium text-text-brand">{t('suggestAction', { query: shownQuery })}</span>
                 </li>
               )}
             </>
@@ -183,9 +224,10 @@ export function TaxonomyCombobox({ entries, label, placeholder, describe, select
             results.map((entry, i) => {
               const chosen = selectedCodes?.has(entry.code) ?? false;
               const second = describe?.(entry);
+              const after = suffix?.(entry);
               return (
                 <li
-                  key={entry.code}
+                  key={entryKey(entry)}
                   id={optionId(i)}
                   role="option"
                   aria-selected={chosen}
@@ -199,7 +241,10 @@ export function TaxonomyCombobox({ entries, label, placeholder, describe, select
                   )}
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block break-words text-sm font-medium text-text-primary">{entry.label}</span>
+                    <span className="block break-words text-sm font-medium text-text-primary">
+                      {entry.label}
+                      {after && <span className="font-normal text-text-secondary"> — {after}</span>}
+                    </span>
                     {entry.matchedName && (
                       <span className="block break-words text-xs italic text-text-secondary">{t('matchedAs', { name: entry.matchedName })}</span>
                     )}

@@ -1,7 +1,9 @@
 import { gql } from '@apollo/client';
-import { useMutation, useQuery } from '@apollo/client/react';
-import { useMemo } from 'react';
+import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
+import { useCallback, useMemo } from 'react';
+import { useLocale } from 'next-intl';
 import { outcomeFromError, outcomeFromResult, type SuggestOutcome } from '@/lib/taxonomySuggest';
+import { SERVER_SEARCH_LIMIT, type TaxonomySkillHit } from '@/lib/taxonomySkillSearch';
 import { buildTaxonomyIndex, type TaxonomyArea, type TaxonomyChip, type TaxonomyIndex } from '@/lib/taxonomyTree';
 
 /**
@@ -20,23 +22,18 @@ import { buildTaxonomyIndex, type TaxonomyArea, type TaxonomyChip, type Taxonomy
  * served, so nothing is hidden client-side.
  */
 export const PROFILE_TAXONOMY = gql`
-  query ProfileTaxonomy {
-    profileTaxonomy {
+  query ProfileTaxonomy($locale: String) {
+    profileTaxonomy(locale: $locale) {
       sectors
       skills
       version
       areas {
         code
+        label
         interest
-        names {
-          en
-          de
-          fr
-          it
-          nl
-        }
         sectors {
           code
+          label
           interest
           names {
             en
@@ -47,27 +44,33 @@ export const PROFILE_TAXONOMY = gql`
           }
           skills {
             code
-            names {
-              en
-              de
-              fr
-              it
-              nl
-            }
+            label
+            home
           }
         }
       }
       interestChips {
         code
         areaCode
-        names {
-          en
-          de
-          fr
-          it
-          nl
-        }
+        label
       }
+    }
+  }
+`;
+
+/**
+ * Server skill search: one hit per (skill, sector). Names in all five languages are searched on
+ * the server; `label` comes back in the asked language, `matchedName` is the name that matched
+ * when it is not the label.
+ */
+export const SEARCH_TAXONOMY_SKILLS = gql`
+  query SearchTaxonomySkills($query: String!, $locale: String, $sectorCode: String, $areaCode: String, $limit: Int) {
+    searchTaxonomySkills(query: $query, locale: $locale, sectorCode: $sectorCode, areaCode: $areaCode, limit: $limit) {
+      skillCode
+      sectorCode
+      home
+      label
+      matchedName
     }
   }
 `;
@@ -101,7 +104,10 @@ const EMPTY_INDEX: TaxonomyIndex = buildTaxonomyIndex([], []);
  * The flat lists and the tree-derived indexes are memoised on the result.
  */
 export function useProfileTaxonomy(options: { skip?: boolean } = {}) {
+  // Label-only download in the person's language (+ English): keeps the list small. One cache entry per locale.
+  const locale = useLocale();
   const { data, loading, error, refetch } = useQuery<ProfileTaxonomyData>(PROFILE_TAXONOMY, {
+    variables: { locale },
     fetchPolicy: 'cache-first',
     skip: options.skip,
     context: { silentErrors: true },
@@ -121,6 +127,29 @@ export function useProfileTaxonomy(options: { skip?: boolean } = {}) {
     error,
     refetch,
   };
+}
+
+/**
+ * Server skill search (2+ characters; the caller debounces). Rejects on a failed call so the
+ * caller can fall back to the local match; `signal` cancels the request when the person keeps typing.
+ */
+export function useTaxonomySkillSearch() {
+  const client = useApolloClient();
+  const locale = useLocale();
+  const search = useCallback(
+    async (query: string, opts: { signal?: AbortSignal; sectorCode?: string; areaCode?: string; limit?: number } = {}): Promise<TaxonomySkillHit[]> => {
+      const { data, error } = await client.query<{ searchTaxonomySkills?: TaxonomySkillHit[] | null }>({
+        query: SEARCH_TAXONOMY_SKILLS,
+        variables: { query, locale, sectorCode: opts.sectorCode, areaCode: opts.areaCode, limit: opts.limit ?? SERVER_SEARCH_LIMIT },
+        fetchPolicy: 'cache-first',
+        context: { silentErrors: true, fetchOptions: { signal: opts.signal } },
+      });
+      if (error) throw error;
+      return data?.searchTaxonomySkills ?? [];
+    },
+    [client, locale],
+  );
+  return { search };
 }
 
 /**

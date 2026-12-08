@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus, X } from 'lucide-react';
-import { buildFlatEntries, buildSearchEntries, type SearchEntry } from '@/lib/taxonomyTree';
+import { buildFlatEntries, buildSearchEntries, matchesFilter, type SearchEntry } from '@/lib/taxonomyTree';
+import { hitsToEntries } from '@/lib/taxonomySkillSearch';
 import { taxonomyOptions, useTaxonomyLabels } from '@/lib/profileTaxonomy';
 import { TAXONOMY_FEATURES } from '@/lib/taxonomyFeatures';
-import type { useProfileTaxonomy } from '@/services/gql/taxonomy';
+import { useTaxonomySkillSearch, type useProfileTaxonomy } from '@/services/gql/taxonomy';
 import { TaxonomyCombobox } from './TaxonomyCombobox';
 import { SuggestSkillForm, type SectorChoice } from './SuggestSkillForm';
 
@@ -16,7 +17,12 @@ type Taxonomy = ReturnType<typeof useProfileTaxonomy>;
 export interface SkillOption {
   id: string;
   label: string;
+  /** Sector the skill was picked under (the browsed sector, or the search hit's sector). Sent as `sectorCode`. */
+  sectorCode?: string;
 }
+
+/** Browse lists longer than this get a filter box. */
+const FILTER_BOX_MIN = 12;
 
 const SELECT_CLASS =
   'h-12 w-full min-w-0 truncate rounded-lg border border-border-subtle bg-surface-default px-3 text-base text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-brand md:h-10 md:text-sm';
@@ -32,8 +38,9 @@ interface SkillPickerProps {
 
 /**
  * Add skills by searching every skill by name, or by browsing area → sector.
- * Picking an entry toggles it in `selected`; the caller keeps submitting the
- * codes exactly as before. With no tree (an older gateway) it searches the
+ * Picking an entry toggles it in `selected` (with the sector it was picked under);
+ * the caller keeps submitting the codes. A skill listed in several sectors shows up
+ * once per sector in search and under each sector when browsing. With no tree (an older gateway) it searches the
  * flat skill list instead.
  */
 export function SkillPicker({ taxonomy, selected, onChange, haveCodes, idPrefix }: SkillPickerProps) {
@@ -45,6 +52,8 @@ export function SkillPicker({ taxonomy, selected, onChange, haveCodes, idPrefix 
   const [area, setArea] = useState('');
   const [sector, setSector] = useState('');
   const [suggesting, setSuggesting] = useState(false);
+  const [sectorFilter, setSectorFilter] = useState('');
+  const { search: searchSkills } = useTaxonomySkillSearch();
   /** Search-path suggestion: the typed text. `key` remounts the form so a new search starts clean. */
   const [searchSuggest, setSearchSuggest] = useState<{ text: string; key: number } | null>(null);
 
@@ -66,6 +75,15 @@ export function SkillPicker({ taxonomy, selected, onChange, haveCodes, idPrefix 
     const found = index.areas.find((a) => a.code === area)?.sectors.find((s) => s.code === sector);
     return taxonomyOptions((found?.skills ?? []).map((s) => s.code), labels.skill, labels.locale);
   }, [index.areas, area, sector, labels.skill, labels.locale]);
+  const shownSkillOptions = useMemo(
+    () => (sectorFilter.trim() ? skillOptions.filter((o) => matchesFilter(sectorFilter, o.label)) : skillOptions),
+    [skillOptions, sectorFilter],
+  );
+
+  const serverSearch = useCallback(
+    async (query: string, signal: AbortSignal) => hitsToEntries(await searchSkills(query, { signal }), index),
+    [searchSkills, index],
+  );
 
   const sectorChoice = useMemo<SectorChoice>(
     () => ({
@@ -77,9 +95,20 @@ export function SkillPicker({ taxonomy, selected, onChange, haveCodes, idPrefix 
     [areaOptions, index.areas, labels.sector, labels.locale, area, sector],
   );
 
-  const toggle = (code: string, label: string) => {
+  /**
+   * Picks a skill under `sectorCode`. Picking it again under the SAME sector removes it; under
+   * another sector moves it there (a skill is added once, under one sector).
+   */
+  const toggle = (code: string, label: string, sectorCode?: string) => {
     if (haveCodes.has(code)) return;
-    onChange(chosenCodes.has(code) ? selected.filter((s) => s.id !== code) : [...selected, { id: code, label }]);
+    const current = selected.find((s) => s.id === code);
+    if (current && (!sectorCode || current.sectorCode === sectorCode)) {
+      onChange(selected.filter((s) => s.id !== code));
+    } else if (current) {
+      onChange(selected.map((s) => (s.id === code ? { id: code, label, sectorCode } : s)));
+    } else {
+      onChange([...selected, { id: code, label, ...(sectorCode ? { sectorCode } : {}) }]);
+    }
   };
 
   return (
@@ -110,8 +139,10 @@ export function SkillPicker({ taxonomy, selected, onChange, haveCodes, idPrefix 
         label={t('searchSkills')}
         placeholder={t('searchSkillsPlaceholder')}
         selectedCodes={markedCodes}
-        describe={(e) => (e.parentCode ? `${labels.area(e.areaCode)} · ${labels.sector(e.parentCode)}` : '')}
-        onSelect={(e) => toggle(e.code, e.label)}
+        suffix={(e) => (e.parentCode ? labels.sector(e.parentCode) : '')}
+        describe={(e) => (e.areaCode ? labels.area(e.areaCode) : '')}
+        serverSearch={hasTree ? serverSearch : undefined}
+        onSelect={(e) => toggle(e.code, e.label, e.parentCode || undefined)}
         onSuggest={TAXONOMY_FEATURES.suggestSkill && hasTree ? (text) => setSearchSuggest({ text, key: Date.now() }) : undefined}
       />
 
@@ -138,6 +169,7 @@ export function SkillPicker({ taxonomy, selected, onChange, haveCodes, idPrefix 
                 onChange={(e) => {
                   setArea(e.target.value);
                   setSector('');
+                  setSectorFilter('');
                   setSuggesting(false);
                 }}
                 className={SELECT_CLASS}
@@ -160,6 +192,7 @@ export function SkillPicker({ taxonomy, selected, onChange, haveCodes, idPrefix 
                 disabled={!area}
                 onChange={(e) => {
                   setSector(e.target.value);
+                  setSectorFilter('');
                   setSuggesting(false);
                 }}
                 className={`${SELECT_CLASS} disabled:opacity-60`}
@@ -180,30 +213,55 @@ export function SkillPicker({ taxonomy, selected, onChange, haveCodes, idPrefix 
               {skillOptions.length === 0 ? (
                 <p className="px-3 py-2 text-sm text-text-secondary">{t('noSkillsInSector')}</p>
               ) : (
-                <ul className="max-h-56 overflow-y-auto overscroll-contain py-1">
-                  {skillOptions.map((o) => {
-                    const have = haveCodes.has(o.code);
-                    const id = `${idPrefix}-skill-${o.code}`;
-                    return (
-                      <li key={o.code}>
-                        <label htmlFor={id} className={`flex min-h-11 items-start gap-3 px-3 py-2 ${have ? 'opacity-70' : 'cursor-pointer hover:bg-surface-subtle'}`}>
-                          <input
-                            id={id}
-                            type="checkbox"
-                            checked={have || chosenCodes.has(o.code)}
-                            disabled={have}
-                            onChange={() => toggle(o.code, o.label)}
-                            className="mt-0.5 size-5 shrink-0 accent-[#186682] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#186682]"
-                          />
-                          <span className="min-w-0 flex-1 break-words text-sm text-text-primary">
-                            {o.label}
-                            {have && <span className="ml-2 text-xs text-text-secondary">({t('alreadyAdded')})</span>}
-                          </span>
-                        </label>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <>
+                  {skillOptions.length > FILTER_BOX_MIN && (
+                    <div className="px-3 pb-1 pt-2">
+                      <label htmlFor={`${idPrefix}-filter`} className="sr-only">
+                        {t('filterSkillsInSector', { sector: labels.sector(sector) })}
+                      </label>
+                      <input
+                        id={`${idPrefix}-filter`}
+                        type="text"
+                        value={sectorFilter}
+                        onChange={(e) => setSectorFilter(e.target.value)}
+                        maxLength={80}
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder={t('filterSkillsPlaceholder')}
+                        className="h-12 w-full min-w-0 rounded-lg border border-border-subtle bg-surface-default px-3 text-base text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-brand md:h-10 md:text-sm"
+                      />
+                    </div>
+                  )}
+                  {shownSkillOptions.length === 0 ? (
+                    <p className="break-words px-3 py-2 text-sm text-text-secondary">{t('noFilterMatches', { query: sectorFilter.trim() })}</p>
+                  ) : (
+                    <ul className="max-h-56 overflow-y-auto overscroll-contain py-1">
+                      {shownSkillOptions.map((o) => {
+                        const have = haveCodes.has(o.code);
+                        const id = `${idPrefix}-skill-${o.code}`;
+                        const picked = selected.some((x) => x.id === o.code && (!x.sectorCode || x.sectorCode === sector));
+                        return (
+                          <li key={o.code}>
+                            <label htmlFor={id} className={`flex min-h-11 items-start gap-3 px-3 py-2 ${have ? 'opacity-70' : 'cursor-pointer hover:bg-surface-subtle'}`}>
+                              <input
+                                id={id}
+                                type="checkbox"
+                                checked={have || picked}
+                                disabled={have}
+                                onChange={() => toggle(o.code, o.label, sector)}
+                                className="mt-0.5 size-5 shrink-0 accent-[#186682] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#186682]"
+                              />
+                              <span className="min-w-0 flex-1 break-words text-sm text-text-primary">
+                                {o.label}
+                                {have && <span className="ml-2 text-xs text-text-secondary">({t('alreadyAdded')})</span>}
+                              </span>
+                            </label>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </>
               )}
 
               {TAXONOMY_FEATURES.suggestSkill && (
