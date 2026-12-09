@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
-import { BriefcaseBusiness, ChartLine, LayoutGrid, Package, ReceiptText, Wallet } from 'lucide-react';
+import { BriefcaseBusiness, Building2, ChartLine, LayoutGrid, Package, ReceiptText, ShieldCheck, Wallet } from 'lucide-react';
 
-export type VendorSectionKey = 'overview' | 'orders' | 'products' | 'services' | 'sales' | 'payouts';
+export type VendorSectionKey = 'overview' | 'orders' | 'products' | 'services' | 'sales' | 'payouts' | 'verification' | 'business';
 
 export interface VendorSection {
   key: VendorSectionKey;
@@ -19,7 +19,21 @@ export const VENDOR_SECTIONS: VendorSection[] = [
   { key: 'services', href: '/vendors/services', labelKey: 'services', icon: BriefcaseBusiness },
   { key: 'sales', href: '/vendors/sales', labelKey: 'sales', icon: ChartLine },
   { key: 'payouts', href: '/vendors/payouts', labelKey: 'payouts', icon: Wallet },
+  { key: 'verification', href: '/vendors/verification', labelKey: 'verification', icon: ShieldCheck },
+  { key: 'business', href: '/vendors/business', labelKey: 'business', icon: Building2 },
 ];
+
+/**
+ * The tabs a vendor sees: products only for a vendor who sells products,
+ * services only for one who offers services, both for BOTH. While the offering
+ * is still loading (`null`) neither kind-specific tab shows, so the strip never
+ * flashes the wrong tabs.
+ */
+export function sectionsForOffering(offering: 'PRODUCTS' | 'SERVICES' | 'BOTH' | null): VendorSection[] {
+  const products = offering === 'PRODUCTS' || offering === 'BOTH';
+  const services = offering === 'SERVICES' || offering === 'BOTH';
+  return VENDOR_SECTIONS.filter((s) => (s.key === 'products' ? products : s.key === 'services' ? services : true));
+}
 
 /**
  * Which section a locale-less path belongs to, and whether it IS that section's

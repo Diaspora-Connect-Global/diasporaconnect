@@ -2699,7 +2699,7 @@
       "label": "Progression de la création du compte vendeur",
       "welcome": "Bienvenue",
       "offer": "Votre offre",
-      "documents": "Documents",
+      "documents": "Vérification",
       "stepOf": "Étape {current} sur {total}"
     },
     "common": {
@@ -2735,18 +2735,33 @@
       "services": {
         "title": "Proposer des services",
         "description": "Proposez vos compétences et votre temps à la réservation."
+      },
+      "both": {
+        "title": "Les deux",
+        "description": "Vendez des produits et proposez des services depuis un seul compte."
+      },
+      "registered": {
+        "legend": "Êtes-vous une entreprise enregistrée ?",
+        "hint": "Les entreprises enregistrées doivent fournir leur document d’immatriculation lors de la vérification.",
+        "yes": "Oui, mon entreprise est enregistrée",
+        "no": "Non, je vends en tant que particulier"
       }
     },
     "documents": {
-      "title": "Ajouter des documents d'entreprise",
-      "subtitle": "Importez les documents relatifs à votre entreprise dans un seul fichier PDF.",
-      "upload": "Importer un document",
-      "supported": "Type de fichier pris en charge : PDF",
-      "selected": "Sélectionné : {name}",
-      "errorPdf": "Seuls les fichiers PDF sont pris en charge.",
-      "noteOneFile": "Tous les documents doivent être regroupés et importés dans un seul fichier.",
-      "notePdf": "Seul le format PDF est pris en charge.",
-      "noteSize": "La taille du fichier ne doit pas dépasser 1 Mo."
+      "title": "Vérifiez votre entreprise",
+      "subtitle": "Nous créons maintenant votre compte vendeur. Vous importerez vos documents sur la page suivante.",
+      "create": "Créer mon compte vendeur",
+      "next": "Ensuite, ces documents vous seront demandés :",
+      "list": {
+        "governmentId": "Pièce d’identité officielle",
+        "proofOfAddress": "Justificatif de domicile",
+        "taxId": "Numéro d’identification fiscale",
+        "businessRegistrationRequired": "Immatriculation de l’entreprise (obligatoire pour vous)",
+        "businessRegistrationOptional": "Immatriculation de l’entreprise (facultative pour vous)"
+      },
+      "noteFiles": "Chaque document peut être un PDF, JPG ou PNG de 10 Mo maximum.",
+      "notePrivate": "Vos documents restent privés et ne sont vus que par notre équipe de vérification.",
+      "noteOwner": "Les acheteurs voient votre nom comme celui de la personne qui gère ce vendeur."
     },
     "rail": {
       "title": "Ce que vous obtenez",
@@ -2777,7 +2792,9 @@
       "services": "Services",
       "products": "Produits",
       "sales": "Ventes",
-      "payouts": "Paiements"
+      "payouts": "Paiements",
+      "verification": "Vérification",
+      "business": "Infos entreprise"
     },
     "orders": {
       "title": "Commandes",
@@ -3182,6 +3199,182 @@
       "approxAmount": "≈ {amount}",
       "openOrdersCaption": "commandes ouvertes",
       "earningsConverted": "Gagné en {amounts}, affiché dans votre devise au taux du jour"
+    },
+    "kindGuard": {
+      "productsTitle": "Votre compte est configuré pour les services",
+      "productsBody": "Vous pouvez demander l’ajout de produits depuis les Infos entreprise.",
+      "servicesTitle": "Votre compte est configuré pour les produits",
+      "servicesBody": "Vous pouvez demander l’ajout de services depuis les Infos entreprise.",
+      "cta": "Aller aux Infos entreprise"
+    },
+    "verification": {
+      "title": "Vérification",
+      "subtitle": "Importez vos documents pour que nous puissions vérifier votre entreprise. Chaque document est examiné séparément.",
+      "welcome": "Votre compte vendeur est créé. Étape suivante : importez vos documents ci-dessous.",
+      "banner": {
+        "notStarted": {
+          "title": "Pas commencée",
+          "body": "Importez vos documents pour être vérifié. Cela ne prend que quelques minutes."
+        },
+        "inProgress": {
+          "title": "En cours",
+          "body": "Il manque encore des documents obligatoires. Importez-les pour continuer."
+        },
+        "inReview": {
+          "title": "En cours d’examen",
+          "body": "Nous avons reçu vos documents et les examinons. Vous n’avez rien à faire pour l’instant."
+        },
+        "actionNeeded": {
+          "title": "Action requise",
+          "body": "Au moins un document n’a pas été accepté. Lisez le motif ci-dessous et importez un nouveau fichier pour ce document uniquement."
+        },
+        "verified": {
+          "title": "Vérifié",
+          "body": "Tous vos documents obligatoires sont approuvés. Votre entreprise est vérifiée."
+        }
+      },
+      "documentsTitle": "Vos documents",
+      "fileRules": "Importez un PDF, JPG ou PNG de 10 Mo maximum.",
+      "privacy": "Vos documents restent privés. Seule notre équipe de vérification peut les ouvrir, uniquement pour contrôler votre entreprise.",
+      "required": "Obligatoire",
+      "optional": "Facultatif",
+      "status": {
+        "notSubmitted": "Non envoyé",
+        "inReview": "En cours d’examen",
+        "approved": "Approuvé",
+        "rejected": "Refusé"
+      },
+      "documents": {
+        "governmentId": {
+          "name": "Pièce d’identité officielle",
+          "hint": "Passeport, carte d’identité nationale ou permis de conduire."
+        },
+        "proofOfAddress": {
+          "name": "Justificatif de domicile",
+          "hint": "Une facture récente ou un relevé bancaire indiquant votre adresse."
+        },
+        "businessRegistration": {
+          "name": "Immatriculation de l’entreprise",
+          "hint": "Votre certificat d’immatriculation. Obligatoire pour les entreprises enregistrées."
+        },
+        "taxId": {
+          "name": "Numéro d’identification fiscale",
+          "hint": "Un document indiquant votre numéro d’identification fiscale."
+        }
+      },
+      "sentOn": "Envoyé le {date}",
+      "rejectionReason": "Motif du refus",
+      "uploadNamed": "Importer : {name}",
+      "replaceNamed": "Remplacer : {name}",
+      "uploaded": "{name} envoyé pour examen.",
+      "progress": {
+        "preparing": "Préparation…",
+        "uploading": "Envoi de votre fichier…",
+        "saving": "Enregistrement…"
+      },
+      "errors": {
+        "file": "Importez un PDF, JPG ou PNG de 10 Mo maximum.",
+        "upload": "Le fichier n’a pas pu être envoyé. Vérifiez votre connexion et réessayez.",
+        "generic": "Un problème est survenu. Veuillez réessayer."
+      },
+      "loadFailedTitle": "Impossible de charger votre vérification",
+      "loadFailedBody": "Veuillez réessayer dans un instant.",
+      "retry": "Réessayer"
+    },
+    "business": {
+      "title": "Infos entreprise",
+      "subtitle": "Comment les acheteurs voient votre entreprise, et ce que vous proposez.",
+      "publicNotice": "Tout ce qui figure sur cette page est affiché sur votre page vendeur publique.",
+      "formLabel": "Informations publiques de l’entreprise",
+      "optional": "facultatif",
+      "fields": {
+        "displayName": "Nom de l’entreprise",
+        "logo": "Logo",
+        "description": "À propos de votre entreprise",
+        "email": "E-mail professionnel",
+        "phone": "Téléphone professionnel",
+        "website": "Site web",
+        "line1": "Adresse (ligne 1)",
+        "line2": "Adresse (ligne 2)",
+        "city": "Ville",
+        "region": "Région ou État",
+        "postalCode": "Code postal",
+        "country": "Pays"
+      },
+      "hints": {
+        "description": "{max} caractères maximum.",
+        "phone": "Indiquez l’indicatif du pays, par exemple +233241234567.",
+        "website": "Commencez par http:// ou https://."
+      },
+      "contactTitle": "Contact",
+      "addressTitle": "Adresse",
+      "countryPlaceholder": "Sélectionnez un pays",
+      "errors": {
+        "required": "Ce champ est obligatoire.",
+        "min": "Utilisez au moins {min} caractères.",
+        "max": "Utilisez au plus {max} caractères.",
+        "email": "Saisissez une adresse e-mail valide.",
+        "phone": "Saisissez le numéro avec son indicatif, par exemple +233241234567.",
+        "website": "Saisissez une adresse web commençant par http:// ou https://.",
+        "country": "Choisissez un pays dans la liste."
+      },
+      "logoAlt": "Votre logo actuel",
+      "logoAdd": "Ajouter un logo",
+      "logoChange": "Changer le logo",
+      "logoRemove": "Retirer le logo",
+      "logoRules": "JPG, PNG ou WebP, 5 Mo maximum.",
+      "logoUploading": "Envoi du logo…",
+      "logoFailed": "Le logo n’a pas pu être envoyé. Veuillez réessayer.",
+      "save": "Enregistrer les infos",
+      "saving": "Enregistrement…",
+      "saved": "Infos de l’entreprise enregistrées.",
+      "saveFailed": "Vos informations n’ont pas pu être enregistrées. Veuillez réessayer.",
+      "loadFailedTitle": "Impossible de charger les infos de votre entreprise",
+      "loadFailedBody": "Veuillez réessayer dans un instant.",
+      "retry": "Réessayer",
+      "offering": {
+        "title": "Ce que vous proposez",
+        "intro": "Votre espace n’affiche que ce que vous proposez. Pour le modifier, envoyez une demande : notre équipe l’examine avant qu’elle ne prenne effet.",
+        "current": "Vous proposez actuellement :",
+        "names": {
+          "PRODUCTS": "Produits",
+          "SERVICES": "Services",
+          "BOTH": "Produits et services"
+        },
+        "pendingTitle": "En attente d’examen : passage à {offering}",
+        "pendingBody": "Vous l’avez demandé le {date}. Rien ne change tant que notre équipe ne l’a pas approuvé.",
+        "yourReason": "Votre motif :",
+        "cancelRequest": "Annuler la demande",
+        "cancelled": "Demande annulée.",
+        "requestLegend": "Passer à",
+        "chooseOne": "Choisissez ce que vous souhaitez proposer.",
+        "reason": "Motif",
+        "optional": "facultatif",
+        "requestChange": "Demander le changement",
+        "reviewNote": "En cas d’approbation, les annonces d’un type que vous ne proposez plus sont dépubliées, pas supprimées. Les commandes existantes ne sont pas touchées.",
+        "requested": "Demande envoyée. Notre équipe va l’examiner.",
+        "requestFailed": "Votre demande n’a pas pu être envoyée. Veuillez réessayer.",
+        "cancelFailed": "La demande n’a pas pu être annulée. Veuillez réessayer."
+      },
+      "ownerNotice": "Les acheteurs voient votre nom comme celui de la personne qui gère ce vendeur.",
+      "addressRecommended": "Recommandé : les acheteurs font davantage confiance aux vendeurs qui indiquent une adresse.",
+      "addressReminder": {
+        "title": "Ajoutez l’adresse de votre entreprise",
+        "body": "C’est facultatif, mais les acheteurs font davantage confiance aux vendeurs qui indiquent une adresse. Ajoutez la rue, la ville et le pays.",
+        "cta": "Ajouter l’adresse",
+        "dismiss": "Masquer ce rappel pour l’instant"
+      }
+    },
+    "publicCard": {
+      "title": "À propos du vendeur",
+      "opensNewTab": "(s’ouvre dans un nouvel onglet)",
+      "runBy": "Géré par",
+      "checksLabel": "Vérifications effectuées",
+      "checks": {
+        "idVerified": "Identité vérifiée",
+        "addressVerified": "Adresse vérifiée",
+        "registeredBusiness": "Entreprise enregistrée"
+      }
     }
   },
   "common": {

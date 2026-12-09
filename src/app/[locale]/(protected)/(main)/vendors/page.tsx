@@ -8,11 +8,12 @@ import { GET_VENDOR_DASHBOARD, LIST_VENDOR_ORDERS } from "@/services/gql/vendor"
 import type { GetVendorDashboardResponse, ListVendorOrdersResponse } from "@/services/gql/types/vendor";
 import { circleUserDisplayName, useCircleUsers } from "@/hooks/useCircleUsers";
 import { formatMinorExact } from "@/lib/compensation";
+import { AddListingCta } from "@/components/vendors/offering";
+import { AddressReminder } from "@/components/vendors/business/AddressReminder";
 import PageLoader from "@/components/custom/PageLoader";
 import { EmptyState } from "@/components/feedback";
 import { ICON_CHIP_CLASS } from "@/components/more/MoreLinkCard";
 import {
-  VENDOR_BTN_PRIMARY,
   VENDOR_CARD,
   VENDOR_LINK,
   VENDOR_SECTION_TITLE,
@@ -25,7 +26,6 @@ import { useVendorEarnings } from "@/components/vendors/useVendorEarnings";
 export default function OverviewPage() {
   const t = useTranslations("vendors.overview");
   const tOrders = useTranslations("vendors.orders");
-  const tShell = useTranslations("vendors.shell");
   const tIdentity = useTranslations("common.identity");
   const locale = useLocale();
 
@@ -117,6 +117,7 @@ export default function OverviewPage() {
   return (
     <div className="space-y-6">
       <VendorScreenHeading title={t("title")} subtitle={t("subtitle")} />
+      <AddressReminder linkToBusiness />
 
       <section aria-label={t("title")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -172,9 +173,7 @@ export default function OverviewPage() {
               title={t("emptyTitle")}
               description={t("emptyDescription")}
               action={
-                <Link href="/vendors/products/add-product" prefetch={false} className={VENDOR_BTN_PRIMARY}>
-                  {tShell("addProduct")}
-                </Link>
+                <AddListingCta />
               }
             />
           </div>

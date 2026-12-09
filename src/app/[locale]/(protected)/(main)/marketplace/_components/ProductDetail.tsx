@@ -7,6 +7,7 @@ import { formatAmountWithCurrency } from "@/lib/displayCurrency";
 import { useConvertedDisplayPrice } from "@/hooks/useConvertedDisplayPrice";
 import type { CartItem, Product } from "./types";
 import { UserBadge } from "@/components/custom/userBadge";
+import { SellerBusinessCard } from "@/components/vendors/public/SellerBusinessCard";
 import { resolveUserTier } from "@/lib/userTier";
 import { ProductReviews } from "./ProductReviews";
 import {
@@ -133,6 +134,7 @@ export function ProductDetail({
                 <Chips items={tags} />
               </SectionCard>
             )}
+            <SellerBusinessCard vendorId={product.seller} />
             {/* Ratings from verified buyers. Public — no sign-in required to read. */}
             {product.id && <ProductReviews productId={String(product.id)} />}
           </>

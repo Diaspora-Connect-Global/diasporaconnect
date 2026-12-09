@@ -3006,7 +3006,7 @@
       "label": "Vendor setup progress",
       "welcome": "Welcome",
       "offer": "What you offer",
-      "documents": "Documents",
+      "documents": "Verification",
       "stepOf": "Step {current} of {total}"
     },
     "common": {
@@ -3042,18 +3042,33 @@
       "services": {
         "title": "Provide services",
         "description": "Offer your skills and time for customers to book."
+      },
+      "both": {
+        "title": "Both",
+        "description": "Sell products and offer services from one account."
+      },
+      "registered": {
+        "legend": "Are you a registered business?",
+        "hint": "Registered businesses are asked for their registration document when they get verified.",
+        "yes": "Yes, my business is registered",
+        "no": "No, I sell as an individual"
       }
     },
     "documents": {
-      "title": "Add business documents",
-      "subtitle": "Upload documents relating to your business, as one PDF file.",
-      "upload": "Upload document",
-      "supported": "Supported file type: PDF",
-      "selected": "Selected: {name}",
-      "errorPdf": "Only PDF files are supported.",
-      "noteOneFile": "All documents should be put together and uploaded as one file.",
-      "notePdf": "Supported document upload is PDF.",
-      "noteSize": "File size must not be more than 1 MB."
+      "title": "Verify your business",
+      "subtitle": "We create your vendor account now. You upload your documents on the next page.",
+      "create": "Create my vendor account",
+      "next": "Next you will be asked for these documents:",
+      "list": {
+        "governmentId": "Government ID",
+        "proofOfAddress": "Proof of address",
+        "taxId": "Tax ID",
+        "businessRegistrationRequired": "Business registration (required for you)",
+        "businessRegistrationOptional": "Business registration (optional for you)"
+      },
+      "noteFiles": "Each document can be a PDF, JPG or PNG up to 10 MB.",
+      "notePrivate": "Your documents stay private and are only seen by our review team.",
+      "noteOwner": "Buyers see your name as the person running this vendor."
     },
     "rail": {
       "title": "What you get",
@@ -3084,7 +3099,9 @@
       "services": "Services",
       "products": "Products",
       "sales": "Sales",
-      "payouts": "Payouts"
+      "payouts": "Payouts",
+      "verification": "Verification",
+      "business": "Business details"
     },
     "orders": {
       "title": "Orders",
@@ -3489,6 +3506,182 @@
       "approxAmount": "≈ {amount}",
       "openOrdersCaption": "open orders",
       "earningsConverted": "Earned as {amounts}, shown in your currency at today's rate"
+    },
+    "kindGuard": {
+      "productsTitle": "Your account is set up for services",
+      "productsBody": "You can ask to add products from Business details.",
+      "servicesTitle": "Your account is set up for products",
+      "servicesBody": "You can ask to add services from Business details.",
+      "cta": "Go to Business details"
+    },
+    "verification": {
+      "title": "Verification",
+      "subtitle": "Upload your documents so we can verify your business. Each document is reviewed separately.",
+      "welcome": "Your vendor account is created. Next step: upload your documents below.",
+      "banner": {
+        "notStarted": {
+          "title": "Not started",
+          "body": "Upload your documents to get verified. It only takes a few minutes."
+        },
+        "inProgress": {
+          "title": "In progress",
+          "body": "Some required documents are still missing. Upload them to continue."
+        },
+        "inReview": {
+          "title": "In review",
+          "body": "We have your documents and are reviewing them. You do not need to do anything now."
+        },
+        "actionNeeded": {
+          "title": "Action needed",
+          "body": "At least one document was not accepted. Read the reason below and upload a new file for that document only."
+        },
+        "verified": {
+          "title": "Verified",
+          "body": "All your required documents are approved. Your business is verified."
+        }
+      },
+      "documentsTitle": "Your documents",
+      "fileRules": "Upload a PDF, JPG or PNG up to 10 MB.",
+      "privacy": "Your documents are kept private. Only our review team can open them, and only to check your business.",
+      "required": "Required",
+      "optional": "Optional",
+      "status": {
+        "notSubmitted": "Not submitted",
+        "inReview": "In review",
+        "approved": "Approved",
+        "rejected": "Not accepted"
+      },
+      "documents": {
+        "governmentId": {
+          "name": "Government ID",
+          "hint": "Passport, national ID card or driving licence."
+        },
+        "proofOfAddress": {
+          "name": "Proof of address",
+          "hint": "A recent utility bill or bank statement showing your address."
+        },
+        "businessRegistration": {
+          "name": "Business registration",
+          "hint": "Your certificate of registration. Required for registered businesses."
+        },
+        "taxId": {
+          "name": "Tax ID",
+          "hint": "A document showing your tax identification number."
+        }
+      },
+      "sentOn": "Sent on {date}",
+      "rejectionReason": "Why it was not accepted",
+      "uploadNamed": "Upload {name}",
+      "replaceNamed": "Replace {name}",
+      "uploaded": "{name} sent for review.",
+      "progress": {
+        "preparing": "Getting ready…",
+        "uploading": "Uploading your file…",
+        "saving": "Saving…"
+      },
+      "errors": {
+        "file": "Upload a PDF, JPG or PNG up to 10 MB.",
+        "upload": "The file could not be uploaded. Check your connection and try again.",
+        "generic": "Something went wrong. Please try again."
+      },
+      "loadFailedTitle": "We could not load your verification",
+      "loadFailedBody": "Please try again in a moment.",
+      "retry": "Try again"
+    },
+    "business": {
+      "title": "Business details",
+      "subtitle": "How buyers see your business, and what you offer.",
+      "publicNotice": "Everything on this page is shown on your public vendor page.",
+      "formLabel": "Public business details",
+      "optional": "optional",
+      "fields": {
+        "displayName": "Business name",
+        "logo": "Logo",
+        "description": "About your business",
+        "email": "Business email",
+        "phone": "Business phone",
+        "website": "Website",
+        "line1": "Address line 1",
+        "line2": "Address line 2",
+        "city": "City",
+        "region": "Region or state",
+        "postalCode": "Postal code",
+        "country": "Country"
+      },
+      "hints": {
+        "description": "Up to {max} characters.",
+        "phone": "Include the country code, for example +233241234567.",
+        "website": "Start with http:// or https://."
+      },
+      "contactTitle": "Contact",
+      "addressTitle": "Address",
+      "countryPlaceholder": "Select a country",
+      "errors": {
+        "required": "This field is required.",
+        "min": "Use at least {min} characters.",
+        "max": "Use at most {max} characters.",
+        "email": "Enter a valid email address.",
+        "phone": "Enter the number with its country code, for example +233241234567.",
+        "website": "Enter a web address that starts with http:// or https://.",
+        "country": "Choose a country from the list."
+      },
+      "logoAlt": "Your current logo",
+      "logoAdd": "Add logo",
+      "logoChange": "Change logo",
+      "logoRemove": "Remove logo",
+      "logoRules": "JPG, PNG or WebP, up to 5 MB.",
+      "logoUploading": "Uploading logo…",
+      "logoFailed": "The logo could not be uploaded. Please try again.",
+      "save": "Save business details",
+      "saving": "Saving…",
+      "saved": "Business details saved.",
+      "saveFailed": "Your details could not be saved. Please try again.",
+      "loadFailedTitle": "We could not load your business details",
+      "loadFailedBody": "Please try again in a moment.",
+      "retry": "Try again",
+      "offering": {
+        "title": "What you offer",
+        "intro": "Your workspace shows only what you offer. To change it, send a request: our team reviews it before it takes effect.",
+        "current": "You currently offer:",
+        "names": {
+          "PRODUCTS": "Products",
+          "SERVICES": "Services",
+          "BOTH": "Products and services"
+        },
+        "pendingTitle": "Waiting for review: change to {offering}",
+        "pendingBody": "You asked on {date}. Nothing changes until our team approves it.",
+        "yourReason": "Your reason:",
+        "cancelRequest": "Cancel request",
+        "cancelled": "Request cancelled.",
+        "requestLegend": "Change to",
+        "chooseOne": "Choose what you want to offer.",
+        "reason": "Reason",
+        "optional": "optional",
+        "requestChange": "Request change",
+        "reviewNote": "If approved, listings of a kind you no longer offer are unpublished, not deleted. Existing orders are not affected.",
+        "requested": "Request sent. Our team will review it.",
+        "requestFailed": "Your request could not be sent. Please try again.",
+        "cancelFailed": "The request could not be cancelled. Please try again."
+      },
+      "ownerNotice": "Buyers see your name as the person running this vendor.",
+      "addressRecommended": "Recommended: buyers trust vendors with an address.",
+      "addressReminder": {
+        "title": "Add your business address",
+        "body": "It is optional, but buyers trust vendors with an address. Add the street, city and country.",
+        "cta": "Add address",
+        "dismiss": "Hide this reminder for now"
+      }
+    },
+    "publicCard": {
+      "title": "About the seller",
+      "opensNewTab": "(opens in a new tab)",
+      "runBy": "Run by",
+      "checksLabel": "Checks completed",
+      "checks": {
+        "idVerified": "ID verified",
+        "addressVerified": "Address verified",
+        "registeredBusiness": "Registered business"
+      }
     }
   },
   "search": {

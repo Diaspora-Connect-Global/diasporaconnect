@@ -9,6 +9,7 @@ import type { GetMyVendorResponse } from "@/services/gql/types/vendor";
 import { handleVendorError } from "@/lib/vendor-error-mapper";
 import PageLoader from "@/components/custom/PageLoader";
 import { VendorFrame } from "@/components/vendors/shell";
+import { VendorOfferingProvider } from "@/components/vendors/offering";
 
 /**
  * The vendor workspace sits inside the app's main shell (header + bottom nav),
@@ -41,5 +42,9 @@ export default function VendorLayout({
     return <PageLoader />;
   }
 
-  return <VendorFrame storeName={data.getMyVendor.displayName}>{children}</VendorFrame>;
+  return (
+    <VendorOfferingProvider>
+      <VendorFrame storeName={data.getMyVendor.displayName}>{children}</VendorFrame>
+    </VendorOfferingProvider>
+  );
 }

@@ -3006,7 +3006,7 @@
       "label": "Voortgang van de verkopersinstelling",
       "welcome": "Welkom",
       "offer": "Wat je aanbiedt",
-      "documents": "Documenten",
+      "documents": "Verificatie",
       "stepOf": "Stap {current} van {total}"
     },
     "common": {
@@ -3042,18 +3042,33 @@
       "services": {
         "title": "Diensten aanbieden",
         "description": "Bied je vaardigheden en tijd aan om te boeken."
+      },
+      "both": {
+        "title": "Beide",
+        "description": "Verkoop producten en bied diensten aan vanuit één account."
+      },
+      "registered": {
+        "legend": "Ben je een geregistreerd bedrijf?",
+        "hint": "Geregistreerde bedrijven moeten bij de verificatie hun registratiebewijs aanleveren.",
+        "yes": "Ja, mijn bedrijf is geregistreerd",
+        "no": "Nee, ik verkoop als particulier"
       }
     },
     "documents": {
-      "title": "Bedrijfsdocumenten toevoegen",
-      "subtitle": "Upload documenten over je bedrijf als één pdf-bestand.",
-      "upload": "Document uploaden",
-      "supported": "Ondersteund bestandstype: pdf",
-      "selected": "Geselecteerd: {name}",
-      "errorPdf": "Alleen pdf-bestanden worden ondersteund.",
-      "noteOneFile": "Alle documenten moeten samen als één bestand worden geüpload.",
-      "notePdf": "Alleen uploaden als pdf wordt ondersteund.",
-      "noteSize": "De bestandsgrootte mag niet meer dan 1 MB zijn."
+      "title": "Verifieer je bedrijf",
+      "subtitle": "We maken nu je verkopersaccount aan. Je uploadt je documenten op de volgende pagina.",
+      "create": "Mijn verkopersaccount aanmaken",
+      "next": "Hierna vragen we om deze documenten:",
+      "list": {
+        "governmentId": "Officieel identiteitsbewijs",
+        "proofOfAddress": "Bewijs van adres",
+        "taxId": "Belastingnummer",
+        "businessRegistrationRequired": "Bedrijfsregistratie (verplicht voor jou)",
+        "businessRegistrationOptional": "Bedrijfsregistratie (optioneel voor jou)"
+      },
+      "noteFiles": "Elk document mag een pdf, jpg of png zijn tot 10 MB.",
+      "notePrivate": "Je documenten blijven privé en worden alleen door ons beoordelingsteam gezien.",
+      "noteOwner": "Kopers zien je naam als de persoon die deze verkoper runt."
     },
     "rail": {
       "title": "Dit krijg je",
@@ -3084,7 +3099,9 @@
       "services": "Diensten",
       "products": "Producten",
       "sales": "Verkoop",
-      "payouts": "Uitbetalingen"
+      "payouts": "Uitbetalingen",
+      "verification": "Verificatie",
+      "business": "Bedrijfsgegevens"
     },
     "orders": {
       "title": "Bestellingen",
@@ -3489,6 +3506,182 @@
       "approxAmount": "≈ {amount}",
       "openOrdersCaption": "openstaande bestellingen",
       "earningsConverted": "Verdiend als {amounts}, getoond in je valuta tegen de koers van vandaag"
+    },
+    "kindGuard": {
+      "productsTitle": "Je account is ingesteld voor diensten",
+      "productsBody": "Je kunt via Bedrijfsgegevens vragen om producten toe te voegen.",
+      "servicesTitle": "Je account is ingesteld voor producten",
+      "servicesBody": "Je kunt via Bedrijfsgegevens vragen om diensten toe te voegen.",
+      "cta": "Naar Bedrijfsgegevens"
+    },
+    "verification": {
+      "title": "Verificatie",
+      "subtitle": "Upload je documenten zodat we je bedrijf kunnen verifiëren. Elk document wordt apart beoordeeld.",
+      "welcome": "Je verkopersaccount is aangemaakt. Volgende stap: upload hieronder je documenten.",
+      "banner": {
+        "notStarted": {
+          "title": "Nog niet gestart",
+          "body": "Upload je documenten om geverifieerd te worden. Het duurt maar een paar minuten."
+        },
+        "inProgress": {
+          "title": "Bezig",
+          "body": "Er ontbreken nog verplichte documenten. Upload ze om door te gaan."
+        },
+        "inReview": {
+          "title": "In beoordeling",
+          "body": "We hebben je documenten ontvangen en beoordelen ze. Je hoeft nu niets te doen."
+        },
+        "actionNeeded": {
+          "title": "Actie nodig",
+          "body": "Minstens één document is niet geaccepteerd. Lees de reden hieronder en upload alleen voor dat document een nieuw bestand."
+        },
+        "verified": {
+          "title": "Geverifieerd",
+          "body": "Al je verplichte documenten zijn goedgekeurd. Je bedrijf is geverifieerd."
+        }
+      },
+      "documentsTitle": "Je documenten",
+      "fileRules": "Upload een pdf, jpg of png tot 10 MB.",
+      "privacy": "Je documenten blijven privé. Alleen ons beoordelingsteam kan ze openen, en alleen om je bedrijf te controleren.",
+      "required": "Verplicht",
+      "optional": "Optioneel",
+      "status": {
+        "notSubmitted": "Niet ingediend",
+        "inReview": "In beoordeling",
+        "approved": "Goedgekeurd",
+        "rejected": "Niet geaccepteerd"
+      },
+      "documents": {
+        "governmentId": {
+          "name": "Officieel identiteitsbewijs",
+          "hint": "Paspoort, nationale identiteitskaart of rijbewijs."
+        },
+        "proofOfAddress": {
+          "name": "Bewijs van adres",
+          "hint": "Een recente energierekening of bankafschrift met je adres."
+        },
+        "businessRegistration": {
+          "name": "Bedrijfsregistratie",
+          "hint": "Je registratiebewijs. Verplicht voor geregistreerde bedrijven."
+        },
+        "taxId": {
+          "name": "Belastingnummer",
+          "hint": "Een document met je belastingnummer."
+        }
+      },
+      "sentOn": "Ingediend op {date}",
+      "rejectionReason": "Reden van afwijzing",
+      "uploadNamed": "{name} uploaden",
+      "replaceNamed": "{name} vervangen",
+      "uploaded": "{name} ingediend ter beoordeling.",
+      "progress": {
+        "preparing": "Voorbereiden…",
+        "uploading": "Bestand uploaden…",
+        "saving": "Opslaan…"
+      },
+      "errors": {
+        "file": "Upload een pdf, jpg of png tot 10 MB.",
+        "upload": "Het bestand kon niet worden geüpload. Controleer je verbinding en probeer het opnieuw.",
+        "generic": "Er ging iets mis. Probeer het opnieuw."
+      },
+      "loadFailedTitle": "We konden je verificatie niet laden",
+      "loadFailedBody": "Probeer het zo meteen opnieuw.",
+      "retry": "Opnieuw proberen"
+    },
+    "business": {
+      "title": "Bedrijfsgegevens",
+      "subtitle": "Hoe kopers je bedrijf zien en wat je aanbiedt.",
+      "publicNotice": "Alles op deze pagina is zichtbaar op je openbare verkopersprofiel.",
+      "formLabel": "Openbare bedrijfsgegevens",
+      "optional": "optioneel",
+      "fields": {
+        "displayName": "Bedrijfsnaam",
+        "logo": "Logo",
+        "description": "Over je bedrijf",
+        "email": "Zakelijk e-mailadres",
+        "phone": "Zakelijk telefoonnummer",
+        "website": "Website",
+        "line1": "Adresregel 1",
+        "line2": "Adresregel 2",
+        "city": "Plaats",
+        "region": "Regio of provincie",
+        "postalCode": "Postcode",
+        "country": "Land"
+      },
+      "hints": {
+        "description": "Maximaal {max} tekens.",
+        "phone": "Met landcode, bijvoorbeeld +233241234567.",
+        "website": "Begin met http:// of https://."
+      },
+      "contactTitle": "Contact",
+      "addressTitle": "Adres",
+      "countryPlaceholder": "Kies een land",
+      "errors": {
+        "required": "Dit veld is verplicht.",
+        "min": "Gebruik minstens {min} tekens.",
+        "max": "Gebruik maximaal {max} tekens.",
+        "email": "Voer een geldig e-mailadres in.",
+        "phone": "Voer het nummer in met landcode, bijvoorbeeld +233241234567.",
+        "website": "Voer een webadres in dat begint met http:// of https://.",
+        "country": "Kies een land uit de lijst."
+      },
+      "logoAlt": "Je huidige logo",
+      "logoAdd": "Logo toevoegen",
+      "logoChange": "Logo wijzigen",
+      "logoRemove": "Logo verwijderen",
+      "logoRules": "JPG, PNG of WebP, tot 5 MB.",
+      "logoUploading": "Logo uploaden…",
+      "logoFailed": "Het logo kon niet worden geüpload. Probeer het opnieuw.",
+      "save": "Bedrijfsgegevens opslaan",
+      "saving": "Opslaan…",
+      "saved": "Bedrijfsgegevens opgeslagen.",
+      "saveFailed": "Je gegevens konden niet worden opgeslagen. Probeer het opnieuw.",
+      "loadFailedTitle": "We konden je bedrijfsgegevens niet laden",
+      "loadFailedBody": "Probeer het zo meteen opnieuw.",
+      "retry": "Opnieuw proberen",
+      "offering": {
+        "title": "Wat je aanbiedt",
+        "intro": "Je werkruimte toont alleen wat je aanbiedt. Om dit te wijzigen stuur je een verzoek: ons team beoordeelt het voordat het ingaat.",
+        "current": "Je biedt nu aan:",
+        "names": {
+          "PRODUCTS": "Producten",
+          "SERVICES": "Diensten",
+          "BOTH": "Producten en diensten"
+        },
+        "pendingTitle": "Wacht op beoordeling: wijziging naar {offering}",
+        "pendingBody": "Je vroeg dit aan op {date}. Er verandert niets tot ons team het goedkeurt.",
+        "yourReason": "Je reden:",
+        "cancelRequest": "Verzoek annuleren",
+        "cancelled": "Verzoek geannuleerd.",
+        "requestLegend": "Wijzigen naar",
+        "chooseOne": "Kies wat je wilt aanbieden.",
+        "reason": "Reden",
+        "optional": "optioneel",
+        "requestChange": "Wijziging aanvragen",
+        "reviewNote": "Bij goedkeuring worden advertenties van een soort die je niet meer aanbiedt gedepubliceerd, niet verwijderd. Bestaande bestellingen blijven ongewijzigd.",
+        "requested": "Verzoek verstuurd. Ons team beoordeelt het.",
+        "requestFailed": "Je verzoek kon niet worden verstuurd. Probeer het opnieuw.",
+        "cancelFailed": "Het verzoek kon niet worden geannuleerd. Probeer het opnieuw."
+      },
+      "ownerNotice": "Kopers zien je naam als de persoon die deze verkoper runt.",
+      "addressRecommended": "Aanbevolen: kopers vertrouwen verkopers met een adres meer.",
+      "addressReminder": {
+        "title": "Voeg je bedrijfsadres toe",
+        "body": "Het is optioneel, maar kopers vertrouwen verkopers met een adres meer. Vul straat, plaats en land in.",
+        "cta": "Adres toevoegen",
+        "dismiss": "Deze herinnering nu verbergen"
+      }
+    },
+    "publicCard": {
+      "title": "Over de verkoper",
+      "opensNewTab": "(opent in een nieuw tabblad)",
+      "runBy": "Gerund door",
+      "checksLabel": "Voltooide controles",
+      "checks": {
+        "idVerified": "ID geverifieerd",
+        "addressVerified": "Adres geverifieerd",
+        "registeredBusiness": "Geregistreerd bedrijf"
+      }
     }
   },
   "search": {

@@ -2699,7 +2699,7 @@
       "label": "Fortschritt der Verkäufer-Einrichtung",
       "welcome": "Willkommen",
       "offer": "Dein Angebot",
-      "documents": "Dokumente",
+      "documents": "Verifizierung",
       "stepOf": "Schritt {current} von {total}"
     },
     "common": {
@@ -2735,18 +2735,33 @@
       "services": {
         "title": "Dienstleistungen anbieten",
         "description": "Biete deine Fähigkeiten und deine Zeit zur Buchung an."
+      },
+      "both": {
+        "title": "Beides",
+        "description": "Verkaufen Sie Produkte und bieten Sie Dienstleistungen mit einem Konto an."
+      },
+      "registered": {
+        "legend": "Sind Sie ein eingetragenes Unternehmen?",
+        "hint": "Eingetragene Unternehmen müssen bei der Verifizierung ihr Registrierungsdokument vorlegen.",
+        "yes": "Ja, mein Unternehmen ist eingetragen",
+        "no": "Nein, ich verkaufe als Privatperson"
       }
     },
     "documents": {
-      "title": "Geschäftsunterlagen hinzufügen",
-      "subtitle": "Lade Unterlagen zu deinem Unternehmen als eine PDF-Datei hoch.",
-      "upload": "Dokument hochladen",
-      "supported": "Unterstützter Dateityp: PDF",
-      "selected": "Ausgewählt: {name}",
-      "errorPdf": "Es werden nur PDF-Dateien unterstützt.",
-      "noteOneFile": "Alle Dokumente sollten zusammengefasst und als eine Datei hochgeladen werden.",
-      "notePdf": "Unterstützt wird nur der Upload im PDF-Format.",
-      "noteSize": "Die Dateigröße darf höchstens 1 MB betragen."
+      "title": "Verifizieren Sie Ihr Unternehmen",
+      "subtitle": "Wir legen jetzt Ihr Verkäuferkonto an. Ihre Dokumente laden Sie auf der nächsten Seite hoch.",
+      "create": "Mein Verkäuferkonto erstellen",
+      "next": "Als Nächstes werden diese Dokumente verlangt:",
+      "list": {
+        "governmentId": "Amtlicher Ausweis",
+        "proofOfAddress": "Adressnachweis",
+        "taxId": "Steuer-ID",
+        "businessRegistrationRequired": "Unternehmensregistrierung (für Sie erforderlich)",
+        "businessRegistrationOptional": "Unternehmensregistrierung (für Sie optional)"
+      },
+      "noteFiles": "Jedes Dokument kann eine PDF-, JPG- oder PNG-Datei bis 10 MB sein.",
+      "notePrivate": "Ihre Dokumente bleiben privat und werden nur von unserem Prüfteam gesehen.",
+      "noteOwner": "Käufer sehen Ihren Namen als die Person, die diesen Verkäufer betreibt."
     },
     "rail": {
       "title": "Das bekommst du",
@@ -2777,7 +2792,9 @@
       "services": "Dienstleistungen",
       "products": "Produkte",
       "sales": "Verkäufe",
-      "payouts": "Auszahlungen"
+      "payouts": "Auszahlungen",
+      "verification": "Verifizierung",
+      "business": "Geschäftsdaten"
     },
     "orders": {
       "title": "Bestellungen",
@@ -3182,6 +3199,182 @@
       "approxAmount": "≈ {amount}",
       "openOrdersCaption": "offene Bestellungen",
       "earningsConverted": "Verdient als {amounts}, zum heutigen Kurs in deiner Währung angezeigt"
+    },
+    "kindGuard": {
+      "productsTitle": "Ihr Konto ist für Dienstleistungen eingerichtet",
+      "productsBody": "Sie können unter Geschäftsdaten beantragen, Produkte hinzuzufügen.",
+      "servicesTitle": "Ihr Konto ist für Produkte eingerichtet",
+      "servicesBody": "Sie können unter Geschäftsdaten beantragen, Dienstleistungen hinzuzufügen.",
+      "cta": "Zu den Geschäftsdaten"
+    },
+    "verification": {
+      "title": "Verifizierung",
+      "subtitle": "Laden Sie Ihre Dokumente hoch, damit wir Ihr Unternehmen prüfen können. Jedes Dokument wird einzeln geprüft.",
+      "welcome": "Ihr Verkäuferkonto ist angelegt. Nächster Schritt: Laden Sie unten Ihre Dokumente hoch.",
+      "banner": {
+        "notStarted": {
+          "title": "Nicht begonnen",
+          "body": "Laden Sie Ihre Dokumente hoch, um verifiziert zu werden. Das dauert nur wenige Minuten."
+        },
+        "inProgress": {
+          "title": "In Bearbeitung",
+          "body": "Es fehlen noch erforderliche Dokumente. Laden Sie diese hoch, um fortzufahren."
+        },
+        "inReview": {
+          "title": "In Prüfung",
+          "body": "Wir haben Ihre Dokumente erhalten und prüfen sie. Sie müssen im Moment nichts tun."
+        },
+        "actionNeeded": {
+          "title": "Handlung erforderlich",
+          "body": "Mindestens ein Dokument wurde nicht akzeptiert. Lesen Sie den Grund unten und laden Sie nur für dieses Dokument eine neue Datei hoch."
+        },
+        "verified": {
+          "title": "Verifiziert",
+          "body": "Alle erforderlichen Dokumente sind genehmigt. Ihr Unternehmen ist verifiziert."
+        }
+      },
+      "documentsTitle": "Ihre Dokumente",
+      "fileRules": "Laden Sie eine PDF-, JPG- oder PNG-Datei bis 10 MB hoch.",
+      "privacy": "Ihre Dokumente bleiben privat. Nur unser Prüfteam kann sie öffnen, und nur um Ihr Unternehmen zu prüfen.",
+      "required": "Erforderlich",
+      "optional": "Optional",
+      "status": {
+        "notSubmitted": "Nicht eingereicht",
+        "inReview": "In Prüfung",
+        "approved": "Genehmigt",
+        "rejected": "Nicht akzeptiert"
+      },
+      "documents": {
+        "governmentId": {
+          "name": "Amtlicher Ausweis",
+          "hint": "Reisepass, Personalausweis oder Führerschein."
+        },
+        "proofOfAddress": {
+          "name": "Adressnachweis",
+          "hint": "Eine aktuelle Nebenkostenabrechnung oder ein Kontoauszug mit Ihrer Adresse."
+        },
+        "businessRegistration": {
+          "name": "Unternehmensregistrierung",
+          "hint": "Ihre Registrierungsbescheinigung. Für eingetragene Unternehmen erforderlich."
+        },
+        "taxId": {
+          "name": "Steuer-ID",
+          "hint": "Ein Dokument mit Ihrer Steueridentifikationsnummer."
+        }
+      },
+      "sentOn": "Eingereicht am {date}",
+      "rejectionReason": "Grund der Ablehnung",
+      "uploadNamed": "{name} hochladen",
+      "replaceNamed": "{name} ersetzen",
+      "uploaded": "{name} zur Prüfung gesendet.",
+      "progress": {
+        "preparing": "Wird vorbereitet…",
+        "uploading": "Datei wird hochgeladen…",
+        "saving": "Wird gespeichert…"
+      },
+      "errors": {
+        "file": "Laden Sie eine PDF-, JPG- oder PNG-Datei bis 10 MB hoch.",
+        "upload": "Die Datei konnte nicht hochgeladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+      },
+      "loadFailedTitle": "Ihre Verifizierung konnte nicht geladen werden",
+      "loadFailedBody": "Bitte versuchen Sie es gleich noch einmal.",
+      "retry": "Erneut versuchen"
+    },
+    "business": {
+      "title": "Geschäftsdaten",
+      "subtitle": "Wie Käufer Ihr Unternehmen sehen und was Sie anbieten.",
+      "publicNotice": "Alles auf dieser Seite wird auf Ihrer öffentlichen Verkäuferseite angezeigt.",
+      "formLabel": "Öffentliche Geschäftsdaten",
+      "optional": "optional",
+      "fields": {
+        "displayName": "Name des Unternehmens",
+        "logo": "Logo",
+        "description": "Über Ihr Unternehmen",
+        "email": "Geschäftliche E-Mail",
+        "phone": "Geschäftliche Telefonnummer",
+        "website": "Website",
+        "line1": "Adresszeile 1",
+        "line2": "Adresszeile 2",
+        "city": "Stadt",
+        "region": "Region oder Bundesland",
+        "postalCode": "Postleitzahl",
+        "country": "Land"
+      },
+      "hints": {
+        "description": "Bis zu {max} Zeichen.",
+        "phone": "Mit Ländervorwahl, zum Beispiel +233241234567.",
+        "website": "Beginnen Sie mit http:// oder https://."
+      },
+      "contactTitle": "Kontakt",
+      "addressTitle": "Adresse",
+      "countryPlaceholder": "Land auswählen",
+      "errors": {
+        "required": "Dieses Feld ist erforderlich.",
+        "min": "Verwenden Sie mindestens {min} Zeichen.",
+        "max": "Verwenden Sie höchstens {max} Zeichen.",
+        "email": "Geben Sie eine gültige E-Mail-Adresse ein.",
+        "phone": "Geben Sie die Nummer mit Ländervorwahl ein, zum Beispiel +233241234567.",
+        "website": "Geben Sie eine Webadresse ein, die mit http:// oder https:// beginnt.",
+        "country": "Wählen Sie ein Land aus der Liste."
+      },
+      "logoAlt": "Ihr aktuelles Logo",
+      "logoAdd": "Logo hinzufügen",
+      "logoChange": "Logo ändern",
+      "logoRemove": "Logo entfernen",
+      "logoRules": "JPG, PNG oder WebP, bis 5 MB.",
+      "logoUploading": "Logo wird hochgeladen…",
+      "logoFailed": "Das Logo konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.",
+      "save": "Geschäftsdaten speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Geschäftsdaten gespeichert.",
+      "saveFailed": "Ihre Angaben konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "loadFailedTitle": "Ihre Geschäftsdaten konnten nicht geladen werden",
+      "loadFailedBody": "Bitte versuchen Sie es gleich noch einmal.",
+      "retry": "Erneut versuchen",
+      "offering": {
+        "title": "Was Sie anbieten",
+        "intro": "Ihr Arbeitsbereich zeigt nur, was Sie anbieten. Um das zu ändern, senden Sie eine Anfrage: Unser Team prüft sie, bevor sie wirksam wird.",
+        "current": "Sie bieten derzeit an:",
+        "names": {
+          "PRODUCTS": "Produkte",
+          "SERVICES": "Dienstleistungen",
+          "BOTH": "Produkte und Dienstleistungen"
+        },
+        "pendingTitle": "Wartet auf Prüfung: Wechsel zu {offering}",
+        "pendingBody": "Sie haben dies am {date} beantragt. Es ändert sich nichts, bis unser Team zustimmt.",
+        "yourReason": "Ihr Grund:",
+        "cancelRequest": "Anfrage zurückziehen",
+        "cancelled": "Anfrage zurückgezogen.",
+        "requestLegend": "Wechseln zu",
+        "chooseOne": "Wählen Sie, was Sie anbieten möchten.",
+        "reason": "Grund",
+        "optional": "optional",
+        "requestChange": "Änderung beantragen",
+        "reviewNote": "Bei Genehmigung werden Angebote einer Art, die Sie nicht mehr anbieten, offline genommen, nicht gelöscht. Bestehende Bestellungen bleiben unberührt.",
+        "requested": "Anfrage gesendet. Unser Team wird sie prüfen.",
+        "requestFailed": "Ihre Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+        "cancelFailed": "Die Anfrage konnte nicht zurückgezogen werden. Bitte versuchen Sie es erneut."
+      },
+      "ownerNotice": "Käufer sehen Ihren Namen als die Person, die diesen Verkäufer betreibt.",
+      "addressRecommended": "Empfohlen: Käufer vertrauen Verkäufern mit Adresse mehr.",
+      "addressReminder": {
+        "title": "Fügen Sie Ihre Geschäftsadresse hinzu",
+        "body": "Es ist optional, aber Käufer vertrauen Verkäufern mit Adresse mehr. Geben Sie Straße, Stadt und Land an.",
+        "cta": "Adresse hinzufügen",
+        "dismiss": "Diese Erinnerung vorerst ausblenden"
+      }
+    },
+    "publicCard": {
+      "title": "Über den Verkäufer",
+      "opensNewTab": "(öffnet in einem neuen Tab)",
+      "runBy": "Betrieben von",
+      "checksLabel": "Abgeschlossene Prüfungen",
+      "checks": {
+        "idVerified": "Ausweis geprüft",
+        "addressVerified": "Adresse geprüft",
+        "registeredBusiness": "Eingetragenes Unternehmen"
+      }
     }
   },
   "common": {
