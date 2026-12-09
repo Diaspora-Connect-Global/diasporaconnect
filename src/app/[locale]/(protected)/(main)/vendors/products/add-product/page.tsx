@@ -121,7 +121,9 @@ export default function AddProductForm() {
 
   const validate = (): boolean => {
     const next: FieldErrors = {};
-    if (!formData.name.trim()) next.name = tForm("nameRequired");
+    const name = formData.name.trim();
+    if (!name) next.name = tForm("nameRequired");
+    else if (name.length < 3) next.name = tForm("nameTooShort");
     if (!formData.description.trim()) next.description = tForm("descriptionRequired");
     if (!formData.quantity) next.quantity = tForm("quantityRequired");
     const priceNumber = Number(formData.price);
@@ -251,6 +253,7 @@ export default function AddProductForm() {
             id="product-name"
             type="text"
             value={formData.name}
+            maxLength={200}
             onChange={(e) => handleInputChange("name", e.target.value)}
             placeholder={tForm("namePlaceholder")}
             aria-invalid={Boolean(errors.name)}

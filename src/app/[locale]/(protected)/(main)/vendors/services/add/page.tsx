@@ -115,6 +115,7 @@ const AddServiceFlow = () => {
     const basePrice = deriveBasePrice();
     const nextErrors: { title?: string; description?: string; price?: string } = {};
     if (!serviceTitle.trim()) nextErrors.title = tForm('titleRequired');
+    else if (serviceTitle.trim().length < 3) nextErrors.title = tForm('titleTooShort');
     if (!description.trim()) nextErrors.description = tForm('descriptionRequired');
     if (!(basePrice > 0)) nextErrors.price = tForm('priceInvalid');
     setErrors(nextErrors);
@@ -259,6 +260,7 @@ const AddServiceFlow = () => {
                 id="service-title"
                 type="text"
                 value={serviceTitle}
+                maxLength={200}
                 onChange={(e) => {
                   setServiceTitle(e.target.value);
                   setErrors((prev) => ({ ...prev, title: undefined }));
