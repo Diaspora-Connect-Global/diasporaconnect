@@ -40,10 +40,11 @@ test.describe('registration', () => {
         const next = page.getByRole('button', { name: 'Continue' });
         await expect(next).toBeDisabled();
         await expect(page.getByRole('radio')).toHaveCount(5);
-        await page.getByRole('radio', { name: /Both/ }).check({ force: true });
+        await page.getByRole('radio', { name: /^Both/ }).check({ force: true });
         await expect(next).toBeDisabled();
         await page.getByRole('radio', { name: /Yes, my business is registered/ }).check({ force: true });
         await expect(next).toBeEnabled();
+        await page.screenshot({ path: `${SHOTS}/register-step1-desktop.png` });
         await next.click();
         // The last step says which documents come next; nothing is uploaded here.
         await expect(page.getByRole('heading', { level: 2, name: 'Verify your business' })).toBeVisible();
@@ -63,7 +64,7 @@ test.describe('registration', () => {
         const { page, graphql } = await openVendor(browser, '/becomeavendor', { CreateVendor: { createVendor: 'vendor-created' } });
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible(SLOW);
         await pastIntro(page);
-        await page.getByRole('radio', { name: /Provide services/ }).check({ force: true });
+        await page.getByRole('radio', { name: /^Provide services/ }).check({ force: true });
         await page.getByRole('radio', { name: /No, I sell as an individual/ }).check({ force: true });
         await page.getByRole('button', { name: 'Continue' }).click();
         await expect(page.getByTestId('vendor-doc-list')).toContainText('Business registration (optional for you)');
@@ -77,10 +78,10 @@ test.describe('registration', () => {
         const { page, graphql } = await openVendor(browser, '/becomeavendor', { CreateVendor: { createVendor: 'vendor-created' } }, { width: 360, height: 740 });
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible(SLOW);
         await pastIntro(page);
-        await page.getByRole('radio', { name: /Sell products/ }).check({ force: true });
+        await page.getByRole('radio', { name: /^Sell products/ }).check({ force: true });
         await page.getByRole('radio', { name: /Yes, my business is registered/ }).check({ force: true });
         expect(await overflow(page)).toBe(false);
-        await page.screenshot({ path: `${SHOTS}/register-step2-360.png`, fullPage: true });
+        await page.screenshot({ path: `${SHOTS}/register-step1-360.png`, fullPage: true });
         await page.getByRole('button', { name: 'Continue' }).click();
         expect(await overflow(page)).toBe(false);
         await page.getByRole('button', { name: 'Create my vendor account' }).click();
@@ -92,7 +93,7 @@ test.describe('registration', () => {
     test('status page reads the real offering (services-only gets the service call to action)', async () => {
         const { page } = await openVendor(browser, '/becomeavendor/status', workspace('SERVICES'));
         await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your vendor account is ready', SLOW);
-        await expect(page.getByRole('heading', { level: 2 })).toHaveText('List your first service');
+        await expect(page.getByRole('heading', { level: 2, name: 'List your first service' })).toBeVisible();
         await expect(page.getByRole('link', { name: 'List service' })).toHaveAttribute('href', /\/vendors\/services\/add$/);
         await expect(page.getByRole('link', { name: 'List product' })).toHaveCount(0);
         await page.context().close();
@@ -145,17 +146,21 @@ test.describe('workspace follows the offering', () => {
     });
 
     test('BOTH vendor sees both tabs; nothing kind-specific shows while the offering is still loading', async () => {
-        const { page } = await openVendor(browser, '/vendors', {
-            ...workspace('BOTH'),
-            GetMyVendorBusiness: async () => {
-                await new Promise((r) => setTimeout(r, 1500));
-                return { getMyVendor: business({ offering: 'BOTH' }) };
-            },
+        const { page } = await openVendor(browser, '/vendors', workspace('BOTH'));
+        await expect(nav(page).getByRole('link', { name: 'Products' })).toBeVisible(SLOW);
+        // Hold the offering read (registered after the fake, so it runs first), then reload.
+        let release!: () => void;
+        const gate = new Promise<void>((r) => { release = r; });
+        await page.context().route('**/graphql', async (route) => {
+            if ((route.request().postData() ?? '').includes('GetMyVendorBusiness')) await gate;
+            await route.fallback();
         });
+        await page.reload();
         // Early on: only the neutral tabs.
         await expect(nav(page).getByRole('link', { name: 'Orders' })).toBeVisible(SLOW);
         expect(await nav(page).getByRole('link', { name: 'Products' }).count()).toBe(0);
         expect(await nav(page).getByRole('link', { name: 'Services' }).count()).toBe(0);
+        release();
         await expect(nav(page).getByRole('link', { name: 'Products' })).toBeVisible({ timeout: 15_000 });
         await expect(nav(page).getByRole('link', { name: 'Services' })).toBeVisible();
         await page.context().close();
@@ -521,7 +526,7 @@ test.describe('address reminder and owner transparency', () => {
         const reg = await openVendor(browser, '/becomeavendor');
         await expect(reg.page.getByRole('heading', { level: 1 })).toBeVisible(SLOW);
         await pastIntro(reg.page);
-        await reg.page.getByRole('radio', { name: /Both/ }).check({ force: true });
+        await reg.page.getByRole('radio', { name: /^Both/ }).check({ force: true });
         await reg.page.getByRole('radio', { name: /No, I sell as an individual/ }).check({ force: true });
         await reg.page.getByRole('button', { name: 'Continue' }).click();
         await expect(reg.page.getByText('Buyers see your name as the person running this vendor.')).toBeVisible();
