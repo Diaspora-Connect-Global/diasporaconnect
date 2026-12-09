@@ -1,55 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import React from 'react';
 import { useTranslations } from 'next-intl';
-import { FileUp, Info } from 'lucide-react';
+import { Info, ShieldCheck } from 'lucide-react';
 import { StepFrame } from '@/components/vendor-onboarding/StepFrame';
-
-import React, { useState } from "react";
-
-const PdfUpload: React.FC = () => {
-  const t = useTranslations('vendorOnboarding.documents');
-  const [file, setFile] = useState<File | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0] || null;
-
-    if (selectedFile) {
-      if (selectedFile.type !== "application/pdf") {
-        setError(t('errorPdf'));
-        setFile(null);
-      } else {
-        setError(null);
-        setFile(selectedFile);
-      }
-    }
-  };
-
-  return (
-    <div className="space-y-2">
-      <label htmlFor="file-upload" className="relative block cursor-pointer">
-        <input
-          id="file-upload"
-          type="file"
-          accept="application/pdf"
-          onChange={handleFileChange}
-          className="peer sr-only"
-          aria-describedby="file-upload-hint"
-        />
-        <span className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border-brand bg-surface-brand-subtle p-4 text-center transition-colors hover:bg-surface-info peer-focus-visible:ring-2 peer-focus-visible:ring-text-brand peer-focus-visible:ring-offset-2">
-          <FileUp className="size-6 text-text-brand" strokeWidth={1.75} aria-hidden />
-          <span className="text-sm font-semibold text-text-brand">{t('upload')}</span>
-          <span id="file-upload-hint" className="text-xs text-muted-foreground">{t('supported')}</span>
-        </span>
-      </label>
-
-      {file && <p className="break-words text-sm text-text-success">{t('selected', { name: file.name })}</p>}
-      {error && <p role="alert" className="text-sm text-text-danger">{error}</p>}
-    </div>
-  );
-};
-
-export default PdfUpload;
-
 
 interface Step2Props {
     data?: any;
@@ -60,11 +13,14 @@ interface Step2Props {
     isSubmitting?: boolean;
 }
 
-export const Step2: React.FC<Step2Props> = ({ nextStep, prevStep, onSubmit, isSubmitting = false }) => {
+/**
+ * The last step creates the account and then sends the vendor to the
+ * verification page, where the documents are really uploaded and reviewed.
+ * Nothing is uploaded here: this step only says which documents will be asked for.
+ */
+export const Step2: React.FC<Step2Props> = ({ data, nextStep, prevStep, onSubmit, isSubmitting = false }) => {
     const t = useTranslations('vendorOnboarding.documents');
-    const tActions = useTranslations('actions');
-
-    const isNextDisabled = isSubmitting;
+    const registered = data?.registered === 'yes';
 
     return (
         <StepFrame
@@ -72,8 +28,8 @@ export const Step2: React.FC<Step2Props> = ({ nextStep, prevStep, onSubmit, isSu
             number={3}
             title={t('title')}
             subtitle={t('subtitle')}
-            isNextDisabled={isNextDisabled}
-            nextText={tActions('submit')}
+            isNextDisabled={isSubmitting}
+            nextText={t('create')}
             onNext={() => {
                 if (onSubmit) {
                     onSubmit();
@@ -83,14 +39,25 @@ export const Step2: React.FC<Step2Props> = ({ nextStep, prevStep, onSubmit, isSu
             }}
             onBack={() => prevStep()}
         >
-            <PdfUpload />
+            <div className="space-y-3">
+                <p className="flex items-start gap-2 text-sm text-text-primary">
+                    <ShieldCheck className="mt-0.5 size-5 shrink-0 text-text-brand" aria-hidden />
+                    <span>{t('next')}</span>
+                </p>
+                <ul className="list-disc space-y-1 ps-9 text-sm text-text-primary" data-testid="vendor-doc-list">
+                    <li>{t('list.governmentId')}</li>
+                    <li>{t('list.proofOfAddress')}</li>
+                    <li>{t('list.taxId')}</li>
+                    <li>{registered ? t('list.businessRegistrationRequired') : t('list.businessRegistrationOptional')}</li>
+                </ul>
+            </div>
 
             <div className="flex items-start gap-2 rounded-xl bg-surface-info p-3 text-sm text-text-info">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <ul className="space-y-1">
-                    <li>{t('noteOneFile')}</li>
-                    <li>{t('notePdf')}</li>
-                    <li>{t('noteSize')}</li>
+                    <li>{t('noteFiles')}</li>
+                    <li>{t('notePrivate')}</li>
+                    <li>{t('noteOwner')}</li>
                 </ul>
             </div>
         </StepFrame>

@@ -2702,7 +2702,7 @@
       "label": "Avanzamento della configurazione venditore",
       "welcome": "Benvenuto",
       "offer": "La tua offerta",
-      "documents": "Documenti",
+      "documents": "Verifica",
       "stepOf": "Passaggio {current} di {total}"
     },
     "common": {
@@ -2738,18 +2738,33 @@
       "services": {
         "title": "Offrire servizi",
         "description": "Offri le tue competenze e il tuo tempo da prenotare."
+      },
+      "both": {
+        "title": "Entrambi",
+        "description": "Vendi prodotti e offri servizi con un solo account."
+      },
+      "registered": {
+        "legend": "Sei un’attività registrata?",
+        "hint": "Alle attività registrate viene chiesto il documento di registrazione durante la verifica.",
+        "yes": "Sì, la mia attività è registrata",
+        "no": "No, vendo come privato"
       }
     },
     "documents": {
-      "title": "Aggiungi documenti aziendali",
-      "subtitle": "Carica i documenti relativi alla tua attività in un unico file PDF.",
-      "upload": "Carica documento",
-      "supported": "Tipo di file supportato: PDF",
-      "selected": "Selezionato: {name}",
-      "errorPdf": "Sono supportati solo file PDF.",
-      "noteOneFile": "Tutti i documenti devono essere riuniti e caricati come un unico file.",
-      "notePdf": "Il caricamento supportato è solo in formato PDF.",
-      "noteSize": "La dimensione del file non deve superare 1 MB."
+      "title": "Verifica la tua attività",
+      "subtitle": "Creiamo ora il tuo account venditore. Caricherai i documenti nella pagina successiva.",
+      "create": "Crea il mio account venditore",
+      "next": "Subito dopo ti verranno chiesti questi documenti:",
+      "list": {
+        "governmentId": "Documento d’identità ufficiale",
+        "proofOfAddress": "Prova di indirizzo",
+        "taxId": "Identificativo fiscale",
+        "businessRegistrationRequired": "Registrazione dell’attività (obbligatoria per te)",
+        "businessRegistrationOptional": "Registrazione dell’attività (facoltativa per te)"
+      },
+      "noteFiles": "Ogni documento può essere un PDF, JPG o PNG fino a 10 MB.",
+      "notePrivate": "I tuoi documenti restano privati e li vede solo il nostro team di verifica.",
+      "noteOwner": "Gli acquirenti vedono il tuo nome come la persona che gestisce questo venditore."
     },
     "rail": {
       "title": "Cosa ottieni",
@@ -2780,7 +2795,9 @@
       "services": "Servizi",
       "products": "Prodotti",
       "sales": "Vendite",
-      "payouts": "Pagamenti"
+      "payouts": "Pagamenti",
+      "verification": "Verifica",
+      "business": "Dati aziendali"
     },
     "orders": {
       "title": "Ordini",
@@ -3185,6 +3202,182 @@
       "approxAmount": "≈ {amount}",
       "openOrdersCaption": "ordini aperti",
       "earningsConverted": "Guadagnato in {amounts}, mostrato nella tua valuta al cambio di oggi"
+    },
+    "kindGuard": {
+      "productsTitle": "Il tuo account è impostato per i servizi",
+      "productsBody": "Puoi chiedere di aggiungere prodotti dai Dati aziendali.",
+      "servicesTitle": "Il tuo account è impostato per i prodotti",
+      "servicesBody": "Puoi chiedere di aggiungere servizi dai Dati aziendali.",
+      "cta": "Vai ai Dati aziendali"
+    },
+    "verification": {
+      "title": "Verifica",
+      "subtitle": "Carica i tuoi documenti per permetterci di verificare la tua attività. Ogni documento viene esaminato separatamente.",
+      "welcome": "Il tuo account venditore è stato creato. Prossimo passo: carica i tuoi documenti qui sotto.",
+      "banner": {
+        "notStarted": {
+          "title": "Non iniziata",
+          "body": "Carica i tuoi documenti per essere verificato. Bastano pochi minuti."
+        },
+        "inProgress": {
+          "title": "In corso",
+          "body": "Mancano ancora alcuni documenti obbligatori. Caricali per continuare."
+        },
+        "inReview": {
+          "title": "In revisione",
+          "body": "Abbiamo i tuoi documenti e li stiamo esaminando. Per ora non devi fare nulla."
+        },
+        "actionNeeded": {
+          "title": "Azione necessaria",
+          "body": "Almeno un documento non è stato accettato. Leggi il motivo qui sotto e carica un nuovo file solo per quel documento."
+        },
+        "verified": {
+          "title": "Verificato",
+          "body": "Tutti i documenti obbligatori sono approvati. La tua attività è verificata."
+        }
+      },
+      "documentsTitle": "I tuoi documenti",
+      "fileRules": "Carica un PDF, JPG o PNG fino a 10 MB.",
+      "privacy": "I tuoi documenti restano privati. Solo il nostro team di verifica può aprirli, e solo per controllare la tua attività.",
+      "required": "Obbligatorio",
+      "optional": "Facoltativo",
+      "status": {
+        "notSubmitted": "Non inviato",
+        "inReview": "In revisione",
+        "approved": "Approvato",
+        "rejected": "Non accettato"
+      },
+      "documents": {
+        "governmentId": {
+          "name": "Documento d’identità ufficiale",
+          "hint": "Passaporto, carta d’identità nazionale o patente di guida."
+        },
+        "proofOfAddress": {
+          "name": "Prova di indirizzo",
+          "hint": "Una bolletta recente o un estratto conto con il tuo indirizzo."
+        },
+        "businessRegistration": {
+          "name": "Registrazione dell’attività",
+          "hint": "Il tuo certificato di registrazione. Obbligatorio per le attività registrate."
+        },
+        "taxId": {
+          "name": "Identificativo fiscale",
+          "hint": "Un documento con il tuo numero di identificazione fiscale."
+        }
+      },
+      "sentOn": "Inviato il {date}",
+      "rejectionReason": "Motivo del rifiuto",
+      "uploadNamed": "Carica: {name}",
+      "replaceNamed": "Sostituisci: {name}",
+      "uploaded": "{name} inviato per la revisione.",
+      "progress": {
+        "preparing": "Preparazione…",
+        "uploading": "Caricamento del file…",
+        "saving": "Salvataggio…"
+      },
+      "errors": {
+        "file": "Carica un PDF, JPG o PNG fino a 10 MB.",
+        "upload": "Non è stato possibile caricare il file. Controlla la connessione e riprova.",
+        "generic": "Qualcosa è andato storto. Riprova."
+      },
+      "loadFailedTitle": "Impossibile caricare la tua verifica",
+      "loadFailedBody": "Riprova tra un momento.",
+      "retry": "Riprova"
+    },
+    "business": {
+      "title": "Dati aziendali",
+      "subtitle": "Come gli acquirenti vedono la tua attività e cosa offri.",
+      "publicNotice": "Tutto ciò che è in questa pagina è mostrato sulla tua pagina venditore pubblica.",
+      "formLabel": "Dati pubblici dell’attività",
+      "optional": "facoltativo",
+      "fields": {
+        "displayName": "Nome dell’attività",
+        "logo": "Logo",
+        "description": "Informazioni sulla tua attività",
+        "email": "E-mail aziendale",
+        "phone": "Telefono aziendale",
+        "website": "Sito web",
+        "line1": "Indirizzo (riga 1)",
+        "line2": "Indirizzo (riga 2)",
+        "city": "Città",
+        "region": "Regione o stato",
+        "postalCode": "Codice postale",
+        "country": "Paese"
+      },
+      "hints": {
+        "description": "Fino a {max} caratteri.",
+        "phone": "Includi il prefisso internazionale, ad esempio +233241234567.",
+        "website": "Inizia con http:// o https://."
+      },
+      "contactTitle": "Contatti",
+      "addressTitle": "Indirizzo",
+      "countryPlaceholder": "Seleziona un paese",
+      "errors": {
+        "required": "Questo campo è obbligatorio.",
+        "min": "Usa almeno {min} caratteri.",
+        "max": "Usa al massimo {max} caratteri.",
+        "email": "Inserisci un indirizzo e-mail valido.",
+        "phone": "Inserisci il numero con il prefisso internazionale, ad esempio +233241234567.",
+        "website": "Inserisci un indirizzo web che inizia con http:// o https://.",
+        "country": "Scegli un paese dall’elenco."
+      },
+      "logoAlt": "Il tuo logo attuale",
+      "logoAdd": "Aggiungi logo",
+      "logoChange": "Cambia logo",
+      "logoRemove": "Rimuovi logo",
+      "logoRules": "JPG, PNG o WebP, fino a 5 MB.",
+      "logoUploading": "Caricamento del logo…",
+      "logoFailed": "Non è stato possibile caricare il logo. Riprova.",
+      "save": "Salva i dati aziendali",
+      "saving": "Salvataggio…",
+      "saved": "Dati aziendali salvati.",
+      "saveFailed": "Non è stato possibile salvare i dati. Riprova.",
+      "loadFailedTitle": "Impossibile caricare i dati della tua attività",
+      "loadFailedBody": "Riprova tra un momento.",
+      "retry": "Riprova",
+      "offering": {
+        "title": "Cosa offri",
+        "intro": "Il tuo spazio mostra solo ciò che offri. Per modificarlo invia una richiesta: il nostro team la esamina prima che abbia effetto.",
+        "current": "Attualmente offri:",
+        "names": {
+          "PRODUCTS": "Prodotti",
+          "SERVICES": "Servizi",
+          "BOTH": "Prodotti e servizi"
+        },
+        "pendingTitle": "In attesa di revisione: passaggio a {offering}",
+        "pendingBody": "Hai fatto richiesta il {date}. Non cambia nulla finché il nostro team non approva.",
+        "yourReason": "Il tuo motivo:",
+        "cancelRequest": "Annulla richiesta",
+        "cancelled": "Richiesta annullata.",
+        "requestLegend": "Passa a",
+        "chooseOne": "Scegli cosa vuoi offrire.",
+        "reason": "Motivo",
+        "optional": "facoltativo",
+        "requestChange": "Richiedi la modifica",
+        "reviewNote": "Se approvata, gli annunci di un tipo che non offri più vengono rimossi dalla pubblicazione, non eliminati. Gli ordini esistenti non cambiano.",
+        "requested": "Richiesta inviata. Il nostro team la esaminerà.",
+        "requestFailed": "Non è stato possibile inviare la richiesta. Riprova.",
+        "cancelFailed": "Non è stato possibile annullare la richiesta. Riprova."
+      },
+      "ownerNotice": "Gli acquirenti vedono il tuo nome come la persona che gestisce questo venditore.",
+      "addressRecommended": "Consigliato: gli acquirenti si fidano di più dei venditori con un indirizzo.",
+      "addressReminder": {
+        "title": "Aggiungi l’indirizzo della tua attività",
+        "body": "È facoltativo, ma gli acquirenti si fidano di più dei venditori con un indirizzo. Aggiungi via, città e paese.",
+        "cta": "Aggiungi indirizzo",
+        "dismiss": "Nascondi questo promemoria per ora"
+      }
+    },
+    "publicCard": {
+      "title": "Informazioni sul venditore",
+      "opensNewTab": "(si apre in una nuova scheda)",
+      "runBy": "Gestito da",
+      "checksLabel": "Verifiche completate",
+      "checks": {
+        "idVerified": "Identità verificata",
+        "addressVerified": "Indirizzo verificato",
+        "registeredBusiness": "Attività registrata"
+      }
     }
   },
   "common": {

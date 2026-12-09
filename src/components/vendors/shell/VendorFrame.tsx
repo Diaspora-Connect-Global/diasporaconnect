@@ -8,6 +8,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { ICON_CHIP_CLASS } from '@/components/more/MoreLinkCard';
 import { cn } from '@/lib/utils';
 
+import { offersProducts, offersServices, useVendorOffering } from '../offering/VendorOfferingContext';
 import { VendorSectionNav } from './VendorSectionNav';
 import { VENDOR_BTN_PRIMARY, VENDOR_BTN_SECONDARY, VENDOR_CARD } from './vendorUi';
 
@@ -24,6 +25,7 @@ export function VendorFrame({ storeName, children }: { storeName?: string | null
   const t = useTranslations('vendors.shell');
   const pathname = usePathname();
   const scroller = useRef<HTMLDivElement>(null);
+  const { offering } = useVendorOffering();
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
@@ -44,14 +46,22 @@ export function VendorFrame({ storeName, children }: { storeName?: string | null
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Link href="/vendors/products/add-product" prefetch={false} className={VENDOR_BTN_PRIMARY}>
-                <Plus aria-hidden />
-                {t('addProduct')}
-              </Link>
-              <Link href="/vendors/services/add" prefetch={false} className={VENDOR_BTN_SECONDARY}>
-                <Plus aria-hidden />
-                {t('addService')}
-              </Link>
+              {offersProducts(offering) && (
+                <Link href="/vendors/products/add-product" prefetch={false} className={VENDOR_BTN_PRIMARY}>
+                  <Plus aria-hidden />
+                  {t('addProduct')}
+                </Link>
+              )}
+              {offersServices(offering) && (
+                <Link
+                  href="/vendors/services/add"
+                  prefetch={false}
+                  className={offering === 'SERVICES' ? VENDOR_BTN_PRIMARY : VENDOR_BTN_SECONDARY}
+                >
+                  <Plus aria-hidden />
+                  {t('addService')}
+                </Link>
+              )}
             </div>
           </div>
           <VendorSectionNav />

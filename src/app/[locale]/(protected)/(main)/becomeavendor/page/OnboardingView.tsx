@@ -9,7 +9,8 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useUserStore } from '@/store/useUserStore';
 import { toast } from 'sonner';
-import { CREATE_VENDOR } from '@/services/gql/vendor';
+import { CREATE_VENDOR, GET_MY_VENDOR } from '@/services/gql/vendor';
+import { GET_MY_VENDOR_BUSINESS } from '@/services/gql/vendorVerification';
 import { handleVendorError } from '@/lib/vendor-error-mapper';
 import { PageHero } from '@/components/redesign/PageHero';
 import { CATEGORY_PHOTOS } from '@/lib/redesignImages';
@@ -26,7 +27,8 @@ export default function OnboardingView() {
     const currentUser = useUserStore((state) => state.user);
     const [currentStep, setCurrentStep] = useState(1);
     const [formData, setFormData] = useState<any>({
-        communityType: '',
+        offering: '',
+        registered: '',
     });
     const [createVendor, { loading: isSubmitting }] = useMutation<{ createVendor: string }>(CREATE_VENDOR);
 
@@ -46,19 +48,29 @@ export default function OnboardingView() {
 
     const submitVendor = async () => {
         try {
-            const vendorType = formData.communityType === 'products' ? 'BUSINESS' : 'INDIVIDUAL';
+            // Legal type and offering are separate questions: a registered
+            // business is BUSINESS, anyone else INDIVIDUAL; the offering is
+            // exactly what they picked (products, services or both).
+            const vendorType = formData.registered === 'yes' ? 'BUSINESS' : 'INDIVIDUAL';
+            const offering = formData.offering as 'PRODUCTS' | 'SERVICES' | 'BOTH';
             const displayName = `${currentUser?.firstName ?? ''} ${currentUser?.lastName ?? ''}`.trim() || 'Vendor';
             const description =
-                formData.communityType === 'services'
+                offering === 'SERVICES'
                     ? 'Service provider on DiasporaConnect'
-                    : 'Product seller on DiasporaConnect';
+                    : offering === 'PRODUCTS'
+                      ? 'Product seller on DiasporaConnect'
+                      : 'Seller and service provider on DiasporaConnect';
 
             const { data } = await createVendor({
                 variables: {
                     vendorType,
                     displayName,
                     description,
+                    offering,
                 },
+                // The vendor workspace caches "no vendor yet"; refresh it so the next page does not bounce back here.
+                refetchQueries: [{ query: GET_MY_VENDOR }, { query: GET_MY_VENDOR_BUSINESS }],
+                awaitRefetchQueries: true,
             });
 
             if (!data?.createVendor) {
@@ -67,7 +79,7 @@ export default function OnboardingView() {
             }
 
             toast.success('Vendor profile created');
-            router.push(`/${locale}/vendors`);
+            router.push(`/${locale}/vendors/verification?welcome=1`);
         } catch (error) {
             handleVendorError({
                 error,

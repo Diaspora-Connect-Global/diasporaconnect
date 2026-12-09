@@ -3,14 +3,14 @@ import React, { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useQuery } from "@apollo/client/react";
 import { Coins } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { circleUserDisplayName, useCircleUsers } from "@/hooks/useCircleUsers";
 import { LIST_VENDOR_ORDERS } from "@/services/gql/vendor";
 import type { ListVendorOrdersResponse, OrderStatus } from "@/services/gql/types/vendor";
 import { formatMinorExact } from "@/lib/compensation";
+import { AddListingCta } from "@/components/vendors/offering";
 import PageLoader from "@/components/custom/PageLoader";
 import { EmptyState, ErrorState } from "@/components/feedback";
-import { VENDOR_BTN_PRIMARY, VENDOR_CARD, VENDOR_INPUT, VendorScreenHeading } from "@/components/vendors/shell";
+import { VENDOR_CARD, VENDOR_INPUT, VendorScreenHeading } from "@/components/vendors/shell";
 import { OrderList } from "@/components/vendors/orders/OrderList";
 import { OrderPager } from "@/components/vendors/orders/OrderPager";
 import { OrderStatusPill, StatusPill } from "@/components/vendors/orders/OrderStatusPill";
@@ -31,7 +31,6 @@ export default function SalesDashboard() {
   const tOrders = useTranslations("vendors.orders");
   const tCommon = useTranslations("common");
   const tIdentity = useTranslations("common.identity");
-  const tShell = useTranslations("vendors.shell");
   const locale = useLocale();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all-status");
@@ -157,9 +156,7 @@ export default function SalesDashboard() {
             description={filtered ? tOrders("noOrdersFiltered") : t("noSalesDescription")}
             action={
               filtered ? undefined : (
-                <Link href="/vendors/products/add-product" prefetch={false} className={VENDOR_BTN_PRIMARY}>
-                  {tShell("addProduct")}
-                </Link>
+                <AddListingCta />
               )
             }
           />

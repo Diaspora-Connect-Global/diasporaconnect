@@ -6,7 +6,8 @@ import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
-import { VENDOR_SECTIONS, currentVendorSection } from './vendorSections';
+import { useVendorOffering } from '../offering/VendorOfferingContext';
+import { currentVendorSection, sectionsForOffering } from './vendorSections';
 
 /**
  * The one navigation every vendor screen shares (same pattern as the circle
@@ -21,6 +22,7 @@ export function VendorSectionNav({ className }: { className?: string }) {
   const t = useTranslations('vendors');
   const pathname = usePathname();
   const current = currentVendorSection(pathname);
+  const { offering } = useVendorOffering();
   const currentRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function VendorSectionNav({ className }: { className?: string }) {
   return (
     <nav aria-label={t('shell.navLabel')} className={cn('border-t border-border-subtle', className)}>
       <ul className="flex items-stretch gap-0.5 overflow-x-auto px-2 [scrollbar-width:thin] md:flex-wrap md:overflow-x-visible md:px-4">
-        {VENDOR_SECTIONS.map(({ key, href, labelKey, icon: Icon }) => {
+        {sectionsForOffering(offering).map(({ key, href, labelKey, icon: Icon }) => {
           const isCurrent = key === current.key;
           return (
             <li key={key} className="shrink-0">

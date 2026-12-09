@@ -287,11 +287,13 @@ export const CREATE_VENDOR = gql`
     $vendorType: String!
     $displayName: String!
     $description: String!
+    $offering: VendorOffering
   ) {
     createVendor(
       vendorType: $vendorType
       displayName: $displayName
       description: $description
+      offering: $offering
     )
   }
 `;

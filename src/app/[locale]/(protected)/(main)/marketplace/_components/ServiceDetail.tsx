@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ButtonType2, ButtonType3 } from "@/components/custom/button";
 import { formatAmountWithCurrency } from "@/lib/displayCurrency";
 import { UserBadge } from "@/components/custom/userBadge";
+import { SellerBusinessCard } from "@/components/vendors/public/SellerBusinessCard";
 import { resolveUserTier } from "@/lib/userTier";
 import type { CartItem, Product } from "./types";
 import {
@@ -179,6 +180,7 @@ export function ServiceDetail({
                 <Chips items={tags} />
               </SectionCard>
             )}
+            <SellerBusinessCard vendorId={service.seller} />
           </>
         }
       />
