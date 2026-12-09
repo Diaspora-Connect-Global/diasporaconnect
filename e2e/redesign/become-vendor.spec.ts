@@ -11,7 +11,11 @@ test.afterAll(async () => {
     await browser?.close();
 });
 
-const CREATE_VENDOR = { CreateVendor: { createVendor: 'vendor-created' } };
+const CREATE_VENDOR = {
+    CreateVendor: { createVendor: 'vendor-created' },
+    // The status page reads the vendor's real offering.
+    GetMyVendorBusiness: { getMyVendor: { __typename: 'Vendor', id: 'vendor-e2e-1', displayName: 'Ama', description: null, logoUrl: null, type: 'BUSINESS', offering: 'PRODUCTS', businessEmail: null, businessPhone: null, website: null, address: null, pendingOfferingChange: null } },
+};
 
 async function pastIntro(page: Page) {
     await page.getByRole('button', { name: 'Skip' }).click();
@@ -49,39 +53,42 @@ test('validation: Continue stays disabled until an option is chosen, and Back re
     const next = page.getByRole('button', { name: 'Continue' });
     await expect(next).toBeDisabled();
     await page.getByRole('radio', { name: /Sell products/ }).check({ force: true });
+    await expect(next).toBeDisabled(); // "Are you a registered business?" is still open
+    await page.getByRole('radio', { name: /Yes, my business is registered/ }).check({ force: true });
     await expect(next).toBeEnabled();
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByTestId('vendor-intro')).toBeVisible();
     await page.context().close();
 });
 
-test('products: submit sends createVendor with BUSINESS and the product description', async () => {
+test('products: submit sends createVendor with BUSINESS, PRODUCTS and the product description', async () => {
     const { page, graphql } = await open(browser, '/becomeavendor', CREATE_VENDOR);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 90_000 });
     await pastIntro(page);
     await page.getByRole('radio', { name: /Sell products/ }).check({ force: true });
+    await page.getByRole('radio', { name: /Yes, my business is registered/ }).check({ force: true });
     await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByRole('heading', { level: 2, name: 'Add business documents' })).toBeVisible();
-    // A non-PDF is refused in place.
-    await page.locator('#file-upload').setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
-    await expect(page.locator('p[role="alert"]')).toHaveText('Only PDF files are supported.');
-    await page.getByRole('button', { name: 'Submit' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Verify your business' })).toBeVisible();
+    // No fake upload: documents are uploaded on the verification page after the account exists.
+    await expect(page.locator('input[type="file"]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Create my vendor account' }).click();
     await expect.poll(() => graphql.calls.filter((c) => c.name === 'CreateVendor').length, { timeout: 30_000 }).toBe(1);
     const call = graphql.calls.find((c) => c.name === 'CreateVendor')!;
-    expect(call.variables).toEqual({ vendorType: 'BUSINESS', displayName: expect.any(String), description: 'Product seller on DiasporaConnect' });
+    expect(call.variables).toEqual({ vendorType: 'BUSINESS', displayName: expect.any(String), description: 'Product seller on DiasporaConnect', offering: 'PRODUCTS' });
     await page.context().close();
 });
 
-test('services: submit sends createVendor with INDIVIDUAL and the service description', async () => {
+test('services: submit sends createVendor with INDIVIDUAL, SERVICES and the service description', async () => {
     const { page, graphql } = await open(browser, '/becomeavendor', CREATE_VENDOR);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 90_000 });
     await pastIntro(page);
     await page.getByRole('radio', { name: /Provide services/ }).check({ force: true });
+    await page.getByRole('radio', { name: /No, I sell as an individual/ }).check({ force: true });
     await page.getByRole('button', { name: 'Continue' }).click();
-    await page.getByRole('button', { name: 'Submit' }).click();
+    await page.getByRole('button', { name: 'Create my vendor account' }).click();
     await expect.poll(() => graphql.calls.filter((c) => c.name === 'CreateVendor').length, { timeout: 30_000 }).toBe(1);
     const call = graphql.calls.find((c) => c.name === 'CreateVendor')!;
-    expect(call.variables).toEqual({ vendorType: 'INDIVIDUAL', displayName: expect.any(String), description: 'Service provider on DiasporaConnect' });
+    expect(call.variables).toEqual({ vendorType: 'INDIVIDUAL', displayName: expect.any(String), description: 'Service provider on DiasporaConnect', offering: 'SERVICES' });
     await page.context().close();
 });
 
@@ -93,6 +100,8 @@ test('no horizontal scroll at 360px on any step, and the status page fits too', 
     await pastIntro(page);
     expect(await overflow()).toBe(false);
     await page.getByRole('radio', { name: /Sell products/ }).check({ force: true });
+    await page.getByRole('radio', { name: /Yes, my business is registered/ }).check({ force: true });
+    expect(await overflow()).toBe(false);
     await page.getByRole('button', { name: 'Continue' }).click();
     expect(await overflow()).toBe(false);
     await page.goto('/en/becomeavendor/status');
