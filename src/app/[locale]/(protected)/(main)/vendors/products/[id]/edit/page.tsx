@@ -70,6 +70,7 @@ export default function EditProductPage() {
   const handleSave = async () => {
     const next: FieldErrors = {};
     if (!title.trim()) next.title = tForm("nameRequired");
+    else if (title.trim().length < 3) next.title = tForm("nameTooShort");
     if (!description.trim()) next.description = tForm("descriptionRequired");
     if (!inventoryCount) next.inventory = tForm("quantityRequired");
     // Major units typed by the seller -> integer minor units, converted exactly once, here.
@@ -151,6 +152,7 @@ export default function EditProductPage() {
             id="edit-title"
             type="text"
             value={title}
+            maxLength={200}
             onChange={(e) => {
               setTitle(e.target.value);
               clear("title");
