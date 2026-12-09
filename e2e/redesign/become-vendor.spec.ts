@@ -52,7 +52,7 @@ test('validation: Continue stays disabled until an option is chosen, and Back re
     await pastIntro(page);
     const next = page.getByRole('button', { name: 'Continue' });
     await expect(next).toBeDisabled();
-    await page.getByRole('radio', { name: /Sell products/ }).check({ force: true });
+    await page.getByRole('radio', { name: /^Sell products/ }).check({ force: true });
     await expect(next).toBeDisabled(); // "Are you a registered business?" is still open
     await page.getByRole('radio', { name: /Yes, my business is registered/ }).check({ force: true });
     await expect(next).toBeEnabled();
@@ -65,7 +65,7 @@ test('products: submit sends createVendor with BUSINESS, PRODUCTS and the produc
     const { page, graphql } = await open(browser, '/becomeavendor', CREATE_VENDOR);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 90_000 });
     await pastIntro(page);
-    await page.getByRole('radio', { name: /Sell products/ }).check({ force: true });
+    await page.getByRole('radio', { name: /^Sell products/ }).check({ force: true });
     await page.getByRole('radio', { name: /Yes, my business is registered/ }).check({ force: true });
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Verify your business' })).toBeVisible();
@@ -82,7 +82,7 @@ test('services: submit sends createVendor with INDIVIDUAL, SERVICES and the serv
     const { page, graphql } = await open(browser, '/becomeavendor', CREATE_VENDOR);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 90_000 });
     await pastIntro(page);
-    await page.getByRole('radio', { name: /Provide services/ }).check({ force: true });
+    await page.getByRole('radio', { name: /^Provide services/ }).check({ force: true });
     await page.getByRole('radio', { name: /No, I sell as an individual/ }).check({ force: true });
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Create my vendor account' }).click();
@@ -99,7 +99,7 @@ test('no horizontal scroll at 360px on any step, and the status page fits too', 
     expect(await overflow()).toBe(false);
     await pastIntro(page);
     expect(await overflow()).toBe(false);
-    await page.getByRole('radio', { name: /Sell products/ }).check({ force: true });
+    await page.getByRole('radio', { name: /^Sell products/ }).check({ force: true });
     await page.getByRole('radio', { name: /Yes, my business is registered/ }).check({ force: true });
     expect(await overflow()).toBe(false);
     await page.getByRole('button', { name: 'Continue' }).click();
