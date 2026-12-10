@@ -31,6 +31,23 @@ const order = (id: string, status: string, over: Record<string, unknown> = {}) =
     notes: null,
     created_at: '2026-12-01T10:00:00.000Z',
     updated_at: '2026-12-05T10:00:00.000Z',
+    // Payment fields the page asks for (MyOrdersCommerce). These are platform orders: paid
+    // unless still CREATED, with no pre-order terms.
+    order_number: null,
+    payment_method: 'PLATFORM',
+    payment_status: status === 'CREATED' ? 'UNPAID' : 'PAID',
+    fulfillment_status: null,
+    amount_paid_minor: status === 'CREATED' ? 0 : 2500,
+    outstanding_minor: status === 'CREATED' ? 2500 : 0,
+    order_kind: 'STANDARD',
+    price_tier: null,
+    preorder_product_id: null,
+    deposit_due_minor: null,
+    balance_due_at: null,
+    preorder_converted_at: null,
+    payment_terms: null,
+    tracking: null,
+    cancellation_reason: null,
     ...over,
 });
 
@@ -39,7 +56,7 @@ const result = (field: string, id: string, status: string) => ({ [field]: { __ty
 
 const BASE = {
     ...SHELL_OVERRIDES,
-    MyOrders: (v: Record<string, unknown>) =>
+    MyOrdersCommerce: (v: Record<string, unknown>) =>
         v.status === 'DELIVERED'
             ? list([order(ORDER_DELIVERED, 'DELIVERED')])
             : list([
@@ -154,14 +171,22 @@ test('an unpaid order can be cancelled, after a confirmation', async () => {
 test('"To confirm" asks the server for delivered orders only', async () => {
     const { page, graphql } = await open();
     await page.getByTestId('my-orders-filter-toConfirm').click({ timeout: 90_000 });
-    await expect.poll(() => graphql.calls.some((c) => c.name === 'MyOrders' && c.variables.status === 'DELIVERED')).toBe(true);
+    await expect.poll(() => graphql.calls.some((c) => c.name === 'MyOrdersCommerce' && c.variables.status === 'DELIVERED')).toBe(true);
     await expect(page.getByTestId('my-order')).toHaveCount(1);
     await expect(page.getByTestId('my-orders-filter-toConfirm')).toHaveAttribute('aria-pressed', 'true');
     await page.context().close();
 });
 
+test('"Unpaid" asks the server for unpaid orders only', async () => {
+    const { page, graphql } = await open();
+    await page.getByTestId('my-orders-payfilter-UNPAID').click({ timeout: 90_000 });
+    await expect.poll(() => graphql.calls.some((c) => c.name === 'MyOrdersCommerce' && c.variables.payment_status === 'UNPAID')).toBe(true);
+    await expect(page.getByTestId('my-orders-payfilter-UNPAID')).toHaveAttribute('aria-pressed', 'true');
+    await page.context().close();
+});
+
 test('no orders: an empty state that points to the marketplace', async () => {
-    const { page } = await open({ MyOrders: list([]) });
+    const { page } = await open({ MyOrdersCommerce: list([]) });
     await expect(page.getByText('No orders yet')).toBeVisible({ timeout: 90_000 });
     await expect(page.getByRole('link', { name: 'Browse the marketplace' })).toHaveAttribute('href', '/en/marketplace');
     await page.context().close();
