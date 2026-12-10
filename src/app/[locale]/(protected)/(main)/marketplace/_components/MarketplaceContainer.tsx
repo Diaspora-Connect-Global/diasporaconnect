@@ -32,6 +32,7 @@ import { ServiceDetail } from "./ServiceDetail";
 import { ShoppingCartModal } from "./ShoppingCartModal";
 import { Checkout } from "./Checkout";
 import { OrderSuccess } from "./OrderSuccess";
+import type { OffPlatformPlaced } from "@/components/commerce/HowToPay";
 import { useMarketplacePayment } from "./payments/useMarketplacePayment";
 import { StripeCardDialog } from "./payments/StripeCardDialog";
 import { toCdnUrl } from "@/lib/cdn";
@@ -48,6 +49,7 @@ function toUiProductFromProductApi(item: {
   price: number;
   currency?: string;
   inventory_count?: number;
+  product_type?: string;
   images?: string[];
   tags?: string[];
 }): Product {
@@ -69,6 +71,7 @@ function toUiProductFromProductApi(item: {
     description: item.description || undefined,
     tags: item.tags ?? [],
     inventoryCount: item.inventory_count,
+    productType: item.product_type,
     category: item.tags?.[0] ?? "products",
     isService: false,
   };
@@ -111,6 +114,8 @@ export default function MarketplaceContainer() {
   // Lines paid in the current checkout. They leave the cart the moment they are
   // paid, so that pressing Pay again after a failure cannot charge them again.
   const [paidLines, setPaidLines] = useState<CartItem[]>([]);
+  // Set after an order paid outside DiaspoPlug: the success screen then says how to pay.
+  const [offPlatform, setOffPlatform] = useState<OffPlatformPlaced | null>(null);
   const [showCart, setShowCart] = useState(false);
   const [removeCartItemModalOpen, setRemoveCartItemModalOpen] = useState(false);
   const [cartItemIdToRemove, setCartItemIdToRemove] = useState<string | null>(null);
@@ -297,7 +302,15 @@ export default function MarketplaceContainer() {
     setCurrentView("success");
   };
 
+  const handleOffPlatformPlaced = (placed: OffPlatformPlaced) => {
+    setOffPlatform(placed);
+    setPaidLines(cart);
+    setCart([]);
+    setCurrentView("success");
+  };
+
   const handleBackToHome = () => {
+    setOffPlatform(null);
     setCart([]);
     setPaidLines([]);
     setCurrentView("home");
@@ -383,13 +396,14 @@ export default function MarketplaceContainer() {
             return result;
           }}
           onComplete={handleOrderComplete}
+          onOffPlatformPlaced={handleOffPlatformPlaced}
         />
         </div>
       )}
 
       {currentView === "success" && (
         <div className="h-app-inner flex flex-col px-[10%]">
-          <OrderSuccess cart={paidLines} onBackToHome={handleBackToHome} />
+          <OrderSuccess cart={paidLines} onBackToHome={handleBackToHome} offPlatform={offPlatform} />
         </div>
       )}
 

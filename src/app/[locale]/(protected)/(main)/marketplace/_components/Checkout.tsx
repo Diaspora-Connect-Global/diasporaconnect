@@ -21,6 +21,12 @@ import {
 import { isMobileMoneySupported, toMajorUnits } from "@/types/money";
 import { readableSeller } from "@/components/marketplace/DetailParts";
 import type { CartItem, PaymentMethod, PaymentResult, ShippingAddress } from "./types";
+import { OffPlatformNotice } from "@/components/commerce/OffPlatformNotice";
+import { PaymentMethodChooser, acceptedMethods, useVendorPaymentOptions } from "@/components/commerce/PaymentMethodChooser";
+import { useOffPlatformOrder } from "@/components/commerce/useOffPlatformOrder";
+import { useVendorName } from "@/components/commerce/useVendorName";
+import type { OffPlatformPlaced } from "@/components/commerce/HowToPay";
+import type { CommercePaymentMethod, OffPlatformMethod } from "@/services/gql/types/commerce";
 
 type ConvertCurrencyData = {
   convertCurrency: {
@@ -36,6 +42,7 @@ export function Checkout({
   onPay,
   isPaying = false,
   onComplete,
+  onOffPlatformPlaced,
   paidLines = [],
 }: {
   cart: CartItem[];
@@ -49,8 +56,11 @@ export function Checkout({
   }) => Promise<PaymentResult>;
   isPaying?: boolean;
   onComplete: () => void;
+  /** An order placed with a method the seller handles themselves (no card step happened). */
+  onOffPlatformPlaced?: (placed: OffPlatformPlaced) => void;
 }) {
   const t = useTranslations("marketplace");
+  const tc = useTranslations("commerceBuyer.checkout");
   const tp = useTranslations("marketplacePage");
   const locale = useLocale();
   const apolloClient = useApolloClient();
@@ -69,6 +79,20 @@ export function Checkout({
   const mobileMoneyAvailable = isMobileMoneySupported(listingCurrency);
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("credit");
+
+  // How to pay: the seller's accepted methods. Only a cart from ONE seller can use the seller's own
+  // methods; a mixed cart keeps DiaspoPlug checkout (today's flow, unchanged).
+  const vendorIds = useMemo(() => Array.from(new Set(cart.map((i) => i.seller).filter(Boolean))), [cart]);
+  const singleVendor = vendorIds.length === 1 ? vendorIds[0] : null;
+  const vendorOptions = useVendorPaymentOptions(singleVendor);
+  const vendorName = useVendorName(singleVendor);
+  const methods = useMemo(() => (singleVendor ? acceptedMethods(vendorOptions) : (["PLATFORM"] as CommercePaymentMethod[])), [singleVendor, vendorOptions]);
+  const [chosenMethod, setChosenMethod] = useState<CommercePaymentMethod>("PLATFORM");
+  const method: CommercePaymentMethod = methods.includes(chosenMethod) ? chosenMethod : methods[0];
+  const offPlatform = method !== "PLATFORM";
+  const showChooser = methods.length > 1 || offPlatform;
+  const { place: placeOffPlatform, placing } = useOffPlatformOrder();
+  const [offError, setOffError] = useState<string | null>(null);
 
   // Non-GHS listings can't use mobile money; force card if it was selected.
   useEffect(() => {
@@ -143,6 +167,26 @@ export function Checkout({
   const handleSubmit = async () => {
     if (missingAddress) return;
     setFailure(null);
+    setOffError(null);
+    if (offPlatform) {
+      const res = await placeOffPlatform({
+        cart,
+        method: method as OffPlatformMethod,
+        shippingAddress: needsShipping ? shippingAddress : undefined,
+      });
+      if (!res.ok) {
+        if (res.message) setOffError(res.message);
+        return;
+      }
+      onOffPlatformPlaced?.({
+        method: method as OffPlatformMethod,
+        orderNumbers: res.orderNumbers,
+        instructions: vendorOptions?.instructions,
+        payOnDeliveryNote: vendorOptions?.pay_on_delivery_note,
+        links: vendorOptions?.store_links ?? [],
+      });
+      return;
+    }
     const res = await onPay({ cart, method: paymentMethod, shippingAddress });
     if (res.success) {
       onComplete();
@@ -205,6 +249,18 @@ export function Checkout({
               })}
             </div>
 
+            {showChooser && (
+              <div className="bg-surface-default rounded-2xl border border-border-subtle p-4 shadow-sm sm:p-5 mb-6">
+                <PaymentMethodChooser methods={methods} value={method} onChange={setChosenMethod} />
+                {offPlatform && (
+                  <div className="mt-4">
+                    <OffPlatformNotice vendorName={vendorName} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!offPlatform && (
             <div className="bg-surface-default rounded-2xl border border-border-subtle p-4 shadow-sm sm:p-5 mb-6">
               <h3 className="font-semibold mb-4 text-text-primary">{t("paymentMethod")}</h3>
               <div className="space-y-3">
@@ -259,6 +315,7 @@ export function Checkout({
                 )}
               </div>
             </div>
+            )}
 
             {needsShipping && (
             <div className="bg-surface-default rounded-2xl border border-border-subtle p-4 shadow-sm sm:p-5 mb-6">
@@ -341,12 +398,16 @@ export function Checkout({
                 <span>{t("total")}</span>
                 <span data-testid="mp-checkout-total">{formatAmount(total)}</span>
               </div>
+              {offPlatform ? (
+                <p className="text-xs text-text-secondary mt-2">{tc("payDirectly", { amount: formatAmount(total) })}</p>
+              ) : (
               <p className="text-xs text-text-secondary mt-2">
                 You will be charged {formatAmount(total)} {listingCurrency}.
                 {displayTotalLabel
                   ? ` (≈ ${displayTotalLabel} in your currency)`
                   : ""}
               </p>
+              )}
             </div>
             {paidLines.length > 0 && (
               <section
@@ -386,15 +447,23 @@ export function Checkout({
                 <span className="min-w-0 break-words">{failureMessages[failure]}</span>
               </p>
             )}
+            {offError && (
+              <p role="alert" className="mb-4 flex gap-2 rounded-xl bg-surface-subtle p-3 text-sm text-text-primary" data-testid="mp-checkout-offplatform-error">
+                <AlertCircle className="mt-0.5 size-4 shrink-0 text-text-danger" aria-hidden />
+                <span className="min-w-0 break-words">{offError}</span>
+              </p>
+            )}
             <ButtonType2
               onClick={handleSubmit}
-              disabled={isPaying || cart.length === 0 || missingAddress}
+              disabled={isPaying || placing || cart.length === 0 || missingAddress}
               aria-describedby={missingAddress ? "mp-checkout-address-hint" : undefined}
               className="w-full bg-surface-brand text-text-white py-3 rounded-lg hover:opacity-90 disabled:opacity-50"
             >
-              {isPaying
+              {isPaying || placing
                 ? t("processing") ?? "Processing…"
-                : t("payAmount", { amount: formatAmount(total) })}
+                : offPlatform
+                  ? tc("placeOrder")
+                  : t("payAmount", { amount: formatAmount(total) })}
             </ButtonType2>
             {missingAddress && (
               <p id="mp-checkout-address-hint" className="mt-2 text-xs text-text-secondary" data-testid="mp-checkout-address-hint">

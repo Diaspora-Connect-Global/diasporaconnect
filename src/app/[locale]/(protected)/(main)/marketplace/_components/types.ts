@@ -39,6 +39,8 @@ export interface Product {
   tags?: string[];
   /** Units in stock, when the listing reports it (products only). */
   inventoryCount?: number;
+  /** PHYSICAL | DIGITAL (products only). A digital product takes no delivery address. */
+  productType?: string;
   isService?: boolean;
   priceType?: "fixed" | "hourly";
   /** Optional extras for services (e.g. add-ons); when set, Continue shows extras modal */
