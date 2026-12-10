@@ -167,9 +167,15 @@ export function PreordersView() {
 
               <div className="flex flex-wrap gap-2 border-t border-border-subtle pt-4">
                 {p.stage === 'ANNOUNCED' ? (
-                  <button type="button" className={VENDOR_BTN_PRIMARY} onClick={() => setAction({ kind: 'open', item })}>
-                    {t('actions.open')}
-                  </button>
+                  <>
+                    <button type="button" className={VENDOR_BTN_PRIMARY} onClick={() => setAction({ kind: 'open', item })}>
+                      {t('actions.open')}
+                    </button>
+                    {/* The backend allows ANNOUNCED → LAUNCHED: a waitlist-only product can go straight on sale. */}
+                    <button type="button" className={VENDOR_BTN_SECONDARY} onClick={() => setAction({ kind: 'launch', item })}>
+                      {t('actions.launch')}
+                    </button>
+                  </>
                 ) : null}
                 {p.stage === 'PRE_ORDER' ? (
                   <>
