@@ -10,13 +10,17 @@ import { cartTotalMinor, lineAmountMinor } from "@/lib/marketplaceCheckout";
 import { toMajorUnits } from "@/types/money";
 import { readableSeller } from "@/components/marketplace/DetailParts";
 import type { CartItem } from "./types";
+import { HowToPay, type OffPlatformPlaced } from "@/components/commerce/HowToPay";
 
 export function OrderSuccess({
   cart,
   onBackToHome,
+  offPlatform,
 }: {
   cart: CartItem[];
   onBackToHome: () => void;
+  /** Set when the order was placed with a method the seller handles: shows how to pay. */
+  offPlatform?: OffPlatformPlaced | null;
 }) {
   const t = useTranslations("marketplace");
   const locale = useLocale();
@@ -36,6 +40,8 @@ export function OrderSuccess({
           </div>
           <h1 className="mb-2 text-2xl font-bold text-text-primary">{t("orderSuccess")}</h1>
           <p className="mb-8 text-text-secondary">{t("orderDetails")}</p>
+
+          {offPlatform && <HowToPay placed={offPlatform} />}
 
           <ul className="mb-8 space-y-4 text-left">
             {cart.map((item) => {

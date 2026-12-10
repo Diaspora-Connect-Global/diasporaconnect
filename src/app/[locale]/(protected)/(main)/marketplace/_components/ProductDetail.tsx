@@ -3,6 +3,10 @@
 import React, { useState } from "react";
 import { Package } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useQuery } from "@apollo/client/react";
+import { PRODUCT_PREORDER } from "@/services/gql/commerce";
+import type { ProductPreorderData } from "@/services/gql/types/commerce";
+import { PreorderPanel, StageBadge, isPreorderStage } from "@/components/commerce/PreorderPanel";
 import { formatAmountWithCurrency } from "@/lib/displayCurrency";
 import { useConvertedDisplayPrice } from "@/hooks/useConvertedDisplayPrice";
 import type { CartItem, Product } from "./types";
@@ -45,6 +49,18 @@ export function ProductDetail({
   const convertedPrice = useConvertedDisplayPrice(product.price, listingCurrency);
   const [quantity, setQuantity] = useState(1);
 
+  // Pre-order setup (stage, tiers, waitlist). A product without one answers preorder: null, and a
+  // failed look-up leaves the normal buy flow in place (the server still refuses a pre-order product).
+  const { data: preorderData, loading: preorderLoading, refetch: refetchPreorder } = useQuery<ProductPreorderData>(PRODUCT_PREORDER, {
+    variables: { product_id: product.id },
+    skip: !product.id,
+    fetchPolicy: "cache-and-network",
+    context: { silentErrors: true },
+  });
+  const preorder = preorderData?.productPreorder?.preorder ?? null;
+  const preorderLive = isPreorderStage(preorder);
+  const preorderPending = preorderLoading && !preorderData;
+
   const images = product.images && product.images.length > 0 ? product.images : product.image ? [product.image] : [];
   const seller = readableSeller(product.seller);
   const sellerTier = resolveUserTier({
@@ -70,12 +86,22 @@ export function ProductDetail({
         <p className="mt-1 text-xs text-muted-foreground">{tp("chargedIn", { currency: listingCurrency })}</p>
         {convertedPrice && <p className="text-sm text-text-secondary">{tp("approx", { price: convertedPrice })}</p>}
 
-        {product.inventoryCount != null && (
+        {product.inventoryCount != null && !preorderLive && (
           <p className={`mt-3 inline-block rounded-md px-2 py-0.5 text-xs font-medium ${product.inventoryCount > 0 ? "bg-surface-success text-text-success" : "bg-surface-danger text-text-danger"}`}>
             {product.inventoryCount > 0 ? tp("inStock", { count: product.inventoryCount }) : tp("outOfStock")}
           </p>
         )}
 
+        {preorder && preorderLive ? (
+          <div className="mt-4 border-t border-border-subtle pt-4">
+            <PreorderPanel
+              product={{ id: product.id, name: product.name, vendorId: product.seller, ships: product.productType !== "DIGITAL" }}
+              preorder={preorder}
+              onChanged={() => void refetchPreorder()}
+            />
+          </div>
+        ) : (
+          <>
         <div className="mt-4">
           <p className="mb-2 text-sm font-semibold text-text-primary">{t("quantity")}</p>
           <QuantityStepper value={quantity} onChange={setQuantity} />
@@ -85,7 +111,7 @@ export function ProductDetail({
           <button
             type="button"
             onClick={handleBuyNow}
-            disabled={!onBuyNow}
+            disabled={!onBuyNow || preorderPending}
             className="min-h-11 rounded-full bg-surface-brand px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand focus-visible:ring-offset-2 disabled:opacity-50"
           >
             {t("buyNow")}
@@ -93,13 +119,17 @@ export function ProductDetail({
           <button
             type="button"
             onClick={handleAddToCart}
-            className="min-h-11 rounded-full border border-border-brand bg-surface-default px-5 py-3 text-sm font-semibold text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand focus-visible:ring-offset-2"
+            disabled={preorderPending}
+            className="min-h-11 rounded-full border border-border-brand bg-surface-default px-5 py-3 text-sm font-semibold text-text-brand hover:bg-surface-brand-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand focus-visible:ring-offset-2 disabled:opacity-50"
           >
             {t("addToCart")}
           </button>
         </div>
+          </>
+        )}
       </section>
-      <EscrowNote />
+      {/* A pre-order is paid outside DiaspoPlug, so the escrow promise does not apply to it. */}
+      {!preorderLive && <EscrowNote />}
     </>
   );
 
@@ -107,6 +137,11 @@ export function ProductDetail({
     <DetailShell backLabel={tp("back")} onBack={onBack}>
       <header className="space-y-1">
         <span className="inline-block rounded-md bg-surface-info px-2 py-0.5 text-[11px] font-medium text-text-info">{tp("productTag")}</span>
+        {preorder && preorder.stage === "LAUNCHED" && (
+          <p>
+            <StageBadge stage="LAUNCHED" />
+          </p>
+        )}
         <h1 className="break-words text-2xl font-bold leading-tight text-text-primary sm:text-3xl">{product.name}</h1>
         {seller && (
           <p className="inline-flex flex-wrap items-center gap-1.5 text-sm text-text-secondary">
