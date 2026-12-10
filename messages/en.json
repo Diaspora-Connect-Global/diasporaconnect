@@ -5388,7 +5388,7 @@
     "rail": {
       "label": "Your account",
       "memberFallback": "DiaspoPlug member",
-      "verified": "Verified",
+      "trustBadge": "Trust badge: {tier, select, starter {Starter} trusted {Trusted} reliable {Reliable} elite {Elite} other {}}",
       "memberSince": "Member since {year}",
       "viewProfile": "View profile",
       "network": "My network",
