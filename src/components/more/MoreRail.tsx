@@ -9,12 +9,14 @@ import { Link } from '@/i18n/navigation';
 import LocaleSwitcher from '@/components/LocalSwitcher';
 import { LogoutConfirmModal } from '@/components/auth/LogoutConfirmModal';
 import { useImageFallback } from '@/components/ui/ImageWithFallback';
+import { UserBadge } from '@/components/custom/userBadge';
 import { GET_MY_PROFILE, type GetProfileResponse } from '@/services/gql/profile';
 import { GET_MY_KYC_STATUS } from '@/services/gql/kyc';
 import type { GetMyKycStatusResponse } from '@/services/gql/types/kyc';
 import { isVerifiedKycStatus } from '@/hooks/useKYCVerification';
 import { useLocalSignOut } from '@/hooks/useLocalSignOut';
 import { displayName } from '@/lib/displayName';
+import { mapTrustScoreToTier } from '@/lib/userTier';
 import { toCdnUrl } from '@/lib/cdn';
 import { ICON_CHIP_CLASS } from './MoreLinkCard';
 import { MORE_ACCOUNT_LINKS, MORE_RAIL_LINKS } from './moreLinks';
@@ -52,8 +54,8 @@ function RailRow({ href, icon: Icon, label, detail, testId }: { href: string; ic
 
 /**
  * Right rail of the More page (phones: below the content). Who you are, with the
- * real verification tick, your network, verification (only while you are not
- * verified), settings and sign out; then help and legal. Every value is real.
+ * same trust badge the profile page shows, your network, verification (only while
+ * you are not verified), settings and sign out; then help and legal. Every value is real.
  */
 export function MoreRail() {
   const t = useTranslations('more.rail');
@@ -64,7 +66,7 @@ export function MoreRail() {
 
   // Already in the cache: the shell's boot gate loaded it before this page mounted.
   const { data: profileData } = useQuery<GetProfileResponse>(GET_MY_PROFILE, { fetchPolicy: 'cache-first' });
-  // Only decides whether the tick shows: a failure means "no tick", never a toast.
+  // Only decides whether the "Get verified" offer shows: a failure means "no offer", never a toast.
   const { data: kycData, loading: kycLoading } = useQuery<GetMyKycStatusResponse>(GET_MY_KYC_STATUS, {
     fetchPolicy: 'cache-first',
     context: { silentErrors: true },
@@ -72,9 +74,11 @@ export function MoreRail() {
   const profile = profileData?.getProfile?.profile ?? null;
 
   const name = displayName(profile, t('memberFallback'));
-  // Same rule as the profile page's verification card: the live KYC status, or
-  // the profile's own verification flag. Never shown on a guess.
-  const verified = isVerifiedKycStatus(kycData?.getMyKYCStatus?.status) || profile?.verificationStatus === 'verified';
+  // The badge beside the name is the profile page's: the trust tier from the trust score
+  // (none below the first tier), coloured by tier. Same function, so the two never disagree.
+  const tier = mapTrustScoreToTier(profile?.trustScore);
+  // Identity verification (KYC) is a separate thing: it only decides the "Get verified" offer.
+  const kycVerified = isVerifiedKycStatus(kycData?.getMyKYCStatus?.status) || profile?.verificationStatus === 'verified';
   const since = memberSinceYear(profile?.createdAt);
   const connections = Math.max(0, profile?.connectionCount ?? 0);
   const { src: avatarSrc, onError: onAvatarError } = useImageFallback(
@@ -94,15 +98,18 @@ export function MoreRail() {
             className="size-16 shrink-0 rounded-full object-cover ring-2 ring-surface-info"
           />
           <div className="min-w-0 flex-1">
-            {/* Long names wrap (even a single very long word); the tick stays glued to the last
-                word with a word joiner, so it never sits alone on a line. */}
+            {/* Long names wrap (even a single very long word) and are never cut off, so the badge
+                always shows. A word joiner keeps it after the last word; only a last word too long
+                to share a line with it pushes the badge, whole, onto the next line. */}
             <p className="text-base font-semibold leading-snug text-text-primary [overflow-wrap:anywhere]" data-testid="more-rail-name">
               {name}
-              {verified && (
+              {tier && (
                 <>
                   {'⁠'}
-                  <BadgeCheck className="ml-1 inline-block size-[18px] align-[-3px] text-text-brand" aria-hidden data-testid="more-rail-verified" />
-                  <span className="sr-only"> {t('verified')}</span>
+                  <span className="ml-1 inline-block align-[-4px]" aria-hidden data-testid="more-rail-verified" data-tier={tier}>
+                    <UserBadge tier={tier} size="md" className="block size-5" />
+                  </span>
+                  <span className="sr-only"> {t('trustBadge', { tier })}</span>
                 </>
               )}
             </p>
@@ -131,7 +138,7 @@ export function MoreRail() {
           </li>
           {/* Verification is optional and only offered while the viewer is not verified
               (and only once we know: no offer while the status is still loading). */}
-          {!verified && !kycLoading && (
+          {!kycVerified && !kycLoading && (
             <li>
               <RailRow href={MORE_ACCOUNT_LINKS.verify} icon={BadgeCheck} label={t('verify')} detail={t('verifyHint')} testId="more-rail-verify" />
             </li>

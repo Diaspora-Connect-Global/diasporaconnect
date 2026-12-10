@@ -5385,7 +5385,7 @@
     "rail": {
       "label": "Je account",
       "memberFallback": "DiaspoPlug-lid",
-      "verified": "Geverifieerd",
+      "trustBadge": "Vertrouwensbadge: {tier, select, starter {Starter} trusted {Vertrouwd} reliable {Betrouwbaar} elite {Elite} other {}}",
       "memberSince": "Lid sinds {year}",
       "viewProfile": "Profiel bekijken",
       "network": "Mijn netwerk",

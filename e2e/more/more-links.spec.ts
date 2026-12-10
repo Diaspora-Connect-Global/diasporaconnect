@@ -7,8 +7,8 @@
  * e2e/notifications/notification-path.spec.ts), in the order the owner asked for.
  * Part 2 drives the real `/en/more` route with a seeded session and an in-memory
  * GraphQL double: an empty account sees no "Your stuff" at all; an account with
- * things going on sees exactly those rows; the rail shows the real verification
- * tick, wraps long names, and offers verification only when it is missing; the
+ * things going on sees exactly those rows; the rail shows the profile page's trust
+ * badge, wraps long names, and offers verification only when it is missing; the
  * phone layout never scrolls sideways.
  */
 import { test, expect, type Browser, type Page } from '@playwright/test';
@@ -55,6 +55,12 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => {
     await browser?.close();
+});
+
+/** The profile page's badge rule: a trust score of 72 is the "reliable" tier. */
+const TRUSTED_PROFILE = { ...ME_PROFILE, trustScore: 72 };
+const profileOverride = (profile: Record<string, unknown>) => ({
+    GetMyProfile: { getProfile: { __typename: 'ProfileResponse', success: true, message: 'ok', profile } },
 });
 
 async function open(path: string, overrides: Record<string, unknown> = {}, viewport = { width: 1280, height: 800 }): Promise<Page> {
@@ -197,14 +203,18 @@ test.describe('More page', () => {
         await page.context().close();
     });
 
-    test('the rail: name with the verification tick, network, settings and a confirmed sign-out', async () => {
-        const page = await open('/en/more');
+    test('the rail: name with the trust badge, network, settings and a confirmed sign-out', async () => {
+        const page = await open('/en/more', profileOverride(TRUSTED_PROFILE));
         const rail = page.getByTestId('more-rail');
         await expect(rail.getByTestId('more-rail-name')).toHaveText(/Ama Mensah/, { timeout: 90_000 });
-        await expect(rail.getByTestId('more-rail-verified')).toBeVisible();
-        // A tick, not a pill: the only "Verified" text is the screen-reader label beside the tick.
-        for (const word of await rail.getByText('Verified', { exact: true }).all()) await expect(word).toHaveClass(/(^|\s)sr-only(\s|$)/);
-        await expect(rail.getByTestId('more-rail-name')).toContainText('Verified');
+        // The same seal as the profile page, in the tier's colour.
+        const badge = rail.getByTestId('more-rail-verified');
+        await expect(badge).toBeVisible();
+        await expect(badge).toHaveAttribute('data-tier', 'reliable');
+        await expect(badge.locator('path')).toHaveAttribute('fill', '#EEA0A6');
+        // A seal, not a pill: its name is only for screen readers.
+        const label = rail.getByText('Trust badge: Reliable', { exact: true });
+        await expect(label).toHaveClass(/(^|\s)sr-only(\s|$)/);
         await expect(rail.getByText('Member since 2024')).toBeVisible();
         await expect(rail.getByTestId('more-rail-network')).toContainText('Find people to connect with');
         await expect(rail.getByTestId('more-rail-network')).toHaveAttribute('href', '/en/friends');
@@ -221,10 +231,8 @@ test.describe('More page', () => {
         await page.context().close();
     });
 
-    test('not verified yet: no tick, and the optional "Get verified" row', async () => {
-        const page = await open('/en/more', {
-            GetMyProfile: { getProfile: { __typename: 'ProfileResponse', success: true, message: 'ok', profile: { ...ME_PROFILE, verificationStatus: 'unverified', connectionCount: 12 } } },
-        });
+    test('no trust tier and not verified yet: no badge, and the optional "Get verified" row', async () => {
+        const page = await open('/en/more', profileOverride({ ...ME_PROFILE, trustScore: null, verificationStatus: 'unverified', connectionCount: 12 }));
         const rail = page.getByTestId('more-rail');
         await expect(rail.getByTestId('more-rail-verify')).toBeVisible({ timeout: 90_000 });
         await expect(rail.getByTestId('more-rail-verify')).toHaveAttribute('href', '/en/verifykyc');
@@ -234,7 +242,17 @@ test.describe('More page', () => {
         await page.context().close();
     });
 
-    test('phone: a very long verified name wraps with the tick, nothing scrolls sideways, body text ≥ 14px', async () => {
+    test('identity verified but a trust score under 20: no badge (as on the profile page), and no offer to verify again', async () => {
+        const page = await open('/en/more', profileOverride({ ...ME_PROFILE, trustScore: 12, verificationStatus: 'verified' }));
+        const rail = page.getByTestId('more-rail');
+        await expect(rail.getByTestId('more-rail-name')).toHaveText(/Ama Mensah/, { timeout: 90_000 });
+        await expect(rail.getByTestId('more-rail-settings')).toBeVisible();
+        await expect(rail.getByTestId('more-rail-verified')).toHaveCount(0);
+        await expect(rail.getByTestId('more-rail-verify')).toHaveCount(0);
+        await page.context().close();
+    });
+
+    test('phone: a very long name wraps with the badge on its last line, nothing scrolls sideways, body text ≥ 14px', async () => {
         const page = await open(
             '/en/more',
             {
@@ -244,7 +262,7 @@ test.describe('More page', () => {
                         __typename: 'ProfileResponse',
                         success: true,
                         message: 'ok',
-                        profile: { ...ME_PROFILE, firstName: 'Oluwaseyifunmilayo Chiamaka', lastName: 'Featherstonehaugh-Wolfeschlegelsteinhausen' },
+                        profile: { ...TRUSTED_PROFILE, firstName: 'Oluwaseyifunmilayo Chiamaka', lastName: 'Featherstonehaugh-Wolfeschlegelsteinhausen' },
                     },
                 },
             },
@@ -253,13 +271,13 @@ test.describe('More page', () => {
         const name = page.getByTestId('more-rail-name');
         await expect(name).toContainText('Wolfeschlegelsteinhausen', { timeout: 90_000 });
         await name.scrollIntoViewIfNeeded();
-        const tick = page.getByTestId('more-rail-verified');
-        await expect(tick).toBeVisible();
+        const badge = page.getByTestId('more-rail-verified');
+        await expect(badge).toBeVisible();
         const nameBox = (await name.boundingBox())!;
-        const tickBox = (await tick.boundingBox())!;
-        // The tick sits inside the name block, on its last line.
-        expect(tickBox.x + tickBox.width).toBeLessThanOrEqual(nameBox.x + nameBox.width + 1);
-        expect(tickBox.y + tickBox.height).toBeGreaterThan(nameBox.y + nameBox.height - 30);
+        const badgeBox = (await badge.boundingBox())!;
+        // The badge sits inside the name block, on its last line, whole (never cut off).
+        expect(badgeBox.x + badgeBox.width).toBeLessThanOrEqual(nameBox.x + nameBox.width + 1);
+        expect(badgeBox.y + badgeBox.height).toBeGreaterThan(nameBox.y + nameBox.height - 30);
 
         const size = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
         expect(size.sw).toBeLessThanOrEqual(size.iw);
