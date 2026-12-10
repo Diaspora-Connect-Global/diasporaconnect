@@ -3104,7 +3104,9 @@
       "sales": "Sales",
       "payouts": "Payouts",
       "verification": "Verification",
-      "business": "Business details"
+      "business": "Business details",
+      "payments": "Payments",
+      "preorders": "Pre-orders"
     },
     "orders": {
       "title": "Orders",
@@ -3170,7 +3172,161 @@
       "declineReasonPlaceholder": "e.g. Out of stock",
       "orderNotFound": "Order not found",
       "orderNotFoundDescription": "This order may have been removed, or the link is wrong.",
-      "inProgress": "In progress"
+      "inProgress": "In progress",
+      "payment": {
+        "method": {
+          "PLATFORM": "DiaspoPlug checkout",
+          "PAYMENT_LINK": "Payment link",
+          "PAY_ON_DELIVERY": "Pay on delivery",
+          "ARRANGE_WITH_VENDOR": "Arranged with seller",
+          "UNKNOWN": "Other method"
+        },
+        "status": {
+          "UNPAID": "Unpaid",
+          "PENDING": "Payment reported",
+          "PARTIALLY_PAID": "Partly paid",
+          "PAID": "Paid",
+          "REFUNDED": "Refunded",
+          "UNKNOWN": "Payment status unknown"
+        },
+        "awaitingConfirmation": "Awaiting your confirmation",
+        "filterLabel": "Payment status",
+        "allPayments": "All payment statuses",
+        "column": "Payment",
+        "title": "Payment",
+        "platformNote": "Paid through DiaspoPlug checkout. The payment provider verifies it and DiaspoPlug holds it in escrow until delivery.",
+        "offPlatformNote": "The customer pays you directly. DiaspoPlug records this order but does not hold or protect the money. Record each payment you receive.",
+        "total": "Total",
+        "paid": "Paid",
+        "outstanding": "Outstanding",
+        "depositDue": "Deposit due",
+        "balanceDue": "Balance due",
+        "daysAfterLaunch": "{days} days after launch",
+        "tier": {
+          "DEPOSIT": "Deposit pre-order",
+          "EARLY_ACCESS": "Early-access pre-order",
+          "OTHER": "Pre-order"
+        },
+        "tierPrice": "price per unit {price}",
+        "terms": {
+          "refundable": "The deposit is refundable.",
+          "nonRefundable": "The deposit is not refundable.",
+          "expected": "Expected {date}"
+        },
+        "notLaunchedYet": "This product has not launched yet. Until it does, this pre-order can only be cancelled.",
+        "history": "Payment history",
+        "noPayments": "No payments recorded yet.",
+        "kind": {
+          "FULL": "Full payment",
+          "DEPOSIT": "Deposit",
+          "BALANCE": "Balance",
+          "PARTIAL": "Part payment"
+        },
+        "rowStatus": {
+          "REPORTED": "Awaiting your decision",
+          "CONFIRMED": "Confirmed",
+          "REJECTED": "Rejected",
+          "VOIDED": "Voided",
+          "UNKNOWN": "Unknown"
+        },
+        "verification": {
+          "reported": "Reported by the customer",
+          "provider": "Verified by payment provider",
+          "vendor": "Confirmed by you"
+        },
+        "reference": "Reference: {value}",
+        "reason": "Reason: {value}",
+        "confirm": "Confirm payment",
+        "reject": "Reject",
+        "void": "Void payment",
+        "markPaid": "Mark as paid",
+        "record": "Record a payment",
+        "markRefunded": "Mark as refunded",
+        "linksTitle": "Payment and invoice links for this order",
+        "linksHint": "The customer is notified and sees these on their order, together with your store and product links.",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "optional": "Optional",
+        "required": "Required",
+        "reasonLabel": "Reason",
+        "errors": {
+          "amount": "Enter an amount greater than zero (at most 2 decimals).",
+          "exceeds": "That is more than the outstanding amount ({max})."
+        },
+        "recordDialog": {
+          "title": "Record a payment",
+          "description": "Record money you received outside DiaspoPlug. It counts as confirmed by you.",
+          "confirm": "Record payment",
+          "amount": "Amount ({currency})",
+          "amountHint": "Up to {max}, the amount still outstanding.",
+          "kind": "This payment is",
+          "reference": "Reference (for example a transfer or MoMo number)",
+          "note": "Note"
+        },
+        "markPaidDialog": {
+          "title": "Mark this order as paid?",
+          "description": "This records {amount}, the amount still outstanding, as a payment you confirmed.",
+          "confirm": "Mark as paid"
+        },
+        "rejectDialog": {
+          "title": "Reject this reported payment?",
+          "description": "It will not count towards the order. The customer is told why.",
+          "confirm": "Reject payment"
+        },
+        "voidDialog": {
+          "title": "Void this payment?",
+          "description": "Use this if you confirmed it by mistake. It will no longer count towards the order.",
+          "confirm": "Void payment"
+        },
+        "refundDialog": {
+          "title": "Mark this order as refunded?",
+          "description": "Only do this once you have paid back the {amount} you received. DiaspoPlug does not move the money; this records that you did.",
+          "confirm": "Mark as refunded",
+          "note": "Note"
+        },
+        "recorded": "Payment recorded",
+        "recordFailed": "We couldn't record the payment. Please try again.",
+        "confirmed": "Payment confirmed",
+        "confirmFailed": "We couldn't confirm the payment. Please try again.",
+        "rejected": "Payment rejected",
+        "rejectFailed": "We couldn't reject the payment. Please try again.",
+        "voided": "Payment voided",
+        "voidFailed": "We couldn't void the payment. Please try again.",
+        "refunded": "Order marked as refunded",
+        "refundFailed": "We couldn't mark the order as refunded. Please try again.",
+        "processingDone": "Order marked as processing",
+        "processingFailed": "We couldn't update the order. Please try again.",
+        "shippedDone": "Order marked as shipped",
+        "shippedFailed": "We couldn't update the order. Please try again."
+      },
+      "fulfilment": {
+        "markProcessing": "Mark as processing",
+        "markShipped": "Mark as shipped",
+        "markDelivered": "Mark as delivered",
+        "delivering": "Updating...",
+        "cancel": "Cancel order",
+        "saving": "Saving...",
+        "optional": "Optional",
+        "urlProblem": {
+          "tooLong": "The link is too long.",
+          "format": "This is not a valid web address.",
+          "notHttps": "The link must start with https://",
+          "credentials": "The link must not contain a username or password."
+        },
+        "shipDialog": {
+          "title": "Mark as shipped",
+          "description": "Add tracking details if you have them. The customer sees them on their order.",
+          "confirm": "Mark as shipped",
+          "cancel": "Not now",
+          "carrier": "Carrier",
+          "code": "Tracking code",
+          "url": "Tracking link"
+        }
+      },
+      "tracking": "Tracking",
+      "trackingLink": "Track this shipment",
+      "cancellationReason": "Cancellation reason",
+      "newOrder": "New order"
     },
     "products": {
       "title": "Products",
@@ -3254,7 +3410,93 @@
       "publish": "Publish",
       "deleteTitle": "Delete this product?",
       "deleteDescription": "\"{name}\" will be removed from your shop. This can't be undone.",
-      "editProduct": "Edit product"
+      "editProduct": "Edit product",
+      "saleType": {
+        "title": "Sale type",
+        "description": "Sell now, announce it as coming soon, or take pre-orders before it is available.",
+        "choose": "How do you want to sell this?",
+        "types": {
+          "NOW": {
+            "title": "Available now",
+            "description": "Customers can buy it today."
+          },
+          "COMING_SOON": {
+            "title": "Coming soon",
+            "description": "Shows an expected date and a free waitlist. No ordering yet."
+          },
+          "PRE_ORDER": {
+            "title": "Pre-order",
+            "description": "Customers can order at the pre-order prices you set below."
+          }
+        },
+        "expectedRelease": "Expected release date",
+        "expectedReleaseHint": "Shown to customers. You can change it later.",
+        "optional": "Optional",
+        "earlyAccess": {
+          "title": "Early-access price",
+          "description": "The customer locks in a lower price now and pays the full amount by the balance due date. Nothing is paid upfront.",
+          "enable": "Offer an early-access price",
+          "waitlistOnly": "Only people on the waitlist can buy at this price",
+          "payNote": "No payment is due when the customer orders; the full price is due by the balance due date."
+        },
+        "priceWithCurrency": "Price ({currency})",
+        "quantityLimit": "Quantity limit",
+        "opens": "Opens",
+        "closes": "Closes",
+        "deposit": {
+          "title": "Deposit price",
+          "description": "The customer pays a deposit now to secure it and the rest later. The price below is the total agreed price, not the deposit.",
+          "enable": "Offer a deposit price",
+          "totalPrice": "Total price ({currency})",
+          "mode": "Deposit type",
+          "modeFixed": "Fixed amount",
+          "modePercent": "Percentage of the price",
+          "fixedAmount": "Deposit ({currency})",
+          "percent": "Deposit (%), 1 to 99",
+          "preview": "Customer pays {deposit} now and {balance} later.",
+          "previewEmpty": "Enter a total price and a deposit to see what the customer pays now and later."
+        },
+        "balance": {
+          "title": "When the balance is due",
+          "mode": "Balance is due",
+          "modeDays": "A number of days after launch",
+          "modeDate": "On a fixed date",
+          "date": "Due date",
+          "days": "Days after launch (0 to 365)"
+        },
+        "refund": {
+          "title": "Refunds and cancellation",
+          "refundable": "The deposit is refundable",
+          "refundableHint": "Recommended. Customers see this before they order.",
+          "nonRefundableWarning": "A non-refundable deposit may not be allowed for consumers in some countries (for example the EU and UK withdrawal rights). Check the rules that apply to you.",
+          "terms": "Cancellation terms",
+          "termsHint": "{count} of {max} characters. Shown to customers before they order."
+        },
+        "notify": {
+          "label": "Notify customers about this change",
+          "hint": "Sends an in-app and email notice to the waitlist and to people who already pre-ordered, if the price or date changed."
+        },
+        "links": {
+          "title": "Payment links for this product",
+          "saveFirst": "Save the product first, then add its payment links from the edit screen."
+        },
+        "launchedNotice": "This product has launched and is sold at its normal price. Its sale type can no longer be changed.",
+        "errors": {
+          "noTier": "Switch on at least one pre-order price.",
+          "windowOrder": "The closing time must be after the opening time.",
+          "limit": "Enter a whole number of 1 or more, or leave it empty.",
+          "price": "Enter an amount greater than zero (at most 2 decimals).",
+          "aboveRetail": "This price cannot be higher than the normal price.",
+          "depositBelowPrice": "The deposit must be lower than the total price.",
+          "percent": "Enter a whole percentage from 1 to 99.",
+          "balanceDate": "Choose the due date.",
+          "balanceBeforeRelease": "The due date cannot be before the expected release date.",
+          "balanceDays": "Enter a whole number of days from 0 to 365.",
+          "terms": "Use at most {max} characters."
+        },
+        "partialFailed": "Your listing was saved, but the sale type was not: {reason}",
+        "saveFailed": "Something went wrong. Open the product to finish setting up the sale type."
+      }
     },
     "services": {
       "title": "Services",
@@ -3686,6 +3928,185 @@
         "idVerified": "ID verified",
         "addressVerified": "Address verified",
         "registeredBusiness": "Registered business"
+      }
+    },
+    "commerceErrors": {
+      "PAYMENT_METHOD_NOT_ACCEPTED": "This payment method is not accepted by the seller.",
+      "PREORDER_STAGE_CLOSED": "Pre-orders are not open for this product right now.",
+      "PREORDER_TIER_UNAVAILABLE": "This pre-order price is not available right now.",
+      "PREORDER_SOLD_OUT": "This pre-order price is sold out.",
+      "PREORDER_WAITLIST_REQUIRED": "The customer must join the waitlist first.",
+      "PREORDER_ALREADY_PLACED": "A pre-order was already placed for this product.",
+      "PREORDER_HAS_OPEN_ORDERS": "This pre-order set-up still has open pre-orders, so it cannot be removed.",
+      "PRODUCT_NOT_ON_SALE_YET": "This product is not on sale yet.",
+      "PAYMENT_EXCEEDS_OUTSTANDING": "That amount is higher than what is still owed on this order.",
+      "PAYMENT_NOT_ALLOWED_FOR_METHOD": "Payments cannot be recorded this way for this order.",
+      "PAYMENT_LINK_INVALID": "That link is not valid. Use a full https:// address.",
+      "PAYMENT_LINK_LIMIT": "You have reached the limit of payment links here.",
+      "ORDER_TRANSITION_NOT_ALLOWED": "This order cannot move to that step right now.",
+      "NOT_ORDER_VENDOR": "Only the seller of this order can do that.",
+      "NOT_ORDER_BUYER": "Only the buyer of this order can do that.",
+      "INVALID_INPUT": "Some of the details are not valid. Please check them and try again."
+    },
+    "payments": {
+      "title": "Payments",
+      "subtitle": "Choose how customers can pay you.",
+      "loadFailedTitle": "We couldn't load your payment settings",
+      "loadFailedDescription": "Check your connection and try again.",
+      "retry": "Try again",
+      "noVendorTitle": "No seller account yet",
+      "noVendorDescription": "Set up your seller account to choose how you get paid.",
+      "methodsTitle": "Payment methods",
+      "methodsDescription": "Customers only see the methods you switch on. At least one must stay on.",
+      "methods": {
+        "platform": {
+          "title": "DiaspoPlug checkout",
+          "description": "Buyer protection and escrow: the customer pays by card or mobile money, DiaspoPlug holds the money until delivery, then releases it to you."
+        },
+        "paymentLink": {
+          "title": "Payment link",
+          "description": "The customer pays through your own payment or invoice link. DiaspoPlug does not hold this money."
+        },
+        "payOnDelivery": {
+          "title": "Pay on delivery",
+          "description": "The customer pays when the order arrives, at pickup or when a service is done."
+        },
+        "arrange": {
+          "title": "Arrange with me",
+          "description": "You and the customer agree how to pay (bank transfer, mobile money, cash)."
+        }
+      },
+      "atLeastOne": "Keep at least one payment method on.",
+      "offPlatformNotice": "Orders paid outside DiaspoPlug are recorded here, but DiaspoPlug does not hold or protect that money and takes no commission. Customers are told this before they order.",
+      "instructionsTitle": "Instructions for customers",
+      "instructionsDescription": "Shown to customers who choose a payment link or to arrange with you.",
+      "instructions": "Payment instructions",
+      "counter": "{count} of {max} characters",
+      "instructionsPlaceholder": "For example: bank name, account name and number, or the mobile money number to use.",
+      "instructionsOnlyShownWhen": "These instructions are only shown when payment link or arrange with me is on.",
+      "podNote": "Note for pay on delivery",
+      "podNotePlaceholder": "For example: cash or MoMo to the rider.",
+      "save": "Save settings",
+      "saving": "Saving...",
+      "saved": "Payment settings saved",
+      "saveFailed": "We couldn't save your payment settings. Please try again.",
+      "linksTitle": "Store payment links",
+      "linksDescription": "Links customers can use for any of your orders, for example a Paystack page, PayPal.me or an invoice page. Up to 10.",
+      "links": {
+        "empty": "No links yet.",
+        "kind": {
+          "PAYMENT": "Payment link",
+          "INVOICE": "Invoice"
+        },
+        "purpose": {
+          "ANY": "Any payment",
+          "FULL": "Full payment",
+          "DEPOSIT": "Deposit",
+          "BALANCE": "Balance"
+        },
+        "removeLabel": "Remove link {label}",
+        "labelRequired": "Enter a name for the link.",
+        "labelTooLong": "Use at most {max} characters for the name.",
+        "urlProblem": {
+          "empty": "Enter the link address.",
+          "tooLong": "The link is too long (at most {max} characters).",
+          "format": "This is not a valid web address. Check for spaces and typos.",
+          "notHttps": "The link must start with https://",
+          "credentials": "The link must not contain a username or password."
+        },
+        "addFailed": "We couldn't add the link. Please try again.",
+        "added": "Link added",
+        "removeFailed": "We couldn't remove the link. Please try again.",
+        "removed": "Link removed",
+        "limitReached": "You have reached the limit of {max} links here.",
+        "addTitle": "Add a link",
+        "label": "Name",
+        "labelPlaceholder": "Pay with Paystack",
+        "url": "Link address",
+        "urlHint": "Must start with https://",
+        "kindLabel": "Type",
+        "purposeLabel": "Used for",
+        "add": "Add link",
+        "adding": "Adding..."
+      }
+    },
+    "preorders": {
+      "title": "Pre-orders",
+      "subtitle": "Products you announced or opened for pre-order, with their waitlist and orders.",
+      "loadFailedTitle": "We couldn't load your pre-orders",
+      "loadFailedDescription": "Check your connection and try again.",
+      "retry": "Try again",
+      "emptyTitle": "No pre-order products yet",
+      "emptyDescription": "Announce a product before it is available, collect a free waitlist and sell it at early-access or deposit prices. Choose Coming soon or Pre-order as the sale type when you add a product.",
+      "addProduct": "Add a product",
+      "actionFailed": "That didn't work. Please try again.",
+      "done": {
+        "open": "Pre-orders are open",
+        "pause": "Pre-orders paused",
+        "launch": "Product launched"
+      },
+      "expectedOn": "Expected {date}",
+      "noExpectedDate": "No expected date set",
+      "stage": {
+        "ANNOUNCED": "Coming soon",
+        "PRE_ORDER": "Pre-order open",
+        "LAUNCHED": "Launched"
+      },
+      "stats": {
+        "waitlist": "On the waitlist",
+        "earlyAccessOrders": "Early-access pre-orders",
+        "depositOrders": "Deposit pre-orders",
+        "ordersUnits": "{orders} orders, {units} units",
+        "depositsPaid": "Deposits paid",
+        "outstanding": "Balances outstanding",
+        "completed": "Completed purchases",
+        "retailOrders": "Retail orders after launch"
+      },
+      "tierOff": "Not offered",
+      "tierLimited": "{taken} of {limit} taken",
+      "tierUnlimited": "{taken} taken, no limit",
+      "limits": {
+        "earlyAccess": "Early-access places",
+        "deposit": "Deposit places"
+      },
+      "notifications": {
+        "title": "Last notifications sent",
+        "none": "No notifications sent yet.",
+        "line": "{kind}: {count} people, {date}",
+        "kind": {
+          "PREORDER_OPENED": "Pre-orders opened",
+          "LAUNCHED": "Product launched",
+          "TERMS_CHANGED": "Price or date changed",
+          "OTHER": "Update"
+        }
+      },
+      "actions": {
+        "open": "Open pre-orders",
+        "launch": "Launch",
+        "pause": "Pause pre-orders",
+        "edit": "Edit"
+      },
+      "confirm": {
+        "cancel": "Not now",
+        "open": {
+          "title": "Open pre-orders for {product}?",
+          "description": "Customers can order at the pre-order prices you set. People on the waitlist are told that pre-orders are open.",
+          "confirm": "Open pre-orders"
+        },
+        "pause": {
+          "title": "Pause pre-orders for {product}?",
+          "description": "The product goes back to Coming soon. Existing pre-orders stay as they are and the waitlist stays open.",
+          "confirm": "Pause pre-orders"
+        },
+        "launch": {
+          "title": "Launch {product}?",
+          "description": "Launching cannot be undone. This is what happens:",
+          "balances": "Every open pre-order gets its balance due date and becomes ready to fulfil.",
+          "notify": "People on the waitlist and pre-order holders are notified.",
+          "retail": "Retail sales start at the product's normal price, and stock applies again.",
+          "final": "Check your stock for retail buyers before you launch.",
+          "confirm": "Launch now"
+        }
       }
     }
   },

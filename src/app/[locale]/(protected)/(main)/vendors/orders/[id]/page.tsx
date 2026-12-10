@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery, useApolloClient } from "@apollo/client/react";
-import { ArrowLeft, MapPin, Package, ShieldCheck, StickyNote, User } from "lucide-react";
+import { ArrowLeft, MapPin, Package, ShieldCheck, StickyNote, Truck, User } from "lucide-react";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
 import { circleUserDisplayName, useCircleUser } from "@/hooks/useCircleUsers";
@@ -23,15 +23,18 @@ import {
   VendorScreenHeading,
 } from "@/components/vendors/shell";
 import { OrderStatusPill } from "@/components/vendors/orders/OrderStatusPill";
+import { ExternalLink } from "@/components/vendors/commerce/ExternalLink";
+import { OrderFulfilmentBar } from "@/components/vendors/commerce/OrderFulfilmentBar";
+import { OrderPaymentPanel } from "@/components/vendors/commerce/OrderPaymentPanel";
+import { GET_VENDOR_ORDER } from "@/services/gql/commerceVendor";
+import type { GetVendorOrderResponse } from "@/services/gql/types/commerceVendor";
 import { formatMinorExact } from "@/lib/compensation";
 import {
-  GET_MARKETPLACE_ORDER,
   CANCEL_MARKETPLACE_ORDER,
   CONFIRM_ORDER_DELIVERY,
   GET_PRODUCT,
 } from "@/services/gql/marketplace";
 import type {
-  GetMarketplaceOrderResponse,
   CancelMarketplaceOrderResponse,
   ConfirmOrderDeliveryResponse,
   GetProductResponse,
@@ -53,7 +56,7 @@ export default function OrderDetailsPage() {
   const fetchedIds = useRef<Set<string>>(new Set());
   const client = useApolloClient();
 
-  const { data, loading, error, refetch } = useQuery<GetMarketplaceOrderResponse>(GET_MARKETPLACE_ORDER, {
+  const { data, loading, error, refetch } = useQuery<GetVendorOrderResponse>(GET_VENDOR_ORDER, {
     variables: { order_id: orderId },
     skip: !orderId,
   });
@@ -61,6 +64,9 @@ export default function OrderDetailsPage() {
   const order = data?.getMarketplaceOrder?.order;
   // The customer is shown by name, resolved from their profile, never by id.
   const { user: buyer } = useCircleUser(order?.buyer_id ?? null);
+  // Only an order the buyer pays outside DiaspoPlug gets the payment tools; older backends send
+  // no method, which keeps the screen exactly as it was.
+  const offPlatform = Boolean(order?.payment_method) && order?.payment_method !== "PLATFORM";
 
   useEffect(() => {
     const items = order?.items ?? [];
@@ -107,7 +113,9 @@ export default function OrderDetailsPage() {
       }
       toast.success(t("orderDeclined"));
       setDeclineModalOpen(false);
-      router.push("/vendors/orders");
+      // An off-platform order stays open: the vendor may still need to record a refund.
+      if (offPlatform) await refetch();
+      else router.push("/vendors/orders");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("declineFailed"));
     }
@@ -122,7 +130,8 @@ export default function OrderDetailsPage() {
         return;
       }
       toast.success(t("deliveryConfirmed"));
-      router.push("/vendors/orders");
+      if (offPlatform) await refetch();
+      else router.push("/vendors/orders");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("confirmFailed"));
     }
@@ -180,8 +189,18 @@ export default function OrderDetailsPage() {
       <VendorScreenHeading
         back={back}
         title={t("orderDetails")}
-        subtitle={`${customerName} · ${dateText}`}
+        subtitle={`${order.order_number ? `${order.order_number} · ` : ""}${customerName} · ${dateText}`}
         actions={
+          offPlatform ? (
+            <OrderFulfilmentBar
+              order={order}
+              onChanged={() => refetch()}
+              onDeliver={() => void handleProcessOrder()}
+              onCancel={() => setDeclineModalOpen(true)}
+              delivering={confirming}
+              cancelling={cancelling}
+            />
+          ) : (
           <>
             {canDecline && (
               <button
@@ -204,6 +223,7 @@ export default function OrderDetailsPage() {
               </button>
             )}
           </>
+          )
         }
       />
 
@@ -218,12 +238,12 @@ export default function OrderDetailsPage() {
               <div>
                 <dt className="mb-1 text-sm text-text-secondary">{t("status")}</dt>
                 <dd>
-                  <OrderStatusPill status={order.status ?? ""} />
+                  <OrderStatusPill status={order.status ?? ""} offPlatform={offPlatform} />
                 </dd>
               </div>
             </dl>
 
-            {["PAID", "PAYMENT_CONFIRMED", "IN_PROGRESS", "SHIPPED"].includes(order.status ?? "") && (
+            {!offPlatform && ["PAID", "PAYMENT_CONFIRMED", "IN_PROGRESS", "SHIPPED"].includes(order.status ?? "") && (
               <div className="mt-5 flex gap-3 rounded-xl bg-surface-brand-light/40 p-4">
                 <ShieldCheck className="mt-0.5 size-5 shrink-0 text-text-brand" aria-hidden="true" />
                 <div className="min-w-0">
@@ -261,6 +281,8 @@ export default function OrderDetailsPage() {
               <span>{formatMinorExact(order.total_amount ?? 0, currency, locale)}</span>
             </div>
           </section>
+
+          {order.payment_method ? <OrderPaymentPanel order={order} onChanged={() => refetch()} /> : null}
         </div>
 
         <div className="min-w-0 space-y-4 lg:space-y-6">
@@ -271,6 +293,27 @@ export default function OrderDetailsPage() {
             </h2>
             <p className="break-words text-base text-text-primary">{customerName}</p>
           </section>
+
+          {order.tracking && (order.tracking.carrier || order.tracking.tracking_code || order.tracking.tracking_url) ? (
+            <section className={`${VENDOR_CARD} ${VENDOR_CARD_PAD}`}>
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-text-secondary">
+                <Truck className="size-4" aria-hidden="true" />
+                {t("tracking")}
+              </h2>
+              <div className="space-y-1 text-base text-text-primary">
+                {order.tracking.carrier ? <p className="break-words">{order.tracking.carrier}</p> : null}
+                {order.tracking.tracking_code ? <p className="break-words font-mono text-sm">{order.tracking.tracking_code}</p> : null}
+                {order.tracking.tracking_url ? <ExternalLink url={order.tracking.tracking_url}>{t("trackingLink")}</ExternalLink> : null}
+              </div>
+            </section>
+          ) : null}
+
+          {order.cancellation_reason ? (
+            <section className={`${VENDOR_CARD} ${VENDOR_CARD_PAD}`}>
+              <h2 className="mb-3 text-sm font-medium text-text-secondary">{t("cancellationReason")}</h2>
+              <p className="whitespace-pre-wrap break-words text-base text-text-primary">{order.cancellation_reason}</p>
+            </section>
+          ) : null}
 
           {order.shipping_address && (
             <section className={`${VENDOR_CARD} ${VENDOR_CARD_PAD}`}>

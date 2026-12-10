@@ -2797,7 +2797,9 @@
       "sales": "Vendite",
       "payouts": "Pagamenti",
       "verification": "Verifica",
-      "business": "Dati aziendali"
+      "business": "Dati aziendali",
+      "payments": "Pagamenti",
+      "preorders": "Preordini"
     },
     "orders": {
       "title": "Ordini",
@@ -2863,7 +2865,161 @@
       "declineReasonPlaceholder": "es. Esaurito",
       "orderNotFound": "Ordine non trovato",
       "orderNotFoundDescription": "Questo ordine potrebbe essere stato rimosso, oppure il link non è corretto.",
-      "inProgress": "In corso"
+      "inProgress": "In corso",
+      "payment": {
+        "method": {
+          "PLATFORM": "Pagamento DiaspoPlug",
+          "PAYMENT_LINK": "Link di pagamento",
+          "PAY_ON_DELIVERY": "Pagamento alla consegna",
+          "ARRANGE_WITH_VENDOR": "Concordato con il venditore",
+          "UNKNOWN": "Altro metodo"
+        },
+        "status": {
+          "UNPAID": "Non pagato",
+          "PENDING": "Pagamento segnalato",
+          "PARTIALLY_PAID": "Pagato in parte",
+          "PAID": "Pagato",
+          "REFUNDED": "Rimborsato",
+          "UNKNOWN": "Stato del pagamento sconosciuto"
+        },
+        "awaitingConfirmation": "In attesa della tua conferma",
+        "filterLabel": "Stato del pagamento",
+        "allPayments": "Tutti gli stati di pagamento",
+        "column": "Pagamento",
+        "title": "Pagamento",
+        "platformNote": "Pagato tramite il pagamento DiaspoPlug. Il fornitore di pagamento lo verifica e DiaspoPlug lo trattiene in deposito fino alla consegna.",
+        "offPlatformNote": "Il cliente ti paga direttamente. DiaspoPlug registra questo ordine ma non trattiene né protegge il denaro. Registra ogni pagamento ricevuto.",
+        "total": "Totale",
+        "paid": "Pagato",
+        "outstanding": "Da pagare",
+        "depositDue": "Acconto dovuto",
+        "balanceDue": "Saldo dovuto entro",
+        "daysAfterLaunch": "{days} giorni dopo il lancio",
+        "tier": {
+          "DEPOSIT": "Preordine con acconto",
+          "EARLY_ACCESS": "Preordine accesso anticipato",
+          "OTHER": "Preordine"
+        },
+        "tierPrice": "prezzo per unità {price}",
+        "terms": {
+          "refundable": "L'acconto è rimborsabile.",
+          "nonRefundable": "L'acconto non è rimborsabile.",
+          "expected": "Previsto il {date}"
+        },
+        "notLaunchedYet": "Questo prodotto non è ancora stato lanciato. Fino ad allora questo preordine può solo essere annullato.",
+        "history": "Cronologia dei pagamenti",
+        "noPayments": "Nessun pagamento registrato finora.",
+        "kind": {
+          "FULL": "Pagamento completo",
+          "DEPOSIT": "Acconto",
+          "BALANCE": "Saldo",
+          "PARTIAL": "Pagamento parziale"
+        },
+        "rowStatus": {
+          "REPORTED": "In attesa della tua decisione",
+          "CONFIRMED": "Confermato",
+          "REJECTED": "Rifiutato",
+          "VOIDED": "Annullato",
+          "UNKNOWN": "Sconosciuto"
+        },
+        "verification": {
+          "reported": "Segnalato dal cliente",
+          "provider": "Verificato dal fornitore di pagamento",
+          "vendor": "Confermato da te"
+        },
+        "reference": "Riferimento: {value}",
+        "reason": "Motivo: {value}",
+        "confirm": "Conferma il pagamento",
+        "reject": "Rifiuta",
+        "void": "Annulla il pagamento",
+        "markPaid": "Segna come pagato",
+        "record": "Registra un pagamento",
+        "markRefunded": "Segna come rimborsato",
+        "linksTitle": "Link di pagamento e fattura per questo ordine",
+        "linksHint": "Il cliente viene avvisato e li vede nel suo ordine, insieme ai link del tuo negozio e dei prodotti.",
+        "saving": "Salvataggio...",
+        "cancel": "Annulla",
+        "optional": "Facoltativo",
+        "required": "Obbligatorio",
+        "reasonLabel": "Motivo",
+        "errors": {
+          "amount": "Inserisci un importo maggiore di zero (al massimo 2 decimali).",
+          "exceeds": "È più dell'importo ancora da pagare ({max})."
+        },
+        "recordDialog": {
+          "title": "Registra un pagamento",
+          "description": "Registra il denaro ricevuto fuori da DiaspoPlug. Conta come confermato da te.",
+          "confirm": "Registra pagamento",
+          "amount": "Importo ({currency})",
+          "amountHint": "Fino a {max}, l'importo ancora da pagare.",
+          "kind": "Questo pagamento è",
+          "reference": "Riferimento (ad esempio numero di bonifico o MoMo)",
+          "note": "Nota"
+        },
+        "markPaidDialog": {
+          "title": "Segnare questo ordine come pagato?",
+          "description": "Questo registra {amount}, l'importo ancora da pagare, come un pagamento confermato da te.",
+          "confirm": "Segna come pagato"
+        },
+        "rejectDialog": {
+          "title": "Rifiutare questo pagamento segnalato?",
+          "description": "Non verrà conteggiato per l'ordine. Il cliente viene informato del motivo.",
+          "confirm": "Rifiuta il pagamento"
+        },
+        "voidDialog": {
+          "title": "Annullare questo pagamento?",
+          "description": "Usalo se l'hai confermato per errore. Non verrà più conteggiato per l'ordine.",
+          "confirm": "Annulla il pagamento"
+        },
+        "refundDialog": {
+          "title": "Segnare questo ordine come rimborsato?",
+          "description": "Fallo solo dopo aver restituito i {amount} ricevuti. DiaspoPlug non sposta il denaro; questo registra solo che l'hai fatto.",
+          "confirm": "Segna come rimborsato",
+          "note": "Nota"
+        },
+        "recorded": "Pagamento registrato",
+        "recordFailed": "Impossibile registrare il pagamento. Riprova.",
+        "confirmed": "Pagamento confermato",
+        "confirmFailed": "Impossibile confermare il pagamento. Riprova.",
+        "rejected": "Pagamento rifiutato",
+        "rejectFailed": "Impossibile rifiutare il pagamento. Riprova.",
+        "voided": "Pagamento annullato",
+        "voidFailed": "Impossibile annullare il pagamento. Riprova.",
+        "refunded": "Ordine segnato come rimborsato",
+        "refundFailed": "Impossibile segnare l'ordine come rimborsato. Riprova.",
+        "processingDone": "Ordine segnato come in lavorazione",
+        "processingFailed": "Impossibile aggiornare l'ordine. Riprova.",
+        "shippedDone": "Ordine segnato come spedito",
+        "shippedFailed": "Impossibile aggiornare l'ordine. Riprova."
+      },
+      "fulfilment": {
+        "markProcessing": "Segna come in lavorazione",
+        "markShipped": "Segna come spedito",
+        "markDelivered": "Segna come consegnato",
+        "delivering": "Aggiornamento...",
+        "cancel": "Annulla ordine",
+        "saving": "Salvataggio...",
+        "optional": "Facoltativo",
+        "urlProblem": {
+          "tooLong": "Il link è troppo lungo.",
+          "format": "Questo non è un indirizzo web valido.",
+          "notHttps": "Il link deve iniziare con https://",
+          "credentials": "Il link non deve contenere nome utente o password."
+        },
+        "shipDialog": {
+          "title": "Segna come spedito",
+          "description": "Aggiungi i dati di tracciamento se li hai. Il cliente li vede nel suo ordine.",
+          "confirm": "Segna come spedito",
+          "cancel": "Non ora",
+          "carrier": "Corriere",
+          "code": "Codice di tracciamento",
+          "url": "Link di tracciamento"
+        }
+      },
+      "tracking": "Tracciamento",
+      "trackingLink": "Traccia questa spedizione",
+      "cancellationReason": "Motivo dell'annullamento",
+      "newOrder": "Nuovo ordine"
     },
     "products": {
       "title": "Prodotti",
@@ -2947,7 +3103,93 @@
       "publish": "Pubblica",
       "deleteTitle": "Eliminare questo prodotto?",
       "deleteDescription": "\"{name}\" verrà rimosso dal tuo negozio. L'operazione non può essere annullata.",
-      "editProduct": "Modifica prodotto"
+      "editProduct": "Modifica prodotto",
+      "saleType": {
+        "title": "Tipo di vendita",
+        "description": "Vendi subito, annuncialo come «In arrivo» o accetta preordini prima che sia disponibile.",
+        "choose": "Come vuoi venderlo?",
+        "types": {
+          "NOW": {
+            "title": "Disponibile ora",
+            "description": "I clienti possono acquistarlo oggi."
+          },
+          "COMING_SOON": {
+            "title": "In arrivo",
+            "description": "Mostra una data prevista e una lista d'attesa gratuita. Ancora nessun ordine."
+          },
+          "PRE_ORDER": {
+            "title": "Preordine",
+            "description": "I clienti possono ordinare ai prezzi di preordine impostati qui sotto."
+          }
+        },
+        "expectedRelease": "Data di uscita prevista",
+        "expectedReleaseHint": "Mostrata ai clienti. Puoi modificarla in seguito.",
+        "optional": "Facoltativo",
+        "earlyAccess": {
+          "title": "Prezzo di accesso anticipato",
+          "description": "Il cliente blocca ora un prezzo più basso e paga l'intero importo entro la scadenza del saldo. Nulla è pagato in anticipo.",
+          "enable": "Offri un prezzo di accesso anticipato",
+          "waitlistOnly": "Solo chi è nella lista d'attesa può acquistare a questo prezzo",
+          "payNote": "Nessun pagamento è dovuto all'ordine; il prezzo intero è dovuto entro la scadenza del saldo."
+        },
+        "priceWithCurrency": "Prezzo ({currency})",
+        "quantityLimit": "Limite di quantità",
+        "opens": "Apertura",
+        "closes": "Chiusura",
+        "deposit": {
+          "title": "Prezzo con acconto",
+          "description": "Il cliente versa ora un acconto per assicurarselo e il resto più tardi. Il prezzo qui sotto è il prezzo totale concordato, non l'acconto.",
+          "enable": "Offri un prezzo con acconto",
+          "totalPrice": "Prezzo totale ({currency})",
+          "mode": "Tipo di acconto",
+          "modeFixed": "Importo fisso",
+          "modePercent": "Percentuale del prezzo",
+          "fixedAmount": "Acconto ({currency})",
+          "percent": "Acconto (%), da 1 a 99",
+          "preview": "Il cliente paga {deposit} ora e {balance} più tardi.",
+          "previewEmpty": "Inserisci un prezzo totale e un acconto per vedere cosa paga il cliente ora e più tardi."
+        },
+        "balance": {
+          "title": "Scadenza del saldo",
+          "mode": "Il saldo è dovuto",
+          "modeDays": "Un certo numero di giorni dopo il lancio",
+          "modeDate": "In una data fissa",
+          "date": "Data di scadenza",
+          "days": "Giorni dopo il lancio (da 0 a 365)"
+        },
+        "refund": {
+          "title": "Rimborsi e annullamento",
+          "refundable": "L'acconto è rimborsabile",
+          "refundableHint": "Consigliato. I clienti lo vedono prima di ordinare.",
+          "nonRefundableWarning": "Un acconto non rimborsabile potrebbe non essere consentito per i consumatori in alcuni paesi (ad esempio i diritti di recesso nell'UE e nel Regno Unito). Verifica le regole che ti riguardano.",
+          "terms": "Condizioni di annullamento",
+          "termsHint": "{count} di {max} caratteri. Mostrate ai clienti prima dell'ordine."
+        },
+        "notify": {
+          "label": "Avvisa i clienti di questa modifica",
+          "hint": "Invia un avviso in app e via email alla lista d'attesa e a chi ha già preordinato, se prezzo o data sono cambiati."
+        },
+        "links": {
+          "title": "Link di pagamento per questo prodotto",
+          "saveFirst": "Salva prima il prodotto, poi aggiungi i suoi link di pagamento dalla schermata di modifica."
+        },
+        "launchedNotice": "Questo prodotto è stato lanciato ed è venduto al prezzo normale. Il tipo di vendita non può più essere modificato.",
+        "errors": {
+          "noTier": "Attiva almeno un prezzo di preordine.",
+          "windowOrder": "La chiusura deve essere successiva all'apertura.",
+          "limit": "Inserisci un numero intero da 1 in su, oppure lascia vuoto.",
+          "price": "Inserisci un importo maggiore di zero (al massimo 2 decimali).",
+          "aboveRetail": "Questo prezzo non può superare il prezzo normale.",
+          "depositBelowPrice": "L'acconto deve essere inferiore al prezzo totale.",
+          "percent": "Inserisci una percentuale intera da 1 a 99.",
+          "balanceDate": "Scegli la data di scadenza.",
+          "balanceBeforeRelease": "La scadenza non può precedere la data di uscita prevista.",
+          "balanceDays": "Inserisci un numero intero di giorni da 0 a 365.",
+          "terms": "Usa al massimo {max} caratteri."
+        },
+        "partialFailed": "L'annuncio è stato salvato, ma il tipo di vendita no: {reason}",
+        "saveFailed": "Qualcosa è andato storto. Apri il prodotto per completare la configurazione del tipo di vendita."
+      }
     },
     "services": {
       "title": "Servizi",
@@ -3379,6 +3621,185 @@
         "idVerified": "Identità verificata",
         "addressVerified": "Indirizzo verificato",
         "registeredBusiness": "Attività registrata"
+      }
+    },
+    "commerceErrors": {
+      "PAYMENT_METHOD_NOT_ACCEPTED": "Questo metodo di pagamento non è accettato dal venditore.",
+      "PREORDER_STAGE_CLOSED": "I preordini non sono aperti per questo prodotto al momento.",
+      "PREORDER_TIER_UNAVAILABLE": "Questo prezzo di preordine non è disponibile al momento.",
+      "PREORDER_SOLD_OUT": "Questo prezzo di preordine è esaurito.",
+      "PREORDER_WAITLIST_REQUIRED": "Il cliente deve prima iscriversi alla lista d'attesa.",
+      "PREORDER_ALREADY_PLACED": "Un preordine per questo prodotto è già stato effettuato.",
+      "PREORDER_HAS_OPEN_ORDERS": "Questo preordine ha ancora ordini aperti e non può essere rimosso.",
+      "PRODUCT_NOT_ON_SALE_YET": "Questo prodotto non è ancora in vendita.",
+      "PAYMENT_EXCEEDS_OUTSTANDING": "Questo importo supera quanto ancora dovuto per questo ordine.",
+      "PAYMENT_NOT_ALLOWED_FOR_METHOD": "Per questo ordine i pagamenti non possono essere registrati in questo modo.",
+      "PAYMENT_LINK_INVALID": "Questo link non è valido. Usa un indirizzo https:// completo.",
+      "PAYMENT_LINK_LIMIT": "Hai raggiunto il numero massimo di link di pagamento.",
+      "ORDER_TRANSITION_NOT_ALLOWED": "Questo ordine non può passare a quel passaggio in questo momento.",
+      "NOT_ORDER_VENDOR": "Solo il venditore di questo ordine può farlo.",
+      "NOT_ORDER_BUYER": "Solo l'acquirente di questo ordine può farlo.",
+      "INVALID_INPUT": "Alcuni dati non sono validi. Controllali e riprova."
+    },
+    "payments": {
+      "title": "Pagamenti",
+      "subtitle": "Scegli come i clienti possono pagarti.",
+      "loadFailedTitle": "Impossibile caricare le impostazioni di pagamento",
+      "loadFailedDescription": "Controlla la connessione e riprova.",
+      "retry": "Riprova",
+      "noVendorTitle": "Nessun account venditore",
+      "noVendorDescription": "Configura il tuo account venditore per scegliere come essere pagato.",
+      "methodsTitle": "Metodi di pagamento",
+      "methodsDescription": "I clienti vedono solo i metodi che attivi. Almeno uno deve restare attivo.",
+      "methods": {
+        "platform": {
+          "title": "Pagamento DiaspoPlug",
+          "description": "Protezione dell'acquirente e deposito a garanzia: il cliente paga con carta o mobile money, DiaspoPlug trattiene i fondi fino alla consegna e poi li rilascia a te."
+        },
+        "paymentLink": {
+          "title": "Link di pagamento",
+          "description": "Il cliente paga tramite il tuo link di pagamento o fattura. DiaspoPlug non trattiene questo denaro."
+        },
+        "payOnDelivery": {
+          "title": "Pagamento alla consegna",
+          "description": "Il cliente paga all'arrivo dell'ordine, al ritiro o a servizio concluso."
+        },
+        "arrange": {
+          "title": "Accordiamoci direttamente",
+          "description": "Tu e il cliente concordate come pagare (bonifico, mobile money, contanti)."
+        }
+      },
+      "atLeastOne": "Mantieni attivo almeno un metodo di pagamento.",
+      "offPlatformNotice": "Gli ordini pagati fuori da DiaspoPlug vengono registrati qui, ma DiaspoPlug non trattiene né protegge quel denaro e non applica commissioni. I clienti ne sono informati prima di ordinare.",
+      "instructionsTitle": "Istruzioni per i clienti",
+      "instructionsDescription": "Mostrate ai clienti che scelgono un link di pagamento o di accordarsi con te.",
+      "instructions": "Istruzioni di pagamento",
+      "counter": "{count} di {max} caratteri",
+      "instructionsPlaceholder": "Ad esempio: nome della banca, intestatario e numero di conto, o il numero mobile money da usare.",
+      "instructionsOnlyShownWhen": "Queste istruzioni sono mostrate solo se il link di pagamento o «Accordiamoci direttamente» è attivo.",
+      "podNote": "Nota per il pagamento alla consegna",
+      "podNotePlaceholder": "Ad esempio: contanti o MoMo al fattorino.",
+      "save": "Salva le impostazioni",
+      "saving": "Salvataggio...",
+      "saved": "Impostazioni di pagamento salvate",
+      "saveFailed": "Impossibile salvare le impostazioni di pagamento. Riprova.",
+      "linksTitle": "Link di pagamento del negozio",
+      "linksDescription": "Link che i clienti possono usare per qualsiasi tuo ordine, ad esempio una pagina Paystack, PayPal.me o una pagina fattura. Fino a 10.",
+      "links": {
+        "empty": "Nessun link per ora.",
+        "kind": {
+          "PAYMENT": "Link di pagamento",
+          "INVOICE": "Fattura"
+        },
+        "purpose": {
+          "ANY": "Qualsiasi pagamento",
+          "FULL": "Pagamento completo",
+          "DEPOSIT": "Acconto",
+          "BALANCE": "Saldo"
+        },
+        "removeLabel": "Rimuovi il link {label}",
+        "labelRequired": "Inserisci un nome per il link.",
+        "labelTooLong": "Usa al massimo {max} caratteri per il nome.",
+        "urlProblem": {
+          "empty": "Inserisci l'indirizzo del link.",
+          "tooLong": "Il link è troppo lungo (al massimo {max} caratteri).",
+          "format": "Questo non è un indirizzo web valido. Controlla spazi ed errori di battitura.",
+          "notHttps": "Il link deve iniziare con https://",
+          "credentials": "Il link non deve contenere nome utente o password."
+        },
+        "addFailed": "Impossibile aggiungere il link. Riprova.",
+        "added": "Link aggiunto",
+        "removeFailed": "Impossibile rimuovere il link. Riprova.",
+        "removed": "Link rimosso",
+        "limitReached": "Hai raggiunto il limite di {max} link.",
+        "addTitle": "Aggiungi un link",
+        "label": "Nome",
+        "labelPlaceholder": "Paga con Paystack",
+        "url": "Indirizzo del link",
+        "urlHint": "Deve iniziare con https://",
+        "kindLabel": "Tipo",
+        "purposeLabel": "Usato per",
+        "add": "Aggiungi link",
+        "adding": "Aggiunta..."
+      }
+    },
+    "preorders": {
+      "title": "Preordini",
+      "subtitle": "Prodotti annunciati o aperti ai preordini, con lista d'attesa e ordini.",
+      "loadFailedTitle": "Impossibile caricare i tuoi preordini",
+      "loadFailedDescription": "Controlla la connessione e riprova.",
+      "retry": "Riprova",
+      "emptyTitle": "Ancora nessun prodotto in preordine",
+      "emptyDescription": "Annuncia un prodotto prima che sia disponibile, raccogli una lista d'attesa gratuita e vendilo a prezzi di accesso anticipato o con acconto. Scegli «In arrivo» o «Preordine» come tipo di vendita quando aggiungi un prodotto.",
+      "addProduct": "Aggiungi un prodotto",
+      "actionFailed": "Non ha funzionato. Riprova.",
+      "done": {
+        "open": "I preordini sono aperti",
+        "pause": "Preordini in pausa",
+        "launch": "Prodotto lanciato"
+      },
+      "expectedOn": "Previsto il {date}",
+      "noExpectedDate": "Nessuna data prevista",
+      "stage": {
+        "ANNOUNCED": "In arrivo",
+        "PRE_ORDER": "Preordine aperto",
+        "LAUNCHED": "Lanciato"
+      },
+      "stats": {
+        "waitlist": "In lista d'attesa",
+        "earlyAccessOrders": "Preordini accesso anticipato",
+        "depositOrders": "Preordini con acconto",
+        "ordersUnits": "{orders} ordini, {units} unità",
+        "depositsPaid": "Acconti pagati",
+        "outstanding": "Saldi da incassare",
+        "completed": "Acquisti completati",
+        "retailOrders": "Ordini a prezzo pieno dopo il lancio"
+      },
+      "tierOff": "Non offerto",
+      "tierLimited": "{taken} su {limit} presi",
+      "tierUnlimited": "{taken} presi, nessun limite",
+      "limits": {
+        "earlyAccess": "Posti accesso anticipato",
+        "deposit": "Posti con acconto"
+      },
+      "notifications": {
+        "title": "Ultime notifiche inviate",
+        "none": "Nessuna notifica inviata finora.",
+        "line": "{kind}: {count} persone, {date}",
+        "kind": {
+          "PREORDER_OPENED": "Preordini aperti",
+          "LAUNCHED": "Prodotto lanciato",
+          "TERMS_CHANGED": "Prezzo o data modificati",
+          "OTHER": "Aggiornamento"
+        }
+      },
+      "actions": {
+        "open": "Apri i preordini",
+        "launch": "Lancia",
+        "pause": "Metti in pausa i preordini",
+        "edit": "Modifica"
+      },
+      "confirm": {
+        "cancel": "Non ora",
+        "open": {
+          "title": "Aprire i preordini per {product}?",
+          "description": "I clienti possono ordinare ai prezzi di preordine che hai impostato. Chi è in lista d'attesa viene avvisato che i preordini sono aperti.",
+          "confirm": "Apri i preordini"
+        },
+        "pause": {
+          "title": "Mettere in pausa i preordini per {product}?",
+          "description": "Il prodotto torna a «In arrivo». I preordini esistenti restano invariati e la lista d'attesa resta aperta.",
+          "confirm": "Metti in pausa"
+        },
+        "launch": {
+          "title": "Lanciare {product}?",
+          "description": "Il lancio non può essere annullato. Ecco cosa succede:",
+          "balances": "Ogni preordine aperto riceve la sua scadenza del saldo e diventa pronto da evadere.",
+          "notify": "Chi è in lista d'attesa e chi ha preordinato viene avvisato.",
+          "retail": "Le vendite normali iniziano al prezzo abituale del prodotto e torna a valere la scorta.",
+          "final": "Controlla la scorta per gli acquirenti a prezzo pieno prima di lanciare.",
+          "confirm": "Lancia ora"
+        }
       }
     }
   },

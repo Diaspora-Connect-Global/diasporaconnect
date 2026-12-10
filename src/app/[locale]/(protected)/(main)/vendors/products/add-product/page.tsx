@@ -18,6 +18,15 @@ import {
   VendorScreenHeading,
 } from "@/components/vendors/shell";
 import { BackLink, Field, FormSection, currencyOptions, mutationRefusal } from "@/components/vendors/catalog";
+import { SaleTypeSection } from "@/components/vendors/commerce/SaleTypeSection";
+import { parseMajorToMinor } from "@/components/vendors/commerce/money";
+import {
+  EMPTY_PREORDER_FORM,
+  validatePreorder,
+  type PreorderErrors,
+  type PreorderFormState,
+} from "@/components/vendors/commerce/preorderForm";
+import { useSavePreorder } from "@/components/vendors/commerce/useSavePreorder";
 
 type FormDataType = {
   name: string;
@@ -54,6 +63,7 @@ export default function AddProductForm() {
   const t = useTranslations("vendors.products");
   const tForm = useTranslations("vendors.products.form");
   const tCommon = useTranslations("common");
+  const tSale = useTranslations("vendors.products.saleType");
   const locale = useLocale();
   const router = useRouter();
 
@@ -64,6 +74,9 @@ export default function AddProductForm() {
   const [newFeature, setNewFeature] = React.useState<string>("");
   const [sizes, setSizes] = React.useState<string[]>([]);
   const [isKycModalOpen, setIsKycModalOpen] = React.useState(false);
+  const [preorder, setPreorder] = React.useState<PreorderFormState>(EMPTY_PREORDER_FORM);
+  const [preorderErrors, setPreorderErrors] = React.useState<PreorderErrors>({});
+  const savePreorder = useSavePreorder();
   const { data: vendorData, loading: vendorLoading } = useQuery<GetMyVendorResponse>(GET_MY_VENDOR);
   const vendorId = vendorData?.getMyVendor?.id;
   const [requestUploadUrl] = useMutation<RequestVendorUploadUrlResponse>(REQUEST_VENDOR_UPLOAD_URL);
@@ -130,7 +143,9 @@ export default function AddProductForm() {
     if (!formData.price) next.price = tForm("priceRequired");
     else if (!Number.isFinite(priceNumber) || priceNumber <= 0) next.price = tForm("priceInvalid");
     setErrors(next);
-    return Object.keys(next).length === 0;
+    const preorderProblems = validatePreorder(preorder, parseMajorToMinor(formData.price), tSale);
+    setPreorderErrors(preorderProblems);
+    return Object.keys(next).length === 0 && Object.keys(preorderProblems).length === 0;
   };
 
   const uploadImagesAndGetReadUrls = async (): Promise<string[]> => {
@@ -193,13 +208,25 @@ export default function AddProductForm() {
       handleVendorError({ error: refusal, locale, router, openKycModal: () => setIsKycModalOpen(true) });
       return null;
     }
-    return result.data?.createProduct ?? null;
+    const productId = result.data?.createProduct ?? null;
+    if (!productId) return null;
+
+    // The listing exists now; the sale type is saved on top of it. If that part is refused the
+    // vendor is taken to the edit screen (instead of retrying here and creating a duplicate).
+    const preorderSaved = await savePreorder(productId, preorder, { isEdit: false, hadPreorder: false });
+    if (!preorderSaved) {
+      router.push(`/${locale}/vendors/products/${productId}/edit`);
+      return null;
+    }
+    return productId;
   };
 
   const resetForm = () => {
     images.forEach((img) => URL.revokeObjectURL(img.preview));
     setFormData(EMPTY_FORM);
     setErrors({});
+    setPreorder(EMPTY_PREORDER_FORM);
+    setPreorderErrors({});
     setImages([]);
     setFeatures([]);
     setSizes([]);
@@ -385,6 +412,18 @@ export default function AddProductForm() {
           </label>
         </div>
       </FormSection>
+
+      <SaleTypeSection
+        state={preorder}
+        onChange={(patch) => {
+          setPreorder((prev) => ({ ...prev, ...patch }));
+          setPreorderErrors({});
+        }}
+        errors={preorderErrors}
+        currency={formData.currency}
+        locale={locale}
+        isEdit={false}
+      />
 
       <FormSection title={tForm("optionsTitle")}>
         <div>
