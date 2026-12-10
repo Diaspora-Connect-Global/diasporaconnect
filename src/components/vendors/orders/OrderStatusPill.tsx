@@ -41,8 +41,13 @@ export function StatusPill({ tone, children }: { tone: Tone | 'neutral'; childre
   );
 }
 
-export function OrderStatusPill({ status }: { status: OrderStatus | string }) {
+/**
+ * `offPlatform`: the buyer pays outside DiaspoPlug, so CREATED does not mean "awaiting payment"
+ * (payment has its own pill); it is simply a new order.
+ */
+export function OrderStatusPill({ status, offPlatform = false }: { status: OrderStatus | string; offPlatform?: boolean }) {
   const t = useTranslations('vendors.orders');
+  if (offPlatform && status === 'CREATED') return <StatusPill tone="info">{t('newOrder')}</StatusPill>;
   const known = STATUS[status as OrderStatus];
   if (!known) return <StatusPill tone="neutral">{t('statusUnknown')}</StatusPill>;
   return <StatusPill tone={known.tone}>{t(known.key)}</StatusPill>;

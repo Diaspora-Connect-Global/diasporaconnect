@@ -3017,7 +3017,9 @@
       "sales": "Verkäufe",
       "payouts": "Auszahlungen",
       "verification": "Verifizierung",
-      "business": "Geschäftsdaten"
+      "business": "Geschäftsdaten",
+      "payments": "Zahlungen",
+      "preorders": "Vorbestellungen"
     },
     "orders": {
       "title": "Bestellungen",
@@ -3083,7 +3085,161 @@
       "declineReasonPlaceholder": "z. B. Nicht vorrätig",
       "orderNotFound": "Bestellung nicht gefunden",
       "orderNotFoundDescription": "Diese Bestellung wurde möglicherweise entfernt oder der Link ist falsch.",
-      "inProgress": "In Bearbeitung"
+      "inProgress": "In Bearbeitung",
+      "payment": {
+        "method": {
+          "PLATFORM": "DiaspoPlug-Checkout",
+          "PAYMENT_LINK": "Zahlungslink",
+          "PAY_ON_DELIVERY": "Zahlung bei Lieferung",
+          "ARRANGE_WITH_VENDOR": "Mit Verkäufer vereinbart",
+          "UNKNOWN": "Andere Zahlungsart"
+        },
+        "status": {
+          "UNPAID": "Unbezahlt",
+          "PENDING": "Zahlung gemeldet",
+          "PARTIALLY_PAID": "Teilweise bezahlt",
+          "PAID": "Bezahlt",
+          "REFUNDED": "Erstattet",
+          "UNKNOWN": "Zahlungsstatus unbekannt"
+        },
+        "awaitingConfirmation": "Wartet auf Ihre Bestätigung",
+        "filterLabel": "Zahlungsstatus",
+        "allPayments": "Alle Zahlungsstatus",
+        "column": "Zahlung",
+        "title": "Zahlung",
+        "platformNote": "Über den DiaspoPlug-Checkout bezahlt. Der Zahlungsanbieter prüft die Zahlung und DiaspoPlug hält sie bis zur Lieferung treuhänderisch.",
+        "offPlatformNote": "Der Kunde bezahlt Sie direkt. DiaspoPlug erfasst diese Bestellung, hält oder schützt das Geld aber nicht. Erfassen Sie jede erhaltene Zahlung.",
+        "total": "Gesamt",
+        "paid": "Bezahlt",
+        "outstanding": "Offen",
+        "depositDue": "Anzahlung fällig",
+        "balanceDue": "Restbetrag fällig",
+        "daysAfterLaunch": "{days} Tage nach dem Start",
+        "tier": {
+          "DEPOSIT": "Anzahlungs-Vorbestellung",
+          "EARLY_ACCESS": "Frühzugangs-Vorbestellung",
+          "OTHER": "Vorbestellung"
+        },
+        "tierPrice": "Preis pro Stück {price}",
+        "terms": {
+          "refundable": "Die Anzahlung ist erstattungsfähig.",
+          "nonRefundable": "Die Anzahlung ist nicht erstattungsfähig.",
+          "expected": "Erwartet am {date}"
+        },
+        "notLaunchedYet": "Dieses Produkt ist noch nicht gestartet. Bis dahin kann diese Vorbestellung nur storniert werden.",
+        "history": "Zahlungsverlauf",
+        "noPayments": "Noch keine Zahlungen erfasst.",
+        "kind": {
+          "FULL": "Vollständige Zahlung",
+          "DEPOSIT": "Anzahlung",
+          "BALANCE": "Restbetrag",
+          "PARTIAL": "Teilzahlung"
+        },
+        "rowStatus": {
+          "REPORTED": "Wartet auf Ihre Entscheidung",
+          "CONFIRMED": "Bestätigt",
+          "REJECTED": "Abgelehnt",
+          "VOIDED": "Storniert",
+          "UNKNOWN": "Unbekannt"
+        },
+        "verification": {
+          "reported": "Vom Kunden gemeldet",
+          "provider": "Vom Zahlungsanbieter verifiziert",
+          "vendor": "Von Ihnen bestätigt"
+        },
+        "reference": "Referenz: {value}",
+        "reason": "Grund: {value}",
+        "confirm": "Zahlung bestätigen",
+        "reject": "Ablehnen",
+        "void": "Zahlung stornieren",
+        "markPaid": "Als bezahlt markieren",
+        "record": "Zahlung erfassen",
+        "markRefunded": "Als erstattet markieren",
+        "linksTitle": "Zahlungs- und Rechnungslinks für diese Bestellung",
+        "linksHint": "Der Kunde wird benachrichtigt und sieht diese in seiner Bestellung, zusammen mit Ihren Shop- und Produktlinks.",
+        "saving": "Wird gespeichert...",
+        "cancel": "Abbrechen",
+        "optional": "Optional",
+        "required": "Erforderlich",
+        "reasonLabel": "Grund",
+        "errors": {
+          "amount": "Geben Sie einen Betrag größer als null ein (höchstens 2 Dezimalstellen).",
+          "exceeds": "Das ist mehr als der offene Betrag ({max})."
+        },
+        "recordDialog": {
+          "title": "Zahlung erfassen",
+          "description": "Erfassen Sie Geld, das Sie außerhalb von DiaspoPlug erhalten haben. Es gilt als von Ihnen bestätigt.",
+          "confirm": "Zahlung erfassen",
+          "amount": "Betrag ({currency})",
+          "amountHint": "Bis zu {max}, dem noch offenen Betrag.",
+          "kind": "Diese Zahlung ist",
+          "reference": "Referenz (z. B. Überweisungs- oder MoMo-Nummer)",
+          "note": "Notiz"
+        },
+        "markPaidDialog": {
+          "title": "Diese Bestellung als bezahlt markieren?",
+          "description": "Dies erfasst {amount}, den noch offenen Betrag, als von Ihnen bestätigte Zahlung.",
+          "confirm": "Als bezahlt markieren"
+        },
+        "rejectDialog": {
+          "title": "Diese gemeldete Zahlung ablehnen?",
+          "description": "Sie zählt nicht für die Bestellung. Der Kunde erfährt den Grund.",
+          "confirm": "Zahlung ablehnen"
+        },
+        "voidDialog": {
+          "title": "Diese Zahlung stornieren?",
+          "description": "Verwenden Sie dies, wenn Sie sie versehentlich bestätigt haben. Sie zählt dann nicht mehr für die Bestellung.",
+          "confirm": "Zahlung stornieren"
+        },
+        "refundDialog": {
+          "title": "Diese Bestellung als erstattet markieren?",
+          "description": "Tun Sie dies erst, nachdem Sie die erhaltenen {amount} zurückgezahlt haben. DiaspoPlug bewegt das Geld nicht; dies hält nur fest, dass Sie es getan haben.",
+          "confirm": "Als erstattet markieren",
+          "note": "Notiz"
+        },
+        "recorded": "Zahlung erfasst",
+        "recordFailed": "Die Zahlung konnte nicht erfasst werden. Bitte versuchen Sie es erneut.",
+        "confirmed": "Zahlung bestätigt",
+        "confirmFailed": "Die Zahlung konnte nicht bestätigt werden. Bitte versuchen Sie es erneut.",
+        "rejected": "Zahlung abgelehnt",
+        "rejectFailed": "Die Zahlung konnte nicht abgelehnt werden. Bitte versuchen Sie es erneut.",
+        "voided": "Zahlung storniert",
+        "voidFailed": "Die Zahlung konnte nicht storniert werden. Bitte versuchen Sie es erneut.",
+        "refunded": "Bestellung als erstattet markiert",
+        "refundFailed": "Die Bestellung konnte nicht als erstattet markiert werden. Bitte versuchen Sie es erneut.",
+        "processingDone": "Bestellung als in Bearbeitung markiert",
+        "processingFailed": "Die Bestellung konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
+        "shippedDone": "Bestellung als versendet markiert",
+        "shippedFailed": "Die Bestellung konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut."
+      },
+      "fulfilment": {
+        "markProcessing": "Als in Bearbeitung markieren",
+        "markShipped": "Als versendet markieren",
+        "markDelivered": "Als geliefert markieren",
+        "delivering": "Wird aktualisiert...",
+        "cancel": "Bestellung stornieren",
+        "saving": "Wird gespeichert...",
+        "optional": "Optional",
+        "urlProblem": {
+          "tooLong": "Der Link ist zu lang.",
+          "format": "Das ist keine gültige Webadresse.",
+          "notHttps": "Der Link muss mit https:// beginnen.",
+          "credentials": "Der Link darf keinen Benutzernamen und kein Passwort enthalten."
+        },
+        "shipDialog": {
+          "title": "Als versendet markieren",
+          "description": "Fügen Sie Sendungsdaten hinzu, falls vorhanden. Der Kunde sieht sie in seiner Bestellung.",
+          "confirm": "Als versendet markieren",
+          "cancel": "Jetzt nicht",
+          "carrier": "Versanddienstleister",
+          "code": "Sendungsnummer",
+          "url": "Tracking-Link"
+        }
+      },
+      "tracking": "Sendungsverfolgung",
+      "trackingLink": "Sendung verfolgen",
+      "cancellationReason": "Stornierungsgrund",
+      "newOrder": "Neue Bestellung"
     },
     "products": {
       "title": "Produkte",
@@ -3167,7 +3323,93 @@
       "publish": "Veröffentlichen",
       "deleteTitle": "Dieses Produkt löschen?",
       "deleteDescription": "„{name}“ wird aus deinem Shop entfernt. Das kann nicht rückgängig gemacht werden.",
-      "editProduct": "Produkt bearbeiten"
+      "editProduct": "Produkt bearbeiten",
+      "saleType": {
+        "title": "Verkaufsart",
+        "description": "Jetzt verkaufen, als „Demnächst“ ankündigen oder Vorbestellungen annehmen, bevor es verfügbar ist.",
+        "choose": "Wie möchten Sie dies verkaufen?",
+        "types": {
+          "NOW": {
+            "title": "Jetzt verfügbar",
+            "description": "Kunden können es heute kaufen."
+          },
+          "COMING_SOON": {
+            "title": "Demnächst",
+            "description": "Zeigt ein erwartetes Datum und eine kostenlose Warteliste. Noch keine Bestellung möglich."
+          },
+          "PRE_ORDER": {
+            "title": "Vorbestellung",
+            "description": "Kunden können zu den unten festgelegten Vorbestellpreisen bestellen."
+          }
+        },
+        "expectedRelease": "Voraussichtliches Erscheinungsdatum",
+        "expectedReleaseHint": "Wird Kunden angezeigt. Sie können es später ändern.",
+        "optional": "Optional",
+        "earlyAccess": {
+          "title": "Frühzugangspreis",
+          "description": "Der Kunde sichert sich jetzt einen niedrigeren Preis und zahlt den vollen Betrag bis zum Fälligkeitsdatum. Es wird nichts im Voraus gezahlt.",
+          "enable": "Frühzugangspreis anbieten",
+          "waitlistOnly": "Nur Personen auf der Warteliste können zu diesem Preis kaufen",
+          "payNote": "Bei der Bestellung ist keine Zahlung fällig; der volle Preis ist bis zum Fälligkeitsdatum zu zahlen."
+        },
+        "priceWithCurrency": "Preis ({currency})",
+        "quantityLimit": "Mengenbegrenzung",
+        "opens": "Beginnt",
+        "closes": "Endet",
+        "deposit": {
+          "title": "Anzahlungspreis",
+          "description": "Der Kunde zahlt jetzt eine Anzahlung zur Sicherung und den Rest später. Der Preis unten ist der vereinbarte Gesamtpreis, nicht die Anzahlung.",
+          "enable": "Anzahlungspreis anbieten",
+          "totalPrice": "Gesamtpreis ({currency})",
+          "mode": "Art der Anzahlung",
+          "modeFixed": "Fester Betrag",
+          "modePercent": "Prozentsatz des Preises",
+          "fixedAmount": "Anzahlung ({currency})",
+          "percent": "Anzahlung (%), 1 bis 99",
+          "preview": "Der Kunde zahlt jetzt {deposit} und später {balance}.",
+          "previewEmpty": "Geben Sie einen Gesamtpreis und eine Anzahlung ein, um zu sehen, was der Kunde jetzt und später zahlt."
+        },
+        "balance": {
+          "title": "Fälligkeit des Restbetrags",
+          "mode": "Der Restbetrag ist fällig",
+          "modeDays": "Eine Anzahl Tage nach dem Start",
+          "modeDate": "An einem festen Datum",
+          "date": "Fälligkeitsdatum",
+          "days": "Tage nach dem Start (0 bis 365)"
+        },
+        "refund": {
+          "title": "Rückerstattung und Stornierung",
+          "refundable": "Die Anzahlung ist erstattungsfähig",
+          "refundableHint": "Empfohlen. Kunden sehen dies vor der Bestellung.",
+          "nonRefundableWarning": "Eine nicht erstattungsfähige Anzahlung ist für Verbraucher in manchen Ländern möglicherweise nicht zulässig (z. B. Widerrufsrechte in der EU und im Vereinigten Königreich). Prüfen Sie die für Sie geltenden Regeln.",
+          "terms": "Stornierungsbedingungen",
+          "termsHint": "{count} von {max} Zeichen. Wird Kunden vor der Bestellung angezeigt."
+        },
+        "notify": {
+          "label": "Kunden über diese Änderung informieren",
+          "hint": "Sendet eine Benachrichtigung in der App und per E-Mail an die Warteliste und an bereits vorbestellende Personen, wenn sich Preis oder Datum geändert haben."
+        },
+        "links": {
+          "title": "Zahlungslinks für dieses Produkt",
+          "saveFirst": "Speichern Sie zuerst das Produkt und fügen Sie die Zahlungslinks dann im Bearbeiten-Bildschirm hinzu."
+        },
+        "launchedNotice": "Dieses Produkt wurde gestartet und wird zum normalen Preis verkauft. Die Verkaufsart kann nicht mehr geändert werden.",
+        "errors": {
+          "noTier": "Aktivieren Sie mindestens einen Vorbestellpreis.",
+          "windowOrder": "Das Ende muss nach dem Beginn liegen.",
+          "limit": "Geben Sie eine ganze Zahl ab 1 ein oder lassen Sie das Feld leer.",
+          "price": "Geben Sie einen Betrag größer als null ein (höchstens 2 Dezimalstellen).",
+          "aboveRetail": "Dieser Preis darf nicht höher sein als der normale Preis.",
+          "depositBelowPrice": "Die Anzahlung muss niedriger sein als der Gesamtpreis.",
+          "percent": "Geben Sie einen ganzzahligen Prozentsatz von 1 bis 99 ein.",
+          "balanceDate": "Wählen Sie das Fälligkeitsdatum.",
+          "balanceBeforeRelease": "Das Fälligkeitsdatum darf nicht vor dem Erscheinungsdatum liegen.",
+          "balanceDays": "Geben Sie eine ganze Zahl von 0 bis 365 Tagen ein.",
+          "terms": "Verwenden Sie höchstens {max} Zeichen."
+        },
+        "partialFailed": "Ihr Angebot wurde gespeichert, die Verkaufsart jedoch nicht: {reason}",
+        "saveFailed": "Etwas ist schiefgelaufen. Öffnen Sie das Produkt, um die Verkaufsart fertig einzurichten."
+      }
     },
     "services": {
       "title": "Dienstleistungen",
@@ -3599,6 +3841,185 @@
         "idVerified": "Ausweis geprüft",
         "addressVerified": "Adresse geprüft",
         "registeredBusiness": "Eingetragenes Unternehmen"
+      }
+    },
+    "commerceErrors": {
+      "PAYMENT_METHOD_NOT_ACCEPTED": "Diese Zahlungsart wird vom Verkäufer nicht akzeptiert.",
+      "PREORDER_STAGE_CLOSED": "Vorbestellungen sind für dieses Produkt derzeit nicht geöffnet.",
+      "PREORDER_TIER_UNAVAILABLE": "Dieser Vorbestellpreis ist derzeit nicht verfügbar.",
+      "PREORDER_SOLD_OUT": "Dieser Vorbestellpreis ist ausverkauft.",
+      "PREORDER_WAITLIST_REQUIRED": "Der Kunde muss zuerst der Warteliste beitreten.",
+      "PREORDER_ALREADY_PLACED": "Für dieses Produkt wurde bereits eine Vorbestellung aufgegeben.",
+      "PREORDER_HAS_OPEN_ORDERS": "Diese Vorbestellung hat noch offene Bestellungen und kann nicht entfernt werden.",
+      "PRODUCT_NOT_ON_SALE_YET": "Dieses Produkt ist noch nicht im Verkauf.",
+      "PAYMENT_EXCEEDS_OUTSTANDING": "Dieser Betrag ist höher als der noch offene Betrag dieser Bestellung.",
+      "PAYMENT_NOT_ALLOWED_FOR_METHOD": "Für diese Bestellung können Zahlungen so nicht erfasst werden.",
+      "PAYMENT_LINK_INVALID": "Dieser Link ist ungültig. Verwenden Sie eine vollständige https://-Adresse.",
+      "PAYMENT_LINK_LIMIT": "Sie haben die maximale Anzahl an Zahlungslinks erreicht.",
+      "ORDER_TRANSITION_NOT_ALLOWED": "Diese Bestellung kann derzeit nicht in diesen Schritt wechseln.",
+      "NOT_ORDER_VENDOR": "Das kann nur der Verkäufer dieser Bestellung tun.",
+      "NOT_ORDER_BUYER": "Das kann nur der Käufer dieser Bestellung tun.",
+      "INVALID_INPUT": "Einige Angaben sind ungültig. Bitte prüfen Sie sie und versuchen Sie es erneut."
+    },
+    "payments": {
+      "title": "Zahlungen",
+      "subtitle": "Legen Sie fest, wie Kunden Sie bezahlen können.",
+      "loadFailedTitle": "Ihre Zahlungseinstellungen konnten nicht geladen werden",
+      "loadFailedDescription": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "retry": "Erneut versuchen",
+      "noVendorTitle": "Noch kein Verkäuferkonto",
+      "noVendorDescription": "Richten Sie Ihr Verkäuferkonto ein, um festzulegen, wie Sie bezahlt werden.",
+      "methodsTitle": "Zahlungsarten",
+      "methodsDescription": "Kunden sehen nur die Zahlungsarten, die Sie aktivieren. Mindestens eine muss aktiv bleiben.",
+      "methods": {
+        "platform": {
+          "title": "DiaspoPlug-Checkout",
+          "description": "Käuferschutz und Treuhand: Der Kunde zahlt per Karte oder Mobile Money, DiaspoPlug hält das Geld bis zur Lieferung und gibt es dann an Sie frei."
+        },
+        "paymentLink": {
+          "title": "Zahlungslink",
+          "description": "Der Kunde zahlt über Ihren eigenen Zahlungs- oder Rechnungslink. DiaspoPlug hält dieses Geld nicht."
+        },
+        "payOnDelivery": {
+          "title": "Zahlung bei Lieferung",
+          "description": "Der Kunde zahlt, wenn die Bestellung ankommt, bei Abholung oder wenn eine Leistung erbracht ist."
+        },
+        "arrange": {
+          "title": "Mit mir vereinbaren",
+          "description": "Sie und der Kunde vereinbaren die Zahlung (Überweisung, Mobile Money, bar)."
+        }
+      },
+      "atLeastOne": "Lassen Sie mindestens eine Zahlungsart aktiviert.",
+      "offPlatformNotice": "Außerhalb von DiaspoPlug bezahlte Bestellungen werden hier erfasst, DiaspoPlug hält oder schützt dieses Geld jedoch nicht und erhebt keine Provision. Kunden werden vor der Bestellung darauf hingewiesen.",
+      "instructionsTitle": "Hinweise für Kunden",
+      "instructionsDescription": "Wird Kunden angezeigt, die einen Zahlungslink wählen oder die Zahlung mit Ihnen vereinbaren.",
+      "instructions": "Zahlungshinweise",
+      "counter": "{count} von {max} Zeichen",
+      "instructionsPlaceholder": "Zum Beispiel: Bankname, Kontoinhaber und Kontonummer oder die zu verwendende Mobile-Money-Nummer.",
+      "instructionsOnlyShownWhen": "Diese Hinweise werden nur angezeigt, wenn Zahlungslink oder „Mit mir vereinbaren“ aktiv ist.",
+      "podNote": "Hinweis zur Zahlung bei Lieferung",
+      "podNotePlaceholder": "Zum Beispiel: Bargeld oder MoMo an den Fahrer.",
+      "save": "Einstellungen speichern",
+      "saving": "Wird gespeichert...",
+      "saved": "Zahlungseinstellungen gespeichert",
+      "saveFailed": "Ihre Zahlungseinstellungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "linksTitle": "Zahlungslinks des Shops",
+      "linksDescription": "Links, die Kunden für jede Ihrer Bestellungen nutzen können, z. B. eine Paystack-Seite, PayPal.me oder eine Rechnungsseite. Bis zu 10.",
+      "links": {
+        "empty": "Noch keine Links.",
+        "kind": {
+          "PAYMENT": "Zahlungslink",
+          "INVOICE": "Rechnung"
+        },
+        "purpose": {
+          "ANY": "Beliebige Zahlung",
+          "FULL": "Vollständige Zahlung",
+          "DEPOSIT": "Anzahlung",
+          "BALANCE": "Restbetrag"
+        },
+        "removeLabel": "Link {label} entfernen",
+        "labelRequired": "Geben Sie dem Link einen Namen.",
+        "labelTooLong": "Verwenden Sie höchstens {max} Zeichen für den Namen.",
+        "urlProblem": {
+          "empty": "Geben Sie die Link-Adresse ein.",
+          "tooLong": "Der Link ist zu lang (höchstens {max} Zeichen).",
+          "format": "Das ist keine gültige Webadresse. Prüfen Sie auf Leerzeichen und Tippfehler.",
+          "notHttps": "Der Link muss mit https:// beginnen.",
+          "credentials": "Der Link darf keinen Benutzernamen und kein Passwort enthalten."
+        },
+        "addFailed": "Der Link konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut.",
+        "added": "Link hinzugefügt",
+        "removeFailed": "Der Link konnte nicht entfernt werden. Bitte versuchen Sie es erneut.",
+        "removed": "Link entfernt",
+        "limitReached": "Sie haben das Limit von {max} Links erreicht.",
+        "addTitle": "Link hinzufügen",
+        "label": "Name",
+        "labelPlaceholder": "Mit Paystack bezahlen",
+        "url": "Link-Adresse",
+        "urlHint": "Muss mit https:// beginnen",
+        "kindLabel": "Typ",
+        "purposeLabel": "Verwendet für",
+        "add": "Link hinzufügen",
+        "adding": "Wird hinzugefügt..."
+      }
+    },
+    "preorders": {
+      "title": "Vorbestellungen",
+      "subtitle": "Produkte, die Sie angekündigt oder für Vorbestellungen geöffnet haben, mit Warteliste und Bestellungen.",
+      "loadFailedTitle": "Ihre Vorbestellungen konnten nicht geladen werden",
+      "loadFailedDescription": "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "retry": "Erneut versuchen",
+      "emptyTitle": "Noch keine Vorbestell-Produkte",
+      "emptyDescription": "Kündigen Sie ein Produkt an, bevor es verfügbar ist, sammeln Sie eine kostenlose Warteliste und verkaufen Sie es zu Frühzugangs- oder Anzahlungspreisen. Wählen Sie beim Hinzufügen eines Produkts „Demnächst“ oder „Vorbestellung“ als Verkaufsart.",
+      "addProduct": "Produkt hinzufügen",
+      "actionFailed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
+      "done": {
+        "open": "Vorbestellungen sind geöffnet",
+        "pause": "Vorbestellungen pausiert",
+        "launch": "Produkt gestartet"
+      },
+      "expectedOn": "Erwartet am {date}",
+      "noExpectedDate": "Kein erwartetes Datum festgelegt",
+      "stage": {
+        "ANNOUNCED": "Demnächst",
+        "PRE_ORDER": "Vorbestellung offen",
+        "LAUNCHED": "Gestartet"
+      },
+      "stats": {
+        "waitlist": "Auf der Warteliste",
+        "earlyAccessOrders": "Frühzugangs-Vorbestellungen",
+        "depositOrders": "Anzahlungs-Vorbestellungen",
+        "ordersUnits": "{orders} Bestellungen, {units} Stück",
+        "depositsPaid": "Bezahlte Anzahlungen",
+        "outstanding": "Offene Restbeträge",
+        "completed": "Abgeschlossene Käufe",
+        "retailOrders": "Reguläre Bestellungen nach dem Start"
+      },
+      "tierOff": "Nicht angeboten",
+      "tierLimited": "{taken} von {limit} vergeben",
+      "tierUnlimited": "{taken} vergeben, keine Begrenzung",
+      "limits": {
+        "earlyAccess": "Frühzugangsplätze",
+        "deposit": "Anzahlungsplätze"
+      },
+      "notifications": {
+        "title": "Zuletzt gesendete Benachrichtigungen",
+        "none": "Noch keine Benachrichtigungen gesendet.",
+        "line": "{kind}: {count} Personen, {date}",
+        "kind": {
+          "PREORDER_OPENED": "Vorbestellungen geöffnet",
+          "LAUNCHED": "Produkt gestartet",
+          "TERMS_CHANGED": "Preis oder Datum geändert",
+          "OTHER": "Aktualisierung"
+        }
+      },
+      "actions": {
+        "open": "Vorbestellungen öffnen",
+        "launch": "Starten",
+        "pause": "Vorbestellungen pausieren",
+        "edit": "Bearbeiten"
+      },
+      "confirm": {
+        "cancel": "Jetzt nicht",
+        "open": {
+          "title": "Vorbestellungen für {product} öffnen?",
+          "description": "Kunden können zu den von Ihnen festgelegten Vorbestellpreisen bestellen. Personen auf der Warteliste werden informiert, dass Vorbestellungen geöffnet sind.",
+          "confirm": "Vorbestellungen öffnen"
+        },
+        "pause": {
+          "title": "Vorbestellungen für {product} pausieren?",
+          "description": "Das Produkt geht zurück auf „Demnächst“. Bestehende Vorbestellungen bleiben unverändert und die Warteliste bleibt offen.",
+          "confirm": "Vorbestellungen pausieren"
+        },
+        "launch": {
+          "title": "{product} starten?",
+          "description": "Der Start kann nicht rückgängig gemacht werden. Das passiert:",
+          "balances": "Jede offene Vorbestellung erhält ihr Fälligkeitsdatum und wird bereit zur Erfüllung.",
+          "notify": "Personen auf der Warteliste und Vorbesteller werden benachrichtigt.",
+          "retail": "Der reguläre Verkauf beginnt zum normalen Produktpreis, und der Lagerbestand gilt wieder.",
+          "final": "Prüfen Sie vor dem Start Ihren Bestand für reguläre Käufer.",
+          "confirm": "Jetzt starten"
+        }
       }
     }
   },

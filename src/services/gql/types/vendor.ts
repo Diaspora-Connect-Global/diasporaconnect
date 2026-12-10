@@ -189,6 +189,12 @@ export interface VendorOrder {
   currency: string;
   createdAt: string;
   updatedAt: string;
+  /** Flexible payments: PLATFORM | PAYMENT_LINK | PAY_ON_DELIVERY | ARRANGE_WITH_VENDOR. */
+  paymentMethod?: string | null;
+  /** UNPAID | PENDING | PARTIALLY_PAID | PAID | REFUNDED. */
+  paymentStatus?: string | null;
+  /** Buyer-reported payments waiting for the vendor's decision. */
+  pendingPaymentReports?: number | null;
 }
 
 export interface VendorOrderListPaginatedDTO {

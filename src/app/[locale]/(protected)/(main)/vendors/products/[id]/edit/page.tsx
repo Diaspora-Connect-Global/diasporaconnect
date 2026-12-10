@@ -15,6 +15,17 @@ import { EmptyState, ErrorState } from "@/components/feedback";
 import { Link } from "@/i18n/navigation";
 import { VENDOR_BTN_PRIMARY, VENDOR_BTN_SECONDARY, VENDOR_INPUT, VendorScreenHeading } from "@/components/vendors/shell";
 import { BackLink, Field, FormSection, mutationRefusal } from "@/components/vendors/catalog";
+import { SaleTypeSection } from "@/components/vendors/commerce/SaleTypeSection";
+import {
+  EMPTY_PREORDER_FORM,
+  formFromPreorder,
+  validatePreorder,
+  type PreorderErrors,
+  type PreorderFormState,
+} from "@/components/vendors/commerce/preorderForm";
+import { useSavePreorder } from "@/components/vendors/commerce/useSavePreorder";
+import { PRODUCT_PREORDER } from "@/services/gql/commerceVendor";
+import type { ProductPreorderQueryResponse } from "@/services/gql/types/commerceVendor";
 
 type FieldErrors = Partial<Record<"title" | "description" | "price" | "inventory", string>>;
 
@@ -26,6 +37,7 @@ export default function EditProductPage() {
   const t = useTranslations("vendors.products");
   const tForm = useTranslations("vendors.products.form");
   const tCommon = useTranslations("common");
+  const tSale = useTranslations("vendors.products.saleType");
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -35,12 +47,31 @@ export default function EditProductPage() {
   const [tagInput, setTagInput] = useState("");
   const [ready, setReady] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [preorder, setPreorder] = useState<PreorderFormState>(EMPTY_PREORDER_FORM);
+  const [preorderErrors, setPreorderErrors] = useState<PreorderErrors>({});
+  const [preorderReady, setPreorderReady] = useState(false);
+  const savePreorder = useSavePreorder();
 
   const { data, loading: fetching, error, refetch } = useQuery<GetProductResponse>(GET_PRODUCT, {
     variables: { product_id: productId },
     skip: !productId,
     fetchPolicy: "network-only",
   });
+
+  // A failed or missing pre-order lookup just means "a normal product": it never blocks the edit.
+  const { data: preorderData, loading: preorderLoading, refetch: refetchPreorder } = useQuery<ProductPreorderQueryResponse>(PRODUCT_PREORDER, {
+    variables: { product_id: productId },
+    skip: !productId,
+    fetchPolicy: "network-only",
+  });
+  const savedPreorder = preorderData?.productPreorder?.preorder ?? null;
+  const launched = savedPreorder?.stage === "LAUNCHED";
+
+  useEffect(() => {
+    if (preorderLoading || preorderReady) return;
+    if (savedPreorder && !launched) setPreorder(formFromPreorder(savedPreorder));
+    setPreorderReady(true);
+  }, [preorderLoading, preorderReady, savedPreorder, launched]);
 
   useEffect(() => {
     const p = data?.getProduct?.product;
@@ -78,7 +109,9 @@ export default function EditProductPage() {
     if (!price) next.price = tForm("priceRequired");
     else if (!Number.isFinite(priceMinor) || priceMinor <= 0) next.price = tForm("priceInvalid");
     setErrors(next);
-    if (Object.keys(next).length > 0) {
+    const preorderProblems = launched ? {} : validatePreorder(preorder, Number.isFinite(priceMinor) ? priceMinor : null, tSale);
+    setPreorderErrors(preorderProblems);
+    if (Object.keys(next).length > 0 || Object.keys(preorderProblems).length > 0) {
       toast.error(tForm("completeRequired"));
       return;
     }
@@ -99,6 +132,10 @@ export default function EditProductPage() {
         handleVendorError({ error: refusal, locale, router });
         return;
       }
+      if (!launched) {
+        const preorderSaved = await savePreorder(productId, preorder, { isEdit: true, hadPreorder: Boolean(savedPreorder) });
+        if (!preorderSaved) return;
+      }
       toast.success(tForm("updated"));
       router.push(`/${locale}/vendors/products`);
     } catch (err) {
@@ -106,7 +143,7 @@ export default function EditProductPage() {
     }
   };
 
-  if (fetching && !ready) {
+  if ((fetching && !ready) || (ready && !preorderReady)) {
     return <PageLoader />;
   }
 
@@ -216,6 +253,22 @@ export default function EditProductPage() {
           </Field>
         </div>
       </FormSection>
+
+      <SaleTypeSection
+        state={preorder}
+        onChange={(patch) => {
+          setPreorder((prev) => ({ ...prev, ...patch }));
+          setPreorderErrors({});
+        }}
+        errors={preorderErrors}
+        currency={currency ?? "GHS"}
+        locale={locale}
+        isEdit
+        launched={launched}
+        productId={productId}
+        productLinks={savedPreorder ? savedPreorder.product_links : undefined}
+        onLinksChanged={() => void refetchPreorder()}
+      />
 
       <FormSection title={tForm("tags")}>
         {tags.length > 0 && (
