@@ -3174,7 +3174,7 @@
           "amountHint": "Jusqu'à {max}, le montant restant dû.",
           "kind": "Ce paiement est",
           "reference": "Référence (par exemple numéro de virement ou MoMo)",
-          "note": "Note"
+          "note": "Note (visible par le client)"
         },
         "markPaidDialog": {
           "title": "Marquer cette commande comme payée ?",
@@ -3195,7 +3195,7 @@
           "title": "Marquer cette commande comme remboursée ?",
           "description": "Ne le faites qu'après avoir remboursé les {amount} reçus. DiaspoPlug ne déplace pas l'argent ; cela enregistre simplement que vous l'avez fait.",
           "confirm": "Marquer comme remboursé",
-          "note": "Note"
+          "note": "Note (visible par le client)"
         },
         "recorded": "Paiement enregistré",
         "recordFailed": "Impossible d'enregistrer le paiement. Veuillez réessayer.",

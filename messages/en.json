@@ -3481,7 +3481,7 @@
           "amountHint": "Up to {max}, the amount still outstanding.",
           "kind": "This payment is",
           "reference": "Reference (for example a transfer or MoMo number)",
-          "note": "Note"
+          "note": "Note (the customer can see this)"
         },
         "markPaidDialog": {
           "title": "Mark this order as paid?",
@@ -3502,7 +3502,7 @@
           "title": "Mark this order as refunded?",
           "description": "Only do this once you have paid back the {amount} you received. DiaspoPlug does not move the money; this records that you did.",
           "confirm": "Mark as refunded",
-          "note": "Note"
+          "note": "Note (the customer can see this)"
         },
         "recorded": "Payment recorded",
         "recordFailed": "We couldn't record the payment. Please try again.",

@@ -3174,7 +3174,7 @@
           "amountHint": "Bis zu {max}, dem noch offenen Betrag.",
           "kind": "Diese Zahlung ist",
           "reference": "Referenz (z. B. Überweisungs- oder MoMo-Nummer)",
-          "note": "Notiz"
+          "note": "Notiz (für den Kunden sichtbar)"
         },
         "markPaidDialog": {
           "title": "Diese Bestellung als bezahlt markieren?",
@@ -3195,7 +3195,7 @@
           "title": "Diese Bestellung als erstattet markieren?",
           "description": "Tun Sie dies erst, nachdem Sie die erhaltenen {amount} zurückgezahlt haben. DiaspoPlug bewegt das Geld nicht; dies hält nur fest, dass Sie es getan haben.",
           "confirm": "Als erstattet markieren",
-          "note": "Notiz"
+          "note": "Notiz (für den Kunden sichtbar)"
         },
         "recorded": "Zahlung erfasst",
         "recordFailed": "Die Zahlung konnte nicht erfasst werden. Bitte versuchen Sie es erneut.",

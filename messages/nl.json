@@ -3481,7 +3481,7 @@
           "amountHint": "Tot {max}, het nog openstaande bedrag.",
           "kind": "Deze betaling is",
           "reference": "Referentie (bijvoorbeeld overschrijvings- of MoMo-nummer)",
-          "note": "Notitie"
+          "note": "Notitie (zichtbaar voor de klant)"
         },
         "markPaidDialog": {
           "title": "Deze bestelling markeren als betaald?",
@@ -3502,7 +3502,7 @@
           "title": "Deze bestelling markeren als terugbetaald?",
           "description": "Doe dit pas nadat je de ontvangen {amount} hebt terugbetaald. DiaspoPlug verplaatst het geld niet; dit legt alleen vast dat jij het hebt gedaan.",
           "confirm": "Markeren als terugbetaald",
-          "note": "Notitie"
+          "note": "Notitie (zichtbaar voor de klant)"
         },
         "recorded": "Betaling vastgelegd",
         "recordFailed": "De betaling kon niet worden vastgelegd. Probeer het opnieuw.",
