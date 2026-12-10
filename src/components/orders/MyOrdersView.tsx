@@ -146,10 +146,10 @@ function OrderCard({
   const outstanding = order.outstanding_minor ?? 0;
   const canReport = off && outstanding > 0 && !['CANCELLED', 'REFUNDED', 'COMPLETED'].includes(String(order.status).toUpperCase());
   const hasPayment = Boolean(order.payment_status);
-  const canConfirm = off ? status === 'SHIPPED' : CAN_CONFIRM.has(status);
   const format = useFormatter();
   const locale = useLocale();
   const status = String(order.status ?? '').toUpperCase();
+  const canConfirm = off ? status === 'SHIPPED' : CAN_CONFIRM.has(status);
   const itemCount = order.items?.length ?? 0;
   const extra = Math.max(0, itemCount - 1);
   const quantity = order.items?.[0]?.quantity ?? 0;
