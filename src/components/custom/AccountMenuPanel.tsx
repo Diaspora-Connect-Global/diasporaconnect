@@ -17,12 +17,10 @@ import {
   X,
   type IconProps,
 } from '@phosphor-icons/react';
-import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import LocaleSwitcher from '@/components/LocalSwitcher';
 import { LogoutConfirmModal } from '@/components/auth/LogoutConfirmModal';
-import { clearStorage } from '@/lib/logout';
-import { clearAllPostDrafts } from '@/hooks/usePostDraft';
-import { useAuthStore } from '@/store/useAuthStore';
+import { useLocalSignOut } from '@/hooks/useLocalSignOut';
 import { useUserStore } from '@/store/useUserStore';
 import { useImageFallback } from '@/components/ui/ImageWithFallback';
 import { MyAvatar } from './MyAvatar';
@@ -117,7 +115,6 @@ export function AccountMenuPanel() {
   const tLegal = useTranslations('legal');
   const tCommon = useTranslations('common');
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const firstName = useUserStore((s) => s.user?.firstName);
@@ -132,14 +129,7 @@ export function AccountMenuPanel() {
   // The server session is revoked by the confirm modal's mutation; this drops the
   // local one. Without clearAuth/clearUser the persisted tokens survive and the
   // app still treats the browser as signed in.
-  const logout = () => {
-    clearStorage();
-    // Unfinished posts (and their photos) must not wait in this browser for the next person.
-    void clearAllPostDrafts();
-    useAuthStore.getState().clearAuth();
-    useUserStore.getState().clearUser();
-    router.replace('/signin');
-  };
+  const logout = useLocalSignOut();
 
   return (
     <>

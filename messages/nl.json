@@ -5262,110 +5262,127 @@
   },
   "more": {
     "metaTitle": "Meer",
-    "back": "Terug",
-    "pageLabel": "Meer",
     "hero": {
       "title": "Alles wat je nodig hebt, op één plek.",
-      "subtitle": "Beheer je verzoeken, opgeslagen items, betalingen, connecties en meer — allemaal in je DiaspoPlug-account.",
+      "subtitle": "Elk deel van DiaspoPlug, en alles waar je nu mee bezig bent.",
       "tagline": "Meer mogelijkheden. Hetzelfde thuis."
     },
-    "sections": {
-      "yourStuff": {
-        "title": "Jouw spullen",
-        "subtitle": "Je verzoeken, opgeslagen inhoud en tickets."
-      },
-      "work": {
-        "title": "Werk & zakelijk",
-        "subtitle": "Laat je bedrijf groeien, vind kansen en beheer je werk."
-      },
-      "money": {
-        "title": "Geld & betalingen",
-        "subtitle": "Beheer je transacties en financiële activiteiten."
-      },
-      "connect": {
-        "title": "Verbinden & gemeenschap",
-        "subtitle": "Bouw relaties op en blijf betrokken bij je gemeenschap."
-      }
+    "explore": {
+      "title": "Ontdek DiaspoPlug",
+      "subtitle": "Elk onderdeel opent een eigen pagina."
     },
-    "items": {
-      "requests": {
-        "title": "Mijn verzoeken",
-        "subtitle": "Lidmaatschaps- en connectieverzoeken"
-      },
-      "saved": {
-        "title": "Opgeslagen",
-        "subtitle": "Je opgeslagen berichten, evenementen en kansen"
-      },
-      "tickets": {
-        "title": "Mijn tickets",
-        "subtitle": "Evenementen waar je naartoe gaat"
-      },
-      "businesses": {
-        "title": "Bedrijven",
-        "subtitle": "Beheer je bedrijfsprofiel en instellingen"
-      },
-      "services": {
-        "title": "Diensten",
-        "subtitle": "Bied betrouwbare diensten aan of vind ze"
-      },
-      "listings": {
-        "title": "Advertenties",
-        "subtitle": "Je productadvertenties"
-      },
-      "applications": {
-        "title": "Sollicitaties",
-        "subtitle": "Volg je sollicitaties op banen en kansen"
-      },
-      "payments": {
-        "title": "Betalingen & transacties",
-        "subtitle": "Je wallet, betalingen en transactiegeschiedenis"
-      },
-      "circles": {
-        "title": "Kringen",
-        "subtitle": "Word lid van je kringen en beheer ze"
+    "featured": {
+      "opportunities": {
+        "title": "Kansen",
+        "body": "Banen, beurzen, subsidies, programma’s en investeringen.",
+        "note": "Je sollicitaties en opgeslagen kansen staan hier ook."
       },
       "events": {
         "title": "Evenementen",
-        "subtitle": "Ontdek komende evenementen en doe mee"
-      },
-      "conversations": {
-        "title": "Gesprekken",
-        "subtitle": "Je privéberichten en groepschats"
+        "body": "Meetups, lezingen en vieringen, op locatie en online.",
+        "note": "Je tickets en een evenement aanmaken staan hier ook."
       },
       "marketplace": {
         "title": "Marktplaats",
-        "subtitle": "Koop en verkoop producten en diensten"
-      },
-      "opportunities": {
-        "title": "Kansen",
-        "subtitle": "Kansen waarop je hebt gesolliciteerd of die je hebt opgeslagen"
-      },
-      "createPost": {
-        "title": "Bericht maken",
-        "subtitle": "Deel een update met je netwerk"
+        "body": "Producten en diensten van diaspora-bedrijven.",
+        "note": "Je winkelwagen en afrekenen staan hier ook."
       }
     },
-    "sheets": {
-      "close": "Sluiten",
+    "places": {
+      "communities": {
+        "title": "Gemeenschappen",
+        "subtitle": "Gemeenschappen waar je lid van bent of bij kunt aansluiten"
+      },
+      "associations": {
+        "title": "Verenigingen",
+        "subtitle": "Verenigingen en organisaties"
+      },
+      "circles": {
+        "title": "Kringen",
+        "subtitle": "Kleine groepen die samen dingen doen"
+      },
+      "groups": {
+        "title": "Groepen",
+        "subtitle": "Groepen rond gedeelde interesses"
+      },
+      "people": {
+        "title": "Mensen",
+        "subtitle": "Vind mensen en maak connectie"
+      }
+    },
+    "yourStuff": {
+      "title": "Jouw zaken",
+      "subtitle": "Alleen waar je nu mee bezig bent."
+    },
+    "stuff": {
+      "applications": {
+        "title": "Mijn sollicitaties",
+        "open": "{count, plural, one {# wacht op antwoord} other {# wachten op antwoord}}",
+        "none": "Niets wacht op antwoord",
+        "accepted": "{count, plural, one {# geaccepteerd} other {# geaccepteerd}}"
+      },
+      "posted": {
+        "title": "Kansen die ik plaatste",
+        "open": "{count, plural, one {# open vacature} other {# open vacatures}}",
+        "applicants": "{count, plural, one {# sollicitant} other {# sollicitanten}}"
+      },
+      "tickets": {
+        "title": "Mijn tickets",
+        "next": "Volgende: {title} · {date}"
+      },
+      "hosting": {
+        "title": "Evenementen die ik organiseer",
+        "next": "Volgende: {title} · {date}",
+        "upcoming": "{count} gepland"
+      },
+      "shop": {
+        "title": "Mijn winkel",
+        "fallback": "Je winkel",
+        "newOrders": "{count, plural, one {# nieuwe bestelling} other {# nieuwe bestellingen}}"
+      },
+      "orders": {
+        "title": "Mijn bestellingen",
+        "open": "{count, plural, one {# lopende bestelling} other {# lopende bestellingen}}",
+        "toConfirm": "{count, plural, one {# te bevestigen} other {# te bevestigen}}"
+      },
       "requests": {
-        "title": "Mijn verzoeken",
-        "description": "Kies welke verzoeken je wilt openen.",
-        "membership": "Verzoeken aan gemeenschappen",
-        "membershipHint": "Gemeenschappen waarvan je lid wilt worden",
-        "associations": "Verzoeken aan verenigingen",
-        "associationsHint": "Verenigingen waarvan je lid wilt worden",
-        "connections": "Connectieverzoeken",
-        "connectionsHint": "Mensen die met je willen connecten"
+        "title": "Mijn aanvragen",
+        "connections": "{count, plural, one {# connectieverzoek} other {# connectieverzoeken}}",
+        "services": "{count, plural, one {# serviceaanvraag} other {# serviceaanvragen}}",
+        "joins": "{count, plural, one {# lidmaatschapsaanvraag} other {# lidmaatschapsaanvragen}}",
+        "waiting": "{count, plural, one {# te beantwoorden} other {# te beantwoorden}}"
+      },
+      "invitations": {
+        "title": "Kringuitnodigingen",
+        "detail": "Kringen die je hebben uitgenodigd",
+        "waiting": "{count, plural, one {# wacht} other {# wachten}}"
+      },
+      "orgApplication": {
+        "title": "Mijn aanvraag voor een organisatie",
+        "named": "{name}",
+        "unnamed": "Je aanvraag",
+        "changes": "Wijzigingen gevraagd",
+        "review": "Wordt beoordeeld"
       },
       "saved": {
         "title": "Opgeslagen",
-        "description": "Kies wat je wilt openen.",
-        "posts": "Opgeslagen berichten",
-        "postsHint": "Op je profiel",
-        "events": "Opgeslagen evenementen",
-        "eventsHint": "Bij Evenementen",
-        "opportunities": "Opgeslagen kansen",
-        "opportunitiesHint": "Bij Kansen"
+        "detail": "{count, plural, one {# opgeslagen item} other {# opgeslagen items}}"
+      },
+      "wallet": {
+        "title": "Wallet en betalingen",
+        "last": "Laatste betaling: {amount} op {date}"
+      }
+    },
+    "start": {
+      "title": "Iets beginnen",
+      "subtitle": "Verkoop wat je maakt, of breng je mensen samen.",
+      "sell": {
+        "title": "Verkopen op DiaspoPlug",
+        "subtitle": "Producten of diensten. Gratis beginnen."
+      },
+      "organise": {
+        "title": "Een gemeenschap of vereniging starten",
+        "subtitle": "Vraag aan om er een op te zetten en nodig leden uit."
       }
     },
     "rail": {
@@ -5374,17 +5391,24 @@
       "verified": "Geverifieerd",
       "memberSince": "Lid sinds {year}",
       "viewProfile": "Profiel bekijken",
-      "notifications": "Meldingen",
-      "messages": "Berichten",
-      "savedItems": "Opgeslagen items",
+      "network": "Mijn netwerk",
+      "connections": "{count, plural, one {# connectie} other {# connecties}}",
+      "findPeople": "Vind mensen om connectie mee te maken",
+      "verify": "Laat je verifiëren",
+      "verifyHint": "Optioneel. Voegt een vertrouwensbadge toe.",
+      "settings": "Instellingen",
+      "signOut": "Uitloggen",
       "helpTitle": "Hulp nodig?",
       "helpBody": "Neem contact op met het DiaspoPlug-team.",
       "links": {
-        "settings": "Privacy- en beveiligingsinstellingen",
         "privacy": "Privacybeleid",
         "terms": "Servicevoorwaarden",
         "about": "Over DiaspoPlug"
       }
+    },
+    "drawer": {
+      "explore": "Ontdekken",
+      "help": "Hulp"
     }
   },
   "discover": {
@@ -7184,7 +7208,10 @@
     "pastLoading": "Afgelopen evenementen laden…",
     "pastError": "Afgelopen evenementen konden niet worden geladen.",
     "pastRetry": "Opnieuw proberen",
-    "pastMore": "Meer tonen"
+    "pastMore": "Meer tonen",
+    "hostingTab": "Ik organiseer",
+    "hostingLoading": "Evenementen van je organisaties laden…",
+    "noHosting": "Je organisaties hebben geen geplande evenementen."
   },
   "peoplePage": {
     "metaTitle": "Mensen",
@@ -8488,5 +8515,69 @@
     "filterSkillsPlaceholder": "Filter deze lijst…",
     "noFilterMatches": "Geen enkele vaardigheid in deze lijst komt overeen met “{query}”.",
     "skillSectorInvalid": "Deze vaardigheid staat niet in de gekozen sector. Kies ze opnieuw uit de lijst."
+  },
+  "myOrders": {
+    "metaTitle": "Mijn bestellingen",
+    "title": "Mijn bestellingen",
+    "subtitle": "Wat je op de marktplaats hebt gekocht. Bevestig wanneer een bestelling aankomt, zodat de verkoper betaald wordt.",
+    "filtersLabel": "Bestellingen tonen",
+    "filters": {
+      "all": "Alle",
+      "toConfirm": "Te bevestigen",
+      "completed": "Afgerond",
+      "cancelled": "Geannuleerd"
+    },
+    "item": {
+      "fallback": "Artikel van de marktplaats",
+      "more": "{count, plural, one {+# ander artikel} other {+# andere artikelen}}",
+      "seller": "Van {name}",
+      "placed": "Besteld op {date}",
+      "quantity": "× {count}"
+    },
+    "total": "Totaal",
+    "hint": {
+      "CREATED": "Nog niet betaald. Onbetaalde bestellingen worden automatisch geannuleerd.",
+      "PAID": "Betaald. De verkoper maakt hem klaar.",
+      "IN_PROGRESS": "De verkoper is ermee bezig.",
+      "SHIPPED": "Onderweg. Bevestig wanneer hij aankomt.",
+      "DELIVERED": "Volgens de verkoper is hij bezorgd. Bevestig dat je hem hebt ontvangen, zodat de verkoper betaald wordt.",
+      "DISPUTED": "Ons team bekijkt deze bestelling.",
+      "COMPLETED": "Afgerond. De verkoper is betaald.",
+      "CANCELLED": "Geannuleerd.",
+      "REFUNDED": "Terugbetaald."
+    },
+    "actions": {
+      "received": "Ik heb hem ontvangen",
+      "cancel": "Bestelling annuleren"
+    },
+    "confirm": {
+      "title": "Heb je je bestelling ontvangen?",
+      "body": "Als je bevestigt, gaat je betaling naar de verkoper. Dit kan niet ongedaan worden gemaakt, dus bevestig pas als je hem hebt.",
+      "action": "Ja, ontvangen",
+      "cancel": "Nog niet"
+    },
+    "cancelOrder": {
+      "title": "Deze bestelling annuleren?",
+      "body": "Je hebt nog niet betaald, dus er wordt niets in rekening gebracht.",
+      "action": "Bestelling annuleren",
+      "keep": "Bestelling houden"
+    },
+    "toast": {
+      "confirmed": "Bestelling afgerond. Je betaling is naar de verkoper gegaan.",
+      "confirmFailed": "We konden deze bestelling niet bevestigen. Probeer het opnieuw.",
+      "cancelled": "Bestelling geannuleerd.",
+      "cancelFailed": "We konden deze bestelling niet annuleren. Probeer het opnieuw."
+    },
+    "empty": {
+      "title": "Nog geen bestellingen",
+      "body": "Wat je op de marktplaats koopt, verschijnt hier.",
+      "action": "Naar de marktplaats"
+    },
+    "emptyFilter": "Geen bestellingen in deze lijst.",
+    "error": "We konden je bestellingen niet laden.",
+    "retry": "Opnieuw proberen",
+    "loadMore": "Meer bestellingen tonen",
+    "help": "Probleem met een bestelling?",
+    "helpLink": "Contact"
   }
 }

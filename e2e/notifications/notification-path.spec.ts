@@ -59,12 +59,14 @@ test.describe('isKnownAppPath', () => {
         '/home', '/discover', '/more', '/fr/discover', '/de/more',
         // Deep links the More page uses.
         '/events?tab=saved', '/opportunities?tab=saved', '/marketplace?tab=services', '/profile?posts=saved',
+        // The buyer's orders page and the Events hosting tab (More page, 2026-12-09).
+        '/orders', '/events?tab=hosting',
         '/friends', '/friends?tab=requests', '/friends?tab=sent', '/de/friends?tab=friends',
     ];
     for (const p of valid) test(`accepts ${p}`, () => expect(isKnownAppPath(p)).toBe(true));
 
     const invalid = [
-        '', 'profile', '/orders', '/dashboard', '/connections', '/connections/requests', `/profile/${ID}`,
+        '', 'profile', '/dashboard', '/connections', '/connections/requests', `/profile/${ID}`,
         '/messages', `/messages/${ID}`, `/messages/group/${GID}`, `/groups/${ID}/chat`, `/orders/${ID}`,
         '/payment-methods', '/vendor/payouts', '/vendor/dashboard', '/settings/verification', '/settings/privacy',
         `/cases/${ID}`, `/service-requests/${ID}`, `/communities/${ID}`, `/associations/${ID}`,

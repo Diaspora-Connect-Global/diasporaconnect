@@ -5262,110 +5262,127 @@
   },
   "more": {
     "metaTitle": "Plus",
-    "back": "Retour",
-    "pageLabel": "Plus",
     "hero": {
       "title": "Tout ce dont vous avez besoin, au même endroit.",
-      "subtitle": "Gérez vos demandes, vos éléments enregistrés, vos paiements, vos relations et plus encore, depuis votre compte DiaspoPlug.",
+      "subtitle": "Chaque partie de DiaspoPlug, et tout ce que vous avez en cours.",
       "tagline": "Plus de possibilités. Toujours chez vous."
     },
-    "sections": {
-      "yourStuff": {
-        "title": "Vos contenus",
-        "subtitle": "Vos demandes, contenus enregistrés et billets."
-      },
-      "work": {
-        "title": "Travail et entreprise",
-        "subtitle": "Développez votre activité, trouvez des opportunités et gérez votre travail."
-      },
-      "money": {
-        "title": "Argent et paiements",
-        "subtitle": "Gérez vos transactions et vos activités financières."
-      },
-      "connect": {
-        "title": "Liens et communauté",
-        "subtitle": "Créez des liens et restez proche de votre communauté."
-      }
+    "explore": {
+      "title": "Explorer DiaspoPlug",
+      "subtitle": "Chacun ouvre sa propre page."
     },
-    "items": {
-      "requests": {
-        "title": "Mes demandes",
-        "subtitle": "Demandes d'adhésion et de mise en relation"
-      },
-      "saved": {
-        "title": "Enregistrés",
-        "subtitle": "Vos publications, événements et opportunités enregistrés"
-      },
-      "tickets": {
-        "title": "Mes billets",
-        "subtitle": "Les événements auxquels vous participez"
-      },
-      "businesses": {
-        "title": "Entreprises",
-        "subtitle": "Gérez le profil et les paramètres de votre entreprise"
-      },
-      "services": {
-        "title": "Services",
-        "subtitle": "Proposez ou trouvez des services de confiance"
-      },
-      "listings": {
-        "title": "Annonces",
-        "subtitle": "Vos annonces de produits"
-      },
-      "applications": {
-        "title": "Candidatures",
-        "subtitle": "Suivez vos candidatures aux offres et opportunités"
-      },
-      "payments": {
-        "title": "Paiements et transactions",
-        "subtitle": "Votre portefeuille, vos paiements et votre historique"
-      },
-      "circles": {
-        "title": "Cercles",
-        "subtitle": "Rejoignez et gérez vos cercles"
+    "featured": {
+      "opportunities": {
+        "title": "Opportunités",
+        "body": "Emplois, bourses, subventions, programmes et investissements.",
+        "note": "Vos candidatures et offres enregistrées sont aussi ici."
       },
       "events": {
         "title": "Événements",
-        "subtitle": "Découvrez et rejoignez les prochains événements"
-      },
-      "conversations": {
-        "title": "Conversations",
-        "subtitle": "Vos messages privés et discussions de groupe"
+        "body": "Rencontres, conférences et célébrations, sur place et en ligne.",
+        "note": "Vos billets et la création d’événement sont aussi ici."
       },
       "marketplace": {
         "title": "Marketplace",
-        "subtitle": "Achetez et vendez des produits et des services"
-      },
-      "opportunities": {
-        "title": "Opportunités",
-        "subtitle": "Les opportunités auxquelles vous avez postulé ou que vous avez enregistrées"
-      },
-      "createPost": {
-        "title": "Créer une publication",
-        "subtitle": "Partagez une actualité avec votre réseau"
+        "body": "Produits et services d’entreprises de la diaspora.",
+        "note": "Votre panier et le paiement sont aussi ici."
       }
     },
-    "sheets": {
-      "close": "Fermer",
+    "places": {
+      "communities": {
+        "title": "Communautés",
+        "subtitle": "Les communautés dont vous êtes membre ou que vous pouvez rejoindre"
+      },
+      "associations": {
+        "title": "Associations",
+        "subtitle": "Associations et organisations"
+      },
+      "circles": {
+        "title": "Cercles",
+        "subtitle": "De petits groupes qui font des choses ensemble"
+      },
+      "groups": {
+        "title": "Groupes",
+        "subtitle": "Des groupes autour d’intérêts communs"
+      },
+      "people": {
+        "title": "Personnes",
+        "subtitle": "Trouvez des personnes et entrez en relation"
+      }
+    },
+    "yourStuff": {
+      "title": "Vos affaires",
+      "subtitle": "Seulement ce que vous avez en cours."
+    },
+    "stuff": {
+      "applications": {
+        "title": "Mes candidatures",
+        "open": "{count, plural, one {# en attente de réponse} other {# en attente de réponse}}",
+        "none": "Aucune réponse en attente",
+        "accepted": "{count, plural, one {# acceptée} other {# acceptées}}"
+      },
+      "posted": {
+        "title": "Opportunités que j’ai publiées",
+        "open": "{count, plural, one {# offre ouverte} other {# offres ouvertes}}",
+        "applicants": "{count, plural, one {# candidat} other {# candidats}}"
+      },
+      "tickets": {
+        "title": "Mes billets",
+        "next": "Prochain : {title} · {date}"
+      },
+      "hosting": {
+        "title": "Événements que j’organise",
+        "next": "Prochain : {title} · {date}",
+        "upcoming": "{count} à venir"
+      },
+      "shop": {
+        "title": "Ma boutique",
+        "fallback": "Votre boutique",
+        "newOrders": "{count, plural, one {# nouvelle commande} other {# nouvelles commandes}}"
+      },
+      "orders": {
+        "title": "Mes commandes",
+        "open": "{count, plural, one {# commande en cours} other {# commandes en cours}}",
+        "toConfirm": "{count, plural, one {# à confirmer} other {# à confirmer}}"
+      },
       "requests": {
         "title": "Mes demandes",
-        "description": "Choisissez les demandes à afficher.",
-        "membership": "Demandes aux communautés",
-        "membershipHint": "Les communautés que vous avez demandé à rejoindre",
-        "associations": "Demandes aux associations",
-        "associationsHint": "Les associations que vous avez demandé à rejoindre",
-        "connections": "Demandes de mise en relation",
-        "connectionsHint": "Les personnes qui souhaitent entrer en contact avec vous"
+        "connections": "{count, plural, one {# demande de mise en relation} other {# demandes de mise en relation}}",
+        "services": "{count, plural, one {# demande de service} other {# demandes de service}}",
+        "joins": "{count, plural, one {# demande d’adhésion} other {# demandes d’adhésion}}",
+        "waiting": "{count, plural, one {# à traiter} other {# à traiter}}"
+      },
+      "invitations": {
+        "title": "Invitations de cercles",
+        "detail": "Les cercles qui vous ont invité",
+        "waiting": "{count, plural, one {# en attente} other {# en attente}}"
+      },
+      "orgApplication": {
+        "title": "Ma demande d’organisation",
+        "named": "{name}",
+        "unnamed": "Votre demande",
+        "changes": "Modifications demandées",
+        "review": "En cours d’examen"
       },
       "saved": {
         "title": "Enregistrés",
-        "description": "Choisissez ce que vous voulez ouvrir.",
-        "posts": "Publications enregistrées",
-        "postsHint": "Sur votre profil",
-        "events": "Événements enregistrés",
-        "eventsHint": "Dans Événements",
-        "opportunities": "Opportunités enregistrées",
-        "opportunitiesHint": "Dans Opportunités"
+        "detail": "{count, plural, one {# élément enregistré} other {# éléments enregistrés}}"
+      },
+      "wallet": {
+        "title": "Portefeuille et paiements",
+        "last": "Dernier paiement : {amount} le {date}"
+      }
+    },
+    "start": {
+      "title": "Lancer quelque chose",
+      "subtitle": "Vendez ce que vous créez, ou rassemblez votre communauté.",
+      "sell": {
+        "title": "Vendre sur DiaspoPlug",
+        "subtitle": "Produits ou services. Démarrage gratuit."
+      },
+      "organise": {
+        "title": "Créer une communauté ou une association",
+        "subtitle": "Faites une demande pour la créer et invitez des membres."
       }
     },
     "rail": {
@@ -5374,17 +5391,24 @@
       "verified": "Vérifié",
       "memberSince": "Membre depuis {year}",
       "viewProfile": "Voir le profil",
-      "notifications": "Notifications",
-      "messages": "Messages",
-      "savedItems": "Éléments enregistrés",
-      "helpTitle": "Besoin d'aide ?",
-      "helpBody": "Contactez l'équipe DiaspoPlug.",
+      "network": "Mon réseau",
+      "connections": "{count, plural, one {# relation} other {# relations}}",
+      "findPeople": "Trouvez des personnes avec qui entrer en relation",
+      "verify": "Faire vérifier mon compte",
+      "verifyHint": "Facultatif. Ajoute un badge de confiance.",
+      "settings": "Paramètres",
+      "signOut": "Se déconnecter",
+      "helpTitle": "Besoin d’aide ?",
+      "helpBody": "Contactez l’équipe DiaspoPlug.",
       "links": {
-        "settings": "Paramètres de confidentialité et de sécurité",
         "privacy": "Politique de confidentialité",
-        "terms": "Conditions d'utilisation",
+        "terms": "Conditions d’utilisation",
         "about": "À propos de DiaspoPlug"
       }
+    },
+    "drawer": {
+      "explore": "Explorer",
+      "help": "Aide"
     }
   },
   "discover": {
@@ -7184,7 +7208,10 @@
     "pastLoading": "Chargement des événements passés…",
     "pastError": "Impossible de charger les événements passés.",
     "pastRetry": "Réessayer",
-    "pastMore": "Afficher plus"
+    "pastMore": "Afficher plus",
+    "hostingTab": "J’organise",
+    "hostingLoading": "Chargement des événements de vos organisations…",
+    "noHosting": "Vos organisations n’ont aucun événement à venir."
   },
   "peoplePage": {
     "metaTitle": "Personnes",
@@ -8488,5 +8515,69 @@
     "filterSkillsPlaceholder": "Filtrer cette liste…",
     "noFilterMatches": "Aucune compétence de cette liste ne correspond à « {query} ».",
     "skillSectorInvalid": "Cette compétence ne figure pas dans le secteur choisi. Choisissez-la à nouveau dans la liste."
+  },
+  "myOrders": {
+    "metaTitle": "Mes commandes",
+    "title": "Mes commandes",
+    "subtitle": "Ce que vous avez acheté sur la marketplace. Confirmez la réception d’une commande pour que le vendeur soit payé.",
+    "filtersLabel": "Afficher les commandes",
+    "filters": {
+      "all": "Toutes",
+      "toConfirm": "À confirmer",
+      "completed": "Terminées",
+      "cancelled": "Annulées"
+    },
+    "item": {
+      "fallback": "Article de la marketplace",
+      "more": "{count, plural, one {+# autre article} other {+# autres articles}}",
+      "seller": "Vendu par {name}",
+      "placed": "Commandé le {date}",
+      "quantity": "× {count}"
+    },
+    "total": "Total",
+    "hint": {
+      "CREATED": "Pas encore payée. Les commandes impayées sont annulées automatiquement.",
+      "PAID": "Payée. Le vendeur la prépare.",
+      "IN_PROGRESS": "Le vendeur s’en occupe.",
+      "SHIPPED": "En route. Confirmez à la réception.",
+      "DELIVERED": "Le vendeur indique qu’elle a été livrée. Confirmez la réception pour qu’il soit payé.",
+      "DISPUTED": "Notre équipe examine cette commande.",
+      "COMPLETED": "Terminée. Le vendeur a été payé.",
+      "CANCELLED": "Annulée.",
+      "REFUNDED": "Remboursée."
+    },
+    "actions": {
+      "received": "Je l’ai reçue",
+      "cancel": "Annuler la commande"
+    },
+    "confirm": {
+      "title": "Avez-vous reçu votre commande ?",
+      "body": "En confirmant, votre paiement est versé au vendeur. C’est irréversible : ne confirmez qu’une fois la commande reçue.",
+      "action": "Oui, je l’ai reçue",
+      "cancel": "Pas encore"
+    },
+    "cancelOrder": {
+      "title": "Annuler cette commande ?",
+      "body": "Vous ne l’avez pas encore payée, rien ne vous sera donc facturé.",
+      "action": "Annuler la commande",
+      "keep": "Garder la commande"
+    },
+    "toast": {
+      "confirmed": "Commande terminée. Votre paiement a été versé au vendeur.",
+      "confirmFailed": "Impossible de confirmer cette commande. Veuillez réessayer.",
+      "cancelled": "Commande annulée.",
+      "cancelFailed": "Impossible d’annuler cette commande. Veuillez réessayer."
+    },
+    "empty": {
+      "title": "Aucune commande pour le moment",
+      "body": "Ce que vous achetez sur la marketplace apparaîtra ici.",
+      "action": "Parcourir la marketplace"
+    },
+    "emptyFilter": "Aucune commande dans cette liste.",
+    "error": "Impossible de charger vos commandes.",
+    "retry": "Réessayer",
+    "loadMore": "Afficher plus de commandes",
+    "help": "Un problème avec une commande ?",
+    "helpLink": "Nous contacter"
   }
 }

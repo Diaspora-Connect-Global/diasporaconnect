@@ -99,13 +99,17 @@ test('a page without rails (More) at 360px: the drawer lists the More entries', 
     await expect(button).toBeVisible({ timeout: 90_000 });
     await button.click();
     const drawer = page.getByTestId('rail-menu-drawer');
-    for (const heading of ['Your Stuff', 'Work & Business', 'Money & Payments', 'Connect & Community']) {
+    // The same destinations as the More page's "Explore DiaspoPlug" (design V4), then help.
+    for (const heading of ['Explore', 'Help']) {
         await expect(drawer.getByRole('heading', { name: heading })).toBeVisible();
     }
-    await expect(drawer.getByTestId('dm-saved')).toHaveAttribute('href', '/en/saved');
-    await expect(drawer.getByTestId('dm-payments')).toHaveAttribute('href', '/en/wallet');
-    await expect(drawer.getByTestId('dm-conversations')).toHaveAttribute('href', '/en/chat');
-    expect(await drawer.getByRole('list').count()).toBeGreaterThanOrEqual(5);
+    await expect(drawer.getByTestId('dm-opportunities')).toHaveAttribute('href', '/en/opportunities');
+    await expect(drawer.getByTestId('dm-marketplace')).toHaveAttribute('href', '/en/marketplace');
+    await expect(drawer.getByTestId('dm-communities')).toHaveAttribute('href', '/en/community');
+    await expect(drawer.getByTestId('dm-associations')).toHaveAttribute('href', '/en/association');
+    await expect(drawer.getByTestId('dm-people')).toHaveAttribute('href', '/en/people');
+    await expect(drawer.getByTestId('dm-contact')).toHaveAttribute('href', '/en/contact');
+    expect(await drawer.getByRole('list').count()).toBeGreaterThanOrEqual(2);
     expect(await drawer.innerText()).not.toMatch(UUID);
     const size = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     expect(size.sw).toBeLessThanOrEqual(size.iw);

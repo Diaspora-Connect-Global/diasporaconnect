@@ -3,84 +3,92 @@
  *
  * Only REAL destinations: each `href` is a page that exists today (the spec
  * e2e/more/more-links.spec.ts checks every one against `isKnownAppPath`).
- * Mockup tiles with no real source — bookings, projects, investments,
- * documents, receipts, recently used, the app promo, FAQs — are deliberately
- * absent (see docs/event-networking/README.md §9).
+ *
+ * The page has three parts (design V4, approved 2026-12-09):
+ * - "Explore DiaspoPlug": always shown. The three big sections with their own
+ *   pages (photo cards), then the people places (tiles).
+ * - "Your stuff": one row per thing the viewer really has going on. Each row is
+ *   shown only when its live data says there is something (see useYourStuff).
+ * - "Start something": shown until the viewer has done it.
  *
  * Kept free of React/icon imports so the spec can import it under Node; the
- * page maps each `key` to its icon.
+ * page maps each `key` to its icon (moreIcons.ts).
  */
 
 export type MoreTone = 'brand' | 'info' | 'success' | 'warning' | 'danger';
 
-export type MoreSheetKey = 'requests' | 'saved';
+export type ExploreFeaturedKey = 'opportunities' | 'events' | 'marketplace';
+export type ExplorePlaceKey = 'communities' | 'associations' | 'circles' | 'groups' | 'people';
 
-export type MoreItem =
-  | { key: string; tone: MoreTone; href: string; sheet?: never }
-  | { key: string; tone: MoreTone; sheet: MoreSheetKey; href?: never };
-
-export type MoreSection = { key: 'yourStuff' | 'work' | 'money' | 'connect'; items: readonly MoreItem[] };
-
-export const MORE_SECTIONS: readonly MoreSection[] = [
-  {
-    key: 'yourStuff',
-    items: [
-      { key: 'requests', tone: 'info', href: '/requests' },
-      { key: 'saved', tone: 'danger', href: '/saved' },
-      // "Tickets & orders" in the mockup: only tickets have a page (the Events
-      // Attending tab, its default); buyer orders have none, so they are not claimed.
-      { key: 'tickets', tone: 'brand', href: '/events' },
-    ],
-  },
-  {
-    key: 'work',
-    items: [
-      // /vendors sends someone who is not a vendor yet to /becomeavendor.
-      { key: 'businesses', tone: 'info', href: '/vendors' },
-      { key: 'services', tone: 'warning', href: '/marketplace?tab=services' },
-      { key: 'listings', tone: 'brand', href: '/vendors/products' },
-      { key: 'applications', tone: 'brand', href: '/opportunities' },
-    ],
-  },
-  {
-    key: 'money',
-    items: [{ key: 'payments', tone: 'info', href: '/wallet' }],
-  },
-  {
-    key: 'connect',
-    items: [
-      { key: 'circles', tone: 'success', href: '/circles' },
-      { key: 'events', tone: 'brand', href: '/events' },
-      // Direct messages AND group chats (the old sidebar's group list) live here.
-      { key: 'conversations', tone: 'brand', href: '/chat' },
-      { key: 'marketplace', tone: 'warning', href: '/marketplace' },
-      { key: 'opportunities', tone: 'info', href: '/opportunities' },
-      { key: 'createPost', tone: 'success', href: '/create-post' },
-    ],
-  },
+/** The three sections with their own page, shown as photo cards. */
+export const EXPLORE_FEATURED: readonly { key: ExploreFeaturedKey; href: string; photo: 'job' | 'event' | 'product' }[] = [
+  { key: 'opportunities', href: '/opportunities', photo: 'job' },
+  { key: 'events', href: '/events', photo: 'event' },
+  { key: 'marketplace', href: '/marketplace', photo: 'product' },
 ];
 
-/** The two link lists opened as sheets from "My Requests" and "Saved". */
-export const MORE_SHEETS: Readonly<Record<MoreSheetKey, readonly { key: string; href: string }[]>> = {
-  requests: [
-    // Pending community requests sit in the Community page's "Your communities" column.
-    { key: 'membership', href: '/community' },
-    // Pending association requests have their own section on the associations page.
-    { key: 'associations', href: '/association' },
-    // The "Requests received" tab of the connections list (a modal on the profile page).
-    { key: 'connections', href: '/friends?tab=requests' },
-  ],
-  saved: [
-    { key: 'posts', href: '/profile?posts=saved' },
-    { key: 'events', href: '/events?tab=saved' },
-    { key: 'opportunities', href: '/opportunities?tab=saved' },
-  ],
+/** The people places, in the order the owner asked for (Associations right after Communities). */
+export const EXPLORE_PLACES: readonly { key: ExplorePlaceKey; href: string }[] = [
+  { key: 'communities', href: '/community' },
+  { key: 'associations', href: '/association' },
+  { key: 'circles', href: '/circles' },
+  { key: 'groups', href: '/groups' },
+  { key: 'people', href: '/people' },
+];
+
+export type StuffKey =
+  | 'applications'
+  | 'posted'
+  | 'tickets'
+  | 'hosting'
+  | 'shop'
+  | 'orders'
+  | 'requests'
+  | 'invitations'
+  | 'orgApplication'
+  | 'saved'
+  | 'wallet';
+
+/** Where each "Your stuff" row goes, in the order the rows are shown. */
+export const STUFF_LINKS: Readonly<Record<StuffKey, string>> = {
+  applications: '/opportunities',
+  posted: '/opportunities/mine',
+  tickets: '/events',
+  hosting: '/events?tab=hosting',
+  shop: '/vendors',
+  orders: '/orders',
+  requests: '/requests',
+  invitations: '/circles/invitations',
+  orgApplication: '/apply/status',
+  saved: '/saved',
+  wallet: '/wallet',
 };
 
-/** Plain links in the right rail (support and legal). */
-export const MORE_RAIL_LINKS: readonly { key: 'contact' | 'privacy' | 'settings' | 'terms' | 'about'; href: string }[] = [
+export const STUFF_ORDER: readonly StuffKey[] = [
+  'applications',
+  'posted',
+  'tickets',
+  'hosting',
+  'shop',
+  'orders',
+  'requests',
+  'invitations',
+  'orgApplication',
+  'saved',
+  'wallet',
+];
+
+export type StartKey = 'sell' | 'organise';
+
+/** "Start something" tiles; each disappears once the viewer has done it. */
+export const START_LINKS: readonly { key: StartKey; href: string }[] = [
+  { key: 'sell', href: '/becomeavendor' },
+  { key: 'organise', href: '/apply' },
+];
+
+/** Plain links in the help card (support and legal). */
+export const MORE_RAIL_LINKS: readonly { key: 'contact' | 'privacy' | 'terms' | 'about'; href: string }[] = [
   { key: 'contact', href: '/contact' },
-  { key: 'settings', href: '/settings' },
   { key: 'privacy', href: '/privacy' },
   { key: 'terms', href: '/terms' },
   { key: 'about', href: '/about' },
@@ -89,6 +97,7 @@ export const MORE_RAIL_LINKS: readonly { key: 'contact' | 'privacy' | 'settings'
 /** Account links in the rail's profile card. */
 export const MORE_ACCOUNT_LINKS = {
   profile: '/profile',
-  notifications: '/notification',
-  messages: '/chat',
+  network: '/friends',
+  verify: '/verifykyc',
+  settings: '/settings',
 } as const;

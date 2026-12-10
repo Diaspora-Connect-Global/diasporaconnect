@@ -1,43 +1,32 @@
 'use client';
 
+import { useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { ArrowRight, BadgeCheck, Bell, Bookmark, ChevronRight, FileText, Headset, Info, MessageCircleMore, Settings, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, ChevronRight, FileText, Headset, Info, LogOut, Settings, ShieldCheck, UsersRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@apollo/client/react';
 import { Link } from '@/i18n/navigation';
 import LocaleSwitcher from '@/components/LocalSwitcher';
+import { LogoutConfirmModal } from '@/components/auth/LogoutConfirmModal';
 import { useImageFallback } from '@/components/ui/ImageWithFallback';
-import { useUnreadCounts } from '@/components/custom/UnreadCountsContext';
 import { GET_MY_PROFILE, type GetProfileResponse } from '@/services/gql/profile';
 import { GET_MY_KYC_STATUS } from '@/services/gql/kyc';
 import type { GetMyKycStatusResponse } from '@/services/gql/types/kyc';
 import { isVerifiedKycStatus } from '@/hooks/useKYCVerification';
-import { formatBadgeCount } from '@/lib/chatUnread';
+import { useLocalSignOut } from '@/hooks/useLocalSignOut';
 import { displayName } from '@/lib/displayName';
 import { toCdnUrl } from '@/lib/cdn';
+import { ICON_CHIP_CLASS } from './MoreLinkCard';
 import { MORE_ACCOUNT_LINKS, MORE_RAIL_LINKS } from './moreLinks';
 
 const ROW_CLASS =
-  'flex w-full items-center gap-3 rounded-lg px-1 py-2.5 text-left text-sm text-text-primary transition-colors hover:text-text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand';
+  'group flex w-full items-center gap-3 rounded-lg px-1 py-2.5 text-left text-sm text-text-primary transition-colors hover:text-text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand';
 
-const LEGAL_ICONS: Record<(typeof MORE_RAIL_LINKS)[number]['key'], LucideIcon> = {
-  contact: Headset,
-  settings: Settings,
+const HELP_ICONS: Record<Exclude<(typeof MORE_RAIL_LINKS)[number]['key'], 'contact'>, LucideIcon> = {
   privacy: ShieldCheck,
   terms: FileText,
   about: Info,
 };
-
-function CountBadge({ count, label }: { count: number; label: string }) {
-  const text = formatBadgeCount(count);
-  if (!text) return <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />;
-  return (
-    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-text-danger px-1.5 text-[11px] font-semibold text-white">
-      <span aria-hidden>{text}</span>
-      <span className="sr-only">{label}</span>
-    </span>
-  );
-}
 
 /** Year the account was created, or null when the server sent nothing usable. */
 function memberSinceYear(createdAt: string | null | undefined): number | null {
@@ -46,22 +35,37 @@ function memberSinceYear(createdAt: string | null | undefined): number | null {
   return Number.isFinite(year) && year > 2000 ? year : null;
 }
 
+function RailRow({ href, icon: Icon, label, detail, testId }: { href: string; icon: LucideIcon; label: string; detail?: string; testId: string }) {
+  return (
+    <Link href={href} prefetch={false} className={ROW_CLASS} data-testid={testId}>
+      <span className={`grid size-9 shrink-0 place-items-center rounded-full ${ICON_CHIP_CLASS}`}>
+        <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium">{label}</span>
+        {detail && <span className="block text-sm leading-snug text-muted-foreground">{detail}</span>}
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-text-brand" aria-hidden />
+    </Link>
+  );
+}
+
 /**
- * Right rail of the More page: who you are (name, real verification state,
- * member since), your inboxes with the same unread counts as the header, and
- * support + legal links. Every value is real; nothing is shown when the server
- * has nothing to say.
+ * Right rail of the More page (phones: below the content). Who you are, with the
+ * real verification tick, your network, verification (only while you are not
+ * verified), settings and sign out; then help and legal. Every value is real.
  */
 export function MoreRail() {
   const t = useTranslations('more.rail');
   const tLegal = useTranslations('legal');
   const tHeader = useTranslations('home.header');
-  const counts = useUnreadCounts();
+  const signOut = useLocalSignOut();
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
 
   // Already in the cache: the shell's boot gate loaded it before this page mounted.
   const { data: profileData } = useQuery<GetProfileResponse>(GET_MY_PROFILE, { fetchPolicy: 'cache-first' });
-  // Only decides whether a badge shows: a failure means "no badge", never a toast.
-  const { data: kycData } = useQuery<GetMyKycStatusResponse>(GET_MY_KYC_STATUS, {
+  // Only decides whether the tick shows: a failure means "no tick", never a toast.
+  const { data: kycData, loading: kycLoading } = useQuery<GetMyKycStatusResponse>(GET_MY_KYC_STATUS, {
     fetchPolicy: 'cache-first',
     context: { silentErrors: true },
   });
@@ -72,6 +76,7 @@ export function MoreRail() {
   // the profile's own verification flag. Never shown on a guess.
   const verified = isVerifiedKycStatus(kycData?.getMyKYCStatus?.status) || profile?.verificationStatus === 'verified';
   const since = memberSinceYear(profile?.createdAt);
+  const connections = Math.max(0, profile?.connectionCount ?? 0);
   const { src: avatarSrc, onError: onAvatarError } = useImageFallback(
     profile?.avatarUrl ? toCdnUrl(profile.avatarUrl) : undefined,
     '/PROFILE.png',
@@ -88,14 +93,19 @@ export function MoreRail() {
             onError={onAvatarError}
             className="size-16 shrink-0 rounded-full object-cover ring-2 ring-surface-info"
           />
-          <div className="min-w-0">
-            <p className="truncate text-base font-semibold text-text-primary">{name}</p>
-            {verified && (
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-surface-success px-2 py-0.5 text-xs font-medium text-text-success">
-                <BadgeCheck className="size-3.5" aria-hidden />
-                {t('verified')}
-              </span>
-            )}
+          <div className="min-w-0 flex-1">
+            {/* Long names wrap (even a single very long word); the tick stays glued to the last
+                word with a word joiner, so it never sits alone on a line. */}
+            <p className="text-base font-semibold leading-snug text-text-primary [overflow-wrap:anywhere]" data-testid="more-rail-name">
+              {name}
+              {verified && (
+                <>
+                  {'⁠'}
+                  <BadgeCheck className="ml-1 inline-block size-[18px] align-[-3px] text-text-brand" aria-hidden data-testid="more-rail-verified" />
+                  <span className="sr-only"> {t('verified')}</span>
+                </>
+              )}
+            </p>
             {since !== null && <p className="mt-1 text-xs text-muted-foreground">{t('memberSince', { year: since })}</p>}
           </div>
         </div>
@@ -111,39 +121,45 @@ export function MoreRail() {
 
         <ul className="mt-2 divide-y divide-border-subtle">
           <li>
-            <Link href={MORE_ACCOUNT_LINKS.notifications} prefetch={false} className={ROW_CLASS}>
-              <Bell className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-              <span className="flex-1">{t('notifications')}</span>
-              <CountBadge count={counts.notifications} label={tHeader('unreadNotificationsLabel', { count: counts.notifications })} />
-            </Link>
+            <RailRow
+              href={MORE_ACCOUNT_LINKS.network}
+              icon={UsersRound}
+              label={t('network')}
+              detail={connections > 0 ? t('connections', { count: connections }) : t('findPeople')}
+              testId="more-rail-network"
+            />
+          </li>
+          {/* Verification is optional and only offered while the viewer is not verified
+              (and only once we know: no offer while the status is still loading). */}
+          {!verified && !kycLoading && (
+            <li>
+              <RailRow href={MORE_ACCOUNT_LINKS.verify} icon={BadgeCheck} label={t('verify')} detail={t('verifyHint')} testId="more-rail-verify" />
+            </li>
+          )}
+          <li>
+            <RailRow href={MORE_ACCOUNT_LINKS.settings} icon={Settings} label={t('settings')} testId="more-rail-settings" />
           </li>
           <li>
-            <Link href={MORE_ACCOUNT_LINKS.messages} prefetch={false} className={ROW_CLASS}>
-              <MessageCircleMore className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-              <span className="flex-1">{t('messages')}</span>
-              <CountBadge count={counts.messages} label={tHeader('unreadMessagesLabel', { count: counts.messages })} />
-            </Link>
-          </li>
-          <li>
-            <Link href="/saved" prefetch={false} className={ROW_CLASS}>
-              <Bookmark className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-              <span className="flex-1">{t('savedItems')}</span>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-            </Link>
+            <button type="button" onClick={() => setConfirmSignOut(true)} className={ROW_CLASS} data-testid="more-rail-sign-out">
+              <span className={`grid size-9 shrink-0 place-items-center rounded-full ${ICON_CHIP_CLASS}`}>
+                <LogOut className="size-[18px]" strokeWidth={1.75} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1 font-medium">{t('signOut')}</span>
+            </button>
           </li>
         </ul>
       </section>
 
       <section aria-labelledby="more-help-heading" className="rounded-2xl border border-border-subtle bg-surface-default p-4">
         <div className="flex items-start gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-info text-text-brand">
+          <span className={`grid size-11 shrink-0 place-items-center rounded-full ${ICON_CHIP_CLASS}`}>
             <Headset className="size-5" strokeWidth={1.75} aria-hidden />
           </span>
           <div className="min-w-0">
             <h2 id="more-help-heading" className="text-sm font-semibold text-text-primary">
               {t('helpTitle')}
             </h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t('helpBody')}</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{t('helpBody')}</p>
           </div>
         </div>
         <Link
@@ -156,8 +172,8 @@ export function MoreRail() {
         </Link>
 
         <ul className="mt-3 divide-y divide-border-subtle">
-          {MORE_RAIL_LINKS.filter((l) => l.key !== 'contact').map((link) => {
-            const Icon = LEGAL_ICONS[link.key];
+          {MORE_RAIL_LINKS.filter((l): l is (typeof MORE_RAIL_LINKS)[number] & { key: keyof typeof HELP_ICONS } => l.key !== 'contact').map((link) => {
+            const Icon = HELP_ICONS[link.key];
             return (
               <li key={link.key}>
                 <Link href={link.href} prefetch={false} className={ROW_CLASS}>
@@ -175,6 +191,8 @@ export function MoreRail() {
           <span>{tHeader('copyright', { year: new Date().getFullYear() })}</span>
         </div>
       </section>
+
+      <LogoutConfirmModal open={confirmSignOut} onCancel={() => setConfirmSignOut(false)} onConfirm={signOut} />
     </aside>
   );
 }

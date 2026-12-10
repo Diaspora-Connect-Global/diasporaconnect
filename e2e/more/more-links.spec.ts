@@ -1,43 +1,51 @@
 /**
- * The More page and Discover v1 offer only REAL destinations.
+ * The More page (design V4, 2026-12-09) and Discover v1 offer only REAL destinations,
+ * and "Your stuff" shows only what the viewer really has going on.
  *
- * Part 1 (no browser): every href in the More/Discover data is a page that
- * exists (`isKnownAppPath`, itself pinned to the route tree by
- * e2e/notifications/notification-path.spec.ts), and the mockup tiles with no
- * real source are absent.
- * Part 2 drives the real `/en/more` and `/en/discover` routes with a seeded
- * session and an in-memory GraphQL double: every rendered link passes the same
- * check, the sheets open and close from the keyboard, the rail shows only real
- * account facts, and the phone layout never scrolls sideways.
+ * Part 1 (no browser): every href in the More data is a page that exists
+ * (`isKnownAppPath`, itself pinned to the route tree by
+ * e2e/notifications/notification-path.spec.ts), in the order the owner asked for.
+ * Part 2 drives the real `/en/more` route with a seeded session and an in-memory
+ * GraphQL double: an empty account sees no "Your stuff" at all; an account with
+ * things going on sees exactly those rows; the rail shows the real verification
+ * tick, wraps long names, and offers verification only when it is missing; the
+ * phone layout never scrolls sideways.
  */
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { openBrowser } from '../support/browser';
-import { fakeGraphql, seedSession, SHELL_OVERRIDES, wireNetwork } from '../support/fakeSession';
-import { MORE_ACCOUNT_LINKS, MORE_RAIL_LINKS, MORE_SECTIONS, MORE_SHEETS } from '../../src/components/more/moreLinks';
+import { fakeGraphql, ME, ME_PROFILE, seedSession, SHELL_OVERRIDES, wireNetwork } from '../support/fakeSession';
+import {
+    EXPLORE_FEATURED,
+    EXPLORE_PLACES,
+    MORE_ACCOUNT_LINKS,
+    MORE_RAIL_LINKS,
+    START_LINKS,
+    STUFF_LINKS,
+    STUFF_ORDER,
+} from '../../src/components/more/moreLinks';
 import { isKnownAppPath } from '../../src/lib/appRoutes';
 
-test.describe('More / Discover data', () => {
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+test.describe('More data', () => {
     const hrefs = new Set([
-        ...MORE_SECTIONS.flatMap((s) => s.items.flatMap((i) => (i.href ? [i.href] : []))),
-        ...Object.values(MORE_SHEETS).flatMap((links) => links.map((l) => l.href)),
+        ...EXPLORE_FEATURED.map((i) => i.href),
+        ...EXPLORE_PLACES.map((i) => i.href),
+        ...Object.values(STUFF_LINKS),
+        ...START_LINKS.map((i) => i.href),
         ...MORE_RAIL_LINKS.map((l) => l.href),
         ...Object.values(MORE_ACCOUNT_LINKS),
     ]);
     for (const href of hrefs) test(`${href} is a real page`, () => expect(isKnownAppPath(href)).toBe(true));
 
-    test('mockup tiles with no real source are not offered', () => {
-        const keys = MORE_SECTIONS.flatMap((s) => s.items.map((i) => i.key));
-        for (const absent of ['bookings', 'projects', 'investments', 'documents', 'receipts', 'recentlyUsed', 'faqs', 'help']) {
-            expect(keys).not.toContain(absent);
-        }
-        expect(MORE_RAIL_LINKS.map((l) => l.href)).not.toContain('/help');
+    test('Explore lists the three sections, then Communities, Associations, Circles, Groups, People', () => {
+        expect(EXPLORE_FEATURED.map((i) => i.key)).toEqual(['opportunities', 'events', 'marketplace']);
+        expect(EXPLORE_PLACES.map((i) => i.key)).toEqual(['communities', 'associations', 'circles', 'groups', 'people']);
     });
 
-    test('every sheet tile has a sheet, every other tile a destination', () => {
-        for (const item of MORE_SECTIONS.flatMap((s) => s.items)) {
-            if (item.sheet) expect(MORE_SHEETS[item.sheet].length).toBeGreaterThan(0);
-            else expect(item.href).toMatch(/^\//);
-        }
+    test('every "Your stuff" row has a destination and a place in the order, once', () => {
+        expect(new Set(STUFF_ORDER).size).toBe(STUFF_ORDER.length);
+        expect([...STUFF_ORDER].sort()).toEqual(Object.keys(STUFF_LINKS).sort());
     });
 });
 
@@ -49,10 +57,10 @@ test.afterAll(async () => {
     await browser?.close();
 });
 
-async function open(path: string, viewport = { width: 1280, height: 800 }): Promise<Page> {
+async function open(path: string, overrides: Record<string, unknown> = {}, viewport = { width: 1280, height: 800 }): Promise<Page> {
     const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport });
     await seedSession(context);
-    await wireNetwork(context, fakeGraphql({ ...SHELL_OVERRIDES }));
+    await wireNetwork(context, fakeGraphql({ ...SHELL_OVERRIDES, ...overrides }));
     const page = await context.newPage();
     await page.goto(path, { waitUntil: 'load' });
     return page;
@@ -72,56 +80,199 @@ async function linkPaths(page: Page, scope: string): Promise<string[]> {
     );
 }
 
+const VENDOR_ID = '00000000-0000-4000-8000-0000000000b1';
+const PRODUCT_ID = '00000000-0000-4000-8000-0000000000c1';
+
+const order = (id: string, status: string) => ({
+    __typename: 'MarketplaceOrderType',
+    id,
+    buyer_id: ME,
+    vendor_id: VENDOR_ID,
+    status,
+    items: [{ __typename: 'OrderItemType', product_id: PRODUCT_ID, quantity: 1, price: 2500, currency: 'GHS' }],
+    total_amount: 2500,
+    currency: 'GHS',
+    shipping_address: null,
+    notes: null,
+    created_at: '2026-12-01T10:00:00.000Z',
+    updated_at: '2026-12-05T10:00:00.000Z',
+});
+
+const MY_VENDOR = {
+    __typename: 'VendorDTO',
+    id: VENDOR_ID,
+    userId: ME,
+    displayName: 'Ama’s Kente House',
+    description: null,
+    type: 'INDIVIDUAL',
+    status: 'VERIFIED',
+    logoUrl: null,
+    rating: 0,
+    completedOrders: 0,
+    capabilities: [],
+    payoutAccounts: [],
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    ownerTrustScore: null,
+    ownerTrustTier: null,
+};
+
+const ORG_APPLICATION = {
+    __typename: 'OrgApplicationView',
+    reference: 'APP-2026-0001',
+    kind: 'COMMUNITY',
+    status: 'UNDER_REVIEW',
+    name: 'Ghana Union Hamburg',
+    country: 'DE',
+    city: 'Hamburg',
+    description: null,
+    publicLink: null,
+    contactName: 'Ama Mensah',
+    contactRole: null,
+    contactPhone: null,
+    contactEmail: null,
+    requestVerifiedBadge: false,
+    submittedAt: '2026-12-02T10:00:00.000Z',
+    decidedAt: null,
+    decisionNote: null,
+    documents: [],
+    createdEntity: null,
+    verifiedBadgeGranted: false,
+    canEdit: false,
+    canWithdraw: true,
+};
+
+/** An account with an order to confirm, a shop with new orders and an organisation application under review. */
+const BUSY_OVERRIDES = {
+    MyOrders: {
+        myOrders: { __typename: 'OrderListResponse', success: true, orders: [order('00000000-0000-4000-8000-0000000000d1', 'DELIVERED')], total: 1, page: 1, limit: 20 },
+    },
+    MoreOrdersToConfirm: { myOrders: { __typename: 'OrderListResponse', total: 1 } },
+    GetMyVendor: { getMyVendor: MY_VENDOR },
+    MoreShopNewOrders: { listVendorOrders: { __typename: 'VendorOrderList', totalCount: 2 } },
+    MyOrgApplications: { myOrgApplications: [ORG_APPLICATION] },
+};
+
 test.describe('More page', () => {
-    test('every card and rail link goes to a real page; omitted tiles are absent', async () => {
+    test('an account with nothing going on: Explore and Start something, no "Your stuff"', async () => {
         const page = await open('/en/more');
         await expect(page.getByRole('heading', { level: 1, name: 'Everything you need, all in one place.' })).toBeVisible({ timeout: 90_000 });
+        await expect(page.getByRole('heading', { level: 2, name: 'Explore DiaspoPlug' })).toBeVisible();
+
+        for (const key of ['opportunities', 'events', 'marketplace']) await expect(page.getByTestId(`more-featured-${key}`)).toBeVisible();
+        for (const key of ['communities', 'associations', 'circles', 'groups', 'people']) await expect(page.getByTestId(`more-place-${key}`)).toBeVisible();
+        await expect(page.getByTestId('more-place-associations')).toHaveAttribute('href', '/en/association');
+
+        // Nothing to show means no section at all, not an empty one.
+        await expect(page.getByTestId('more-start-sell')).toBeVisible();
+        await expect(page.getByTestId('more-section-your-stuff')).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'Your stuff' })).toHaveCount(0);
+        await expect(page.getByTestId('more-start-organise')).toBeVisible();
 
         const paths = await linkPaths(page, '[data-testid^="more-section-"], [data-testid="more-rail"]');
         expect(paths.length).toBeGreaterThan(10);
         for (const p of paths) expect(isKnownAppPath(p), p).toBe(true);
-
-        for (const title of ['Your Stuff', 'Work & Business', 'Money & Payments', 'Connect & Community']) {
-            await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
-        }
-        for (const absent of ['My Bookings', 'My Projects', 'My Investments', 'Documents', 'Receipts', 'Recently used', 'FAQs', 'Help & Support']) {
-            await expect(page.getByText(absent, { exact: true })).toHaveCount(0);
-        }
+        expect(await page.getByTestId('more-page').innerText()).not.toMatch(UUID);
         await page.context().close();
     });
 
-    test('the rail shows real account facts and the header counts', async () => {
+    test('an account with things going on sees exactly those rows; Start something goes once done', async () => {
+        const page = await open('/en/more', BUSY_OVERRIDES);
+        const stuff = page.getByTestId('more-section-your-stuff');
+        await expect(stuff).toBeVisible({ timeout: 90_000 });
+
+        await expect(stuff.getByTestId('more-stuff-orders')).toHaveAttribute('href', '/en/orders');
+        await expect(stuff.getByTestId('more-stuff-orders')).toContainText('1 to confirm');
+        await expect(stuff.getByTestId('more-stuff-shop')).toContainText('Ama’s Kente House');
+        await expect(stuff.getByTestId('more-stuff-shop')).toContainText('2 new orders');
+        await expect(stuff.getByTestId('more-stuff-orgApplication')).toContainText('Ghana Union Hamburg');
+        await expect(stuff.getByTestId('more-stuff-orgApplication')).toContainText('Being reviewed');
+        // Rows with no data behind them stay out.
+        for (const absent of ['applications', 'posted', 'tickets', 'hosting', 'requests', 'invitations', 'saved', 'wallet']) {
+            await expect(stuff.getByTestId(`more-stuff-${absent}`)).toHaveCount(0);
+        }
+        // Already sells and already applied: nothing left to start.
+        await expect(page.getByTestId('more-section-start')).toHaveCount(0);
+        expect(await stuff.innerText()).not.toMatch(UUID);
+        await page.context().close();
+    });
+
+    test('the rail: name with the verification tick, network, settings and a confirmed sign-out', async () => {
         const page = await open('/en/more');
         const rail = page.getByTestId('more-rail');
-        await expect(rail.getByText('Ama Mensah')).toBeVisible({ timeout: 90_000 });
-        await expect(rail.getByText('Verified')).toBeVisible();
+        await expect(rail.getByTestId('more-rail-name')).toHaveText(/Ama Mensah/, { timeout: 90_000 });
+        await expect(rail.getByTestId('more-rail-verified')).toBeVisible();
+        // A tick, not a pill: the only "Verified" text is the screen-reader label beside the tick.
+        for (const word of await rail.getByText('Verified', { exact: true }).all()) await expect(word).toHaveClass(/(^|\s)sr-only(\s|$)/);
+        await expect(rail.getByTestId('more-rail-name')).toContainText('Verified');
         await expect(rail.getByText('Member since 2024')).toBeVisible();
-        await expect(rail.getByRole('link', { name: /Notifications/ })).toContainText('5');
-        await expect(rail.getByRole('link', { name: /Messages/ })).toContainText('3');
-        // No id ever reaches the screen.
-        expect(await rail.innerText()).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}/i);
+        await expect(rail.getByTestId('more-rail-network')).toContainText('Find people to connect with');
+        await expect(rail.getByTestId('more-rail-network')).toHaveAttribute('href', '/en/friends');
+        await expect(rail.getByTestId('more-rail-verify')).toHaveCount(0); // already verified
+        await expect(rail.getByTestId('more-rail-settings')).toHaveAttribute('href', '/en/settings');
+
+        await rail.getByTestId('more-rail-sign-out').click();
+        const dialog = page.getByRole('dialog', { name: 'Sign out?' });
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole('button', { name: 'Cancel' }).click();
+        await expect(dialog).toHaveCount(0);
+        await expect(page).toHaveURL(/\/en\/more/);
+        expect(await rail.innerText()).not.toMatch(UUID);
         await page.context().close();
     });
 
-    test('"My Requests" and "Saved" go to their own pages (since the /requests and /saved pages, 2026-10-13), from the keyboard too', async () => {
-        const page = await open('/en/more');
-        const requests = page.getByRole('link', { name: /My Requests/ }).first();
-        await expect(requests).toBeVisible({ timeout: 90_000 });
-        expect(new URL((await requests.getAttribute('href'))!, 'http://x').pathname).toBe('/en/requests');
-        expect(new URL((await page.getByRole('link', { name: /^Saved/ }).first().getAttribute('href'))!, 'http://x').pathname).toBe('/en/saved');
-        expect(new URL((await page.getByTestId('more-rail').getByRole('link', { name: 'Saved items' }).getAttribute('href'))!, 'http://x').pathname).toBe('/en/saved');
-        // Reachable from the keyboard: Enter on the focused card opens the page.
-        await requests.focus();
-        await page.keyboard.press('Enter');
-        await expect(page).toHaveURL(/\/en\/requests/, { timeout: 300_000 });
+    test('not verified yet: no tick, and the optional "Get verified" row', async () => {
+        const page = await open('/en/more', {
+            GetMyProfile: { getProfile: { __typename: 'ProfileResponse', success: true, message: 'ok', profile: { ...ME_PROFILE, verificationStatus: 'unverified', connectionCount: 12 } } },
+        });
+        const rail = page.getByTestId('more-rail');
+        await expect(rail.getByTestId('more-rail-verify')).toBeVisible({ timeout: 90_000 });
+        await expect(rail.getByTestId('more-rail-verify')).toHaveAttribute('href', '/en/verifykyc');
+        await expect(rail.getByTestId('more-rail-verify')).toContainText('Optional. Adds a trust badge.');
+        await expect(rail.getByTestId('more-rail-verified')).toHaveCount(0);
+        await expect(rail.getByTestId('more-rail-network')).toContainText('12 connections');
         await page.context().close();
     });
 
-    test('phone: no sideways scroll', async () => {
-        const page = await open('/en/more', { width: 360, height: 740 });
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 90_000 });
+    test('phone: a very long verified name wraps with the tick, nothing scrolls sideways, body text ≥ 14px', async () => {
+        const page = await open(
+            '/en/more',
+            {
+                ...BUSY_OVERRIDES,
+                GetMyProfile: {
+                    getProfile: {
+                        __typename: 'ProfileResponse',
+                        success: true,
+                        message: 'ok',
+                        profile: { ...ME_PROFILE, firstName: 'Oluwaseyifunmilayo Chiamaka', lastName: 'Featherstonehaugh-Wolfeschlegelsteinhausen' },
+                    },
+                },
+            },
+            { width: 360, height: 740 },
+        );
+        const name = page.getByTestId('more-rail-name');
+        await expect(name).toContainText('Wolfeschlegelsteinhausen', { timeout: 90_000 });
+        await name.scrollIntoViewIfNeeded();
+        const tick = page.getByTestId('more-rail-verified');
+        await expect(tick).toBeVisible();
+        const nameBox = (await name.boundingBox())!;
+        const tickBox = (await tick.boundingBox())!;
+        // The tick sits inside the name block, on its last line.
+        expect(tickBox.x + tickBox.width).toBeLessThanOrEqual(nameBox.x + nameBox.width + 1);
+        expect(tickBox.y + tickBox.height).toBeGreaterThan(nameBox.y + nameBox.height - 30);
+
         const size = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
         expect(size.sw).toBeLessThanOrEqual(size.iw);
+
+        const smallest = await page.evaluate(() => {
+            const sel = '[data-testid^="more-place-"] span, [data-testid^="more-stuff-"] span, [data-testid^="more-featured-"] span';
+            return Math.min(
+                ...[...document.querySelectorAll(sel)]
+                    .filter((el) => el.children.length === 0 && (el.textContent ?? '').trim().length > 0 && !/rounded-full/.test((el as HTMLElement).className))
+                    .map((el) => parseFloat(getComputedStyle(el).fontSize)),
+            );
+        });
+        expect(smallest).toBeGreaterThanOrEqual(14);
         await page.context().close();
     });
 });
