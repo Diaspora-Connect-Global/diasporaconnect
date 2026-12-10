@@ -25,7 +25,7 @@ test.describe('section rules', () => {
         ['/en/community', 'community'], [`/en/community/${ID}`, 'community'], ['/en/association', 'community'],
         [`/en/association/${ID}`, 'community'], [`/en/groups/${ID}`, 'community'], ['/nl/circles', 'community'],
         [`/en/circles/${ID}/members`, 'community'],
-        ['/en/more', 'more'], ['/en/saved', 'more'], ['/en/requests', 'more'], ['/en/wallet', 'more'], ['/it/settings', 'more'],
+        ['/en/more', 'more'], ['/en/saved', 'more'], ['/en/requests', 'more'], ['/en/wallet', 'more'], ['/en/orders', 'more'], ['/it/settings', 'more'],
         ['/en/chat', null], ['/en/notification', null], ['/en/profile', null], [`/en/${ID}`, null], ['/en', null], ['/', null],
         ['/en/eventsx', null], ['/en/communityfoo', null], ['/en/vendors', null], ['/en/create-post', null],
     ];

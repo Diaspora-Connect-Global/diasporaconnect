@@ -5259,110 +5259,127 @@
   },
   "more": {
     "metaTitle": "More",
-    "back": "Back",
-    "pageLabel": "More",
     "hero": {
       "title": "Everything you need, all in one place.",
-      "subtitle": "Manage your requests, saved items, payments, connections and more — all within your DiaspoPlug account.",
+      "subtitle": "Every part of DiaspoPlug, and whatever you have going on right now.",
       "tagline": "More possibilities. Same home."
     },
-    "sections": {
-      "yourStuff": {
-        "title": "Your Stuff",
-        "subtitle": "Your requests, saved content and tickets."
-      },
-      "work": {
-        "title": "Work & Business",
-        "subtitle": "Grow your business, find opportunities and manage your work."
-      },
-      "money": {
-        "title": "Money & Payments",
-        "subtitle": "Handle your transactions and financial activities."
-      },
-      "connect": {
-        "title": "Connect & Community",
-        "subtitle": "Build relationships and stay engaged with your community."
-      }
+    "explore": {
+      "title": "Explore DiaspoPlug",
+      "subtitle": "Each one opens its own page."
     },
-    "items": {
-      "requests": {
-        "title": "My Requests",
-        "subtitle": "Membership and connection requests"
-      },
-      "saved": {
-        "title": "Saved",
-        "subtitle": "Your saved posts, events and opportunities"
-      },
-      "tickets": {
-        "title": "My Tickets",
-        "subtitle": "Events you're attending"
-      },
-      "businesses": {
-        "title": "Businesses",
-        "subtitle": "Manage your business profile and settings"
-      },
-      "services": {
-        "title": "Services",
-        "subtitle": "Offer or find trusted services"
-      },
-      "listings": {
-        "title": "Listings",
-        "subtitle": "Your product listings"
-      },
-      "applications": {
-        "title": "Applications",
-        "subtitle": "Track your job and opportunity applications"
-      },
-      "payments": {
-        "title": "Payments & Transactions",
-        "subtitle": "Your wallet, payments and transaction history"
-      },
-      "circles": {
-        "title": "Circles",
-        "subtitle": "Join and manage your circles"
+    "featured": {
+      "opportunities": {
+        "title": "Opportunities",
+        "body": "Jobs, scholarships, grants, programmes and investments.",
+        "note": "Your applications and saved openings are here too."
       },
       "events": {
         "title": "Events",
-        "subtitle": "Discover and join upcoming events"
-      },
-      "conversations": {
-        "title": "Conversations",
-        "subtitle": "Your direct messages and group chats"
+        "body": "Meetups, talks and celebrations, in person and online.",
+        "note": "Your tickets and Create event are here too."
       },
       "marketplace": {
         "title": "Marketplace",
-        "subtitle": "Buy and sell products and services"
-      },
-      "opportunities": {
-        "title": "Opportunities",
-        "subtitle": "Opportunities you applied to or saved"
-      },
-      "createPost": {
-        "title": "Create post",
-        "subtitle": "Share an update with your network"
+        "body": "Products and services from diaspora businesses.",
+        "note": "Your cart and checkout are here too."
       }
     },
-    "sheets": {
-      "close": "Close",
+    "places": {
+      "communities": {
+        "title": "Communities",
+        "subtitle": "Communities you belong to or can join"
+      },
+      "associations": {
+        "title": "Associations",
+        "subtitle": "Associations and organisations"
+      },
+      "circles": {
+        "title": "Circles",
+        "subtitle": "Small groups that do things together"
+      },
+      "groups": {
+        "title": "Groups",
+        "subtitle": "Groups around shared interests"
+      },
+      "people": {
+        "title": "People",
+        "subtitle": "Find and connect with people"
+      }
+    },
+    "yourStuff": {
+      "title": "Your stuff",
+      "subtitle": "Only what you have going on right now."
+    },
+    "stuff": {
+      "applications": {
+        "title": "My applications",
+        "open": "{count, plural, one {# waiting for an answer} other {# waiting for an answer}}",
+        "none": "Nothing waiting for an answer",
+        "accepted": "{count, plural, one {# accepted} other {# accepted}}"
+      },
+      "posted": {
+        "title": "Opportunities I posted",
+        "open": "{count, plural, one {# open listing} other {# open listings}}",
+        "applicants": "{count, plural, one {# applicant} other {# applicants}}"
+      },
+      "tickets": {
+        "title": "My tickets",
+        "next": "Next: {title} · {date}"
+      },
+      "hosting": {
+        "title": "Events I’m hosting",
+        "next": "Next: {title} · {date}",
+        "upcoming": "{count} upcoming"
+      },
+      "shop": {
+        "title": "My shop",
+        "fallback": "Your shop",
+        "newOrders": "{count, plural, one {# new order} other {# new orders}}"
+      },
+      "orders": {
+        "title": "My orders",
+        "open": "{count, plural, one {# order in progress} other {# orders in progress}}",
+        "toConfirm": "{count, plural, one {# to confirm} other {# to confirm}}"
+      },
       "requests": {
-        "title": "My Requests",
-        "description": "Choose which requests to open.",
-        "membership": "Community requests",
-        "membershipHint": "Communities you've asked to join",
-        "associations": "Association requests",
-        "associationsHint": "Associations you've asked to join",
-        "connections": "Connection requests",
-        "connectionsHint": "People who want to connect with you"
+        "title": "My requests",
+        "connections": "{count, plural, one {# connection request} other {# connection requests}}",
+        "services": "{count, plural, one {# service request} other {# service requests}}",
+        "joins": "{count, plural, one {# request to join} other {# requests to join}}",
+        "waiting": "{count, plural, one {# to answer} other {# to answer}}"
+      },
+      "invitations": {
+        "title": "Circle invitations",
+        "detail": "Circles that invited you to join",
+        "waiting": "{count, plural, one {# waiting} other {# waiting}}"
+      },
+      "orgApplication": {
+        "title": "My organisation application",
+        "named": "{name}",
+        "unnamed": "Your application",
+        "changes": "Changes requested",
+        "review": "Being reviewed"
       },
       "saved": {
         "title": "Saved",
-        "description": "Choose what to open.",
-        "posts": "Saved posts",
-        "postsHint": "On your profile",
-        "events": "Saved events",
-        "eventsHint": "In Events",
-        "opportunities": "Saved opportunities",
-        "opportunitiesHint": "In Opportunities"
+        "detail": "{count, plural, one {# saved item} other {# saved items}}"
+      },
+      "wallet": {
+        "title": "Wallet & payments",
+        "last": "Last payment: {amount} on {date}"
+      }
+    },
+    "start": {
+      "title": "Start something",
+      "subtitle": "Sell what you make, or bring your people together.",
+      "sell": {
+        "title": "Sell on DiaspoPlug",
+        "subtitle": "Products or services. Free to start."
+      },
+      "organise": {
+        "title": "Start a community or association",
+        "subtitle": "Apply to set one up and invite members."
       }
     },
     "rail": {
@@ -5371,17 +5388,24 @@
       "verified": "Verified",
       "memberSince": "Member since {year}",
       "viewProfile": "View profile",
-      "notifications": "Notifications",
-      "messages": "Messages",
-      "savedItems": "Saved items",
+      "network": "My network",
+      "connections": "{count, plural, one {# connection} other {# connections}}",
+      "findPeople": "Find people to connect with",
+      "verify": "Get verified",
+      "verifyHint": "Optional. Adds a trust badge.",
+      "settings": "Settings",
+      "signOut": "Sign out",
       "helpTitle": "Need help?",
       "helpBody": "Get in touch with the DiaspoPlug team.",
       "links": {
-        "settings": "Privacy & security settings",
-        "privacy": "Privacy Policy",
-        "terms": "Terms of Service",
+        "privacy": "Privacy policy",
+        "terms": "Terms of service",
         "about": "About DiaspoPlug"
       }
+    },
+    "drawer": {
+      "explore": "Explore",
+      "help": "Help"
     }
   },
   "discover": {
@@ -7181,7 +7205,10 @@
     "pastLoading": "Loading past events…",
     "pastError": "Couldn't load past events.",
     "pastRetry": "Try again",
-    "pastMore": "Show more"
+    "pastMore": "Show more",
+    "hostingTab": "Hosting",
+    "hostingLoading": "Loading your organisations’ events…",
+    "noHosting": "Your organisations have no upcoming events."
   },
   "peoplePage": {
     "metaTitle": "People",
@@ -8434,5 +8461,69 @@
       "readyTitle": "Ready to apply?",
       "readyBody": "Sign in or create an account to open the application form."
     }
+  },
+  "myOrders": {
+    "metaTitle": "My orders",
+    "title": "My orders",
+    "subtitle": "What you bought on the marketplace. Confirm when an order arrives, so the seller gets paid.",
+    "filtersLabel": "Show orders",
+    "filters": {
+      "all": "All",
+      "toConfirm": "To confirm",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "item": {
+      "fallback": "Marketplace item",
+      "more": "{count, plural, one {+# more item} other {+# more items}}",
+      "seller": "From {name}",
+      "placed": "Ordered {date}",
+      "quantity": "× {count}"
+    },
+    "total": "Total",
+    "hint": {
+      "CREATED": "Not paid yet. Unpaid orders are cancelled automatically.",
+      "PAID": "Paid. The seller is getting it ready.",
+      "IN_PROGRESS": "The seller is working on it.",
+      "SHIPPED": "On its way. Confirm when it arrives.",
+      "DELIVERED": "The seller says it was delivered. Confirm you received it, so they get paid.",
+      "DISPUTED": "Our team is looking into this order.",
+      "COMPLETED": "Completed. The seller has been paid.",
+      "CANCELLED": "Cancelled.",
+      "REFUNDED": "Refunded."
+    },
+    "actions": {
+      "received": "I received it",
+      "cancel": "Cancel order"
+    },
+    "confirm": {
+      "title": "Did you receive your order?",
+      "body": "Confirming releases your payment to the seller. This can’t be undone, so only confirm once you have it.",
+      "action": "Yes, I received it",
+      "cancel": "Not yet"
+    },
+    "cancelOrder": {
+      "title": "Cancel this order?",
+      "body": "You haven’t paid for it yet, so nothing is charged.",
+      "action": "Cancel order",
+      "keep": "Keep order"
+    },
+    "toast": {
+      "confirmed": "Order completed. Your payment has gone to the seller.",
+      "confirmFailed": "We couldn’t confirm this order. Please try again.",
+      "cancelled": "Order cancelled.",
+      "cancelFailed": "We couldn’t cancel this order. Please try again."
+    },
+    "empty": {
+      "title": "No orders yet",
+      "body": "Things you buy on the marketplace show up here.",
+      "action": "Browse the marketplace"
+    },
+    "emptyFilter": "No orders in this list.",
+    "error": "We couldn’t load your orders.",
+    "retry": "Try again",
+    "loadMore": "Show more orders",
+    "help": "Problem with an order?",
+    "helpLink": "Contact us"
   }
 }

@@ -43,6 +43,7 @@ const SECTION_BY_SEGMENT: Readonly<Record<string, NavKey>> = {
   saved: 'more',
   requests: 'more',
   wallet: 'more',
+  orders: 'more',
   settings: 'more',
 };
 

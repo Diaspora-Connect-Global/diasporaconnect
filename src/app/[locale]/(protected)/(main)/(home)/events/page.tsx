@@ -38,6 +38,7 @@ import LeavingSiteDialog from '@/components/events/page/LeavingSiteDialog';
 import { registrationRoute } from '@/lib/eventRegistrationForm';
 import { httpUrlOrNull } from '@/lib/safeUrl';
 import { useAdminOrganisers } from '@/hooks/useAdminOrganisers';
+import { useHostedEvents } from '@/hooks/useHostedEvents';
 import { PageHero } from '@/components/redesign/PageHero';
 import { EmptyState } from '@/components/feedback';
 import { CATEGORY_PHOTOS } from '@/lib/redesignImages';
@@ -82,12 +83,14 @@ function YourEventRow({ event }: { event: Event }) {
 }
 
 export default function Events() {
-    // `?tab=saved` opens the Saved tab directly (linked from the More page).
+    // `?tab=saved` / `?tab=hosting` open those tabs directly (linked from the More page).
     const searchParams = useSearchParams();
     const { organisers } = useAdminOrganisers();
-    const [activeTab, setActiveTab] = useState<string>(() =>
-        searchParams.get("tab") === "saved" ? "saved" : "events",
-    );
+    const hosted = useHostedEvents();
+    const [activeTab, setActiveTab] = useState<string>(() => {
+        const asked = searchParams.get("tab");
+        return asked === "saved" || asked === "hosting" ? asked : "events";
+    });
     const [optimisticSavedState, setOptimisticSavedState] = useState<Record<string, boolean>>({});
     const [optimisticAttendingState, setOptimisticAttendingState] = useState<Record<string, boolean>>({});
     const [registrationIdsByEvent, setRegistrationIdsByEvent] = useState<Record<string, string>>({});
@@ -414,7 +417,11 @@ export default function Events() {
         () => upcoming.filter((e) => matchesFilter(e, filter) && (!needle || `${e.title} ${getEventLocationDisplay(e)}`.toLowerCase().includes(needle))),
         [upcoming, filter, needle]
     );
-    const yourList = activeTab === "saved" ? savedEventsToRender : upcomingAttending;
+    // Hosting = upcoming events of the organisations the viewer administers. The tab exists only for
+    // organisers; a `?tab=hosting` link opened by someone else falls back to Attending once that is known.
+    const shownTab = activeTab === "hosting" && !hosted.isOrganiser && !hosted.loading ? "events" : activeTab;
+    const yourTabs = hosted.isOrganiser || shownTab === "hosting" ? (["events", "saved", "hosting"] as const) : (["events", "saved"] as const);
+    const yourList = shownTab === "saved" ? savedEventsToRender : shownTab === "hosting" ? hosted.events : upcomingAttending;
 
     // One gate for both sections (your events + discovery) so the page appears
     // whole. Only while a query has no data yet: the save/attend mutations
@@ -474,28 +481,33 @@ export default function Events() {
                     <aside aria-labelledby="your-events-title" data-testid="your-events" className="h-fit rounded-2xl border border-border-subtle bg-surface-default p-5 shadow-sm lg:sticky lg:top-0 lg:col-start-2 lg:row-start-1">
                         <h2 id="your-events-title" className="text-base font-bold text-text-primary">{t("yourevents")}</h2>
                         <div role="tablist" aria-label={t("yourevents")} className="mt-3 flex gap-5 border-b border-border-subtle">
-                            {(["events", "saved"] as const).map((k) => (
+                            {yourTabs.map((k) => (
                                 <button
                                     key={k}
                                     type="button"
                                     role="tab"
-                                    aria-selected={activeTab === k}
+                                    data-testid={`your-events-tab-${k}`}
+                                    aria-selected={shownTab === k}
                                     onClick={() => setActiveTab(k)}
-                                    className={`${tab} ${activeTab === k ? "border-text-brand text-text-brand" : "border-transparent text-muted-foreground hover:text-text-primary"}`}
+                                    className={`${tab} ${shownTab === k ? "border-text-brand text-text-brand" : "border-transparent text-muted-foreground hover:text-text-primary"}`}
                                 >
-                                    {k === "events" ? tActions("attending") : tActions("saved")}
+                                    {k === "events" ? tActions("attending") : k === "saved" ? tActions("saved") : tPage("hostingTab")}
                                 </button>
                             ))}
                         </div>
                         <div role="tabpanel">
-                            {yourList.length === 0 ? (
-                                <p className="py-4 text-sm text-text-secondary">{(activeTab === "saved" ? t("noevents") : t("noattending")).trim()}</p>
+                            {shownTab === "hosting" && hosted.loading ? (
+                                <p className="py-4 text-sm text-text-secondary">{tPage("hostingLoading")}</p>
+                            ) : yourList.length === 0 ? (
+                                <p className="py-4 text-sm text-text-secondary">
+                                    {shownTab === "hosting" ? tPage("noHosting") : (shownTab === "saved" ? t("noevents") : t("noattending")).trim()}
+                                </p>
                             ) : (
                                 <ul className="-mx-2 mt-2 divide-y divide-border-subtle">
                                     {yourList.map((e) => <YourEventRow key={e.id} event={e} />)}
                                 </ul>
                             )}
-                            {activeTab === "events" && pastAttending.length > 0 && (
+                            {shownTab === "events" && pastAttending.length > 0 && (
                                 <div className="mt-2 border-t border-border-subtle pt-3">
                                     <button type="button" onClick={() => setShowPast((v) => !v)} aria-expanded={showPast} className="text-sm font-medium text-text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-brand">
                                         {showPast ? tPage("hidePast") : tPage("showPast", { count: pastAttending.length })}

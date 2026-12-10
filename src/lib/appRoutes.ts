@@ -8,7 +8,7 @@
  *
  * `isKnownAppPath` exists so a navigation target built from server-supplied data
  * (notification links) can be checked BEFORE navigating: an unknown multi-segment
- * path is a hard 404, and an unknown single segment (`/orders`) falls into the
+ * path is a hard 404, and an unknown single segment (`/dashboard`) falls into the
  * profile route and renders "user not found". It also doubles as the same-origin
  * guard: only a single-slash relative path can ever pass.
  *
@@ -79,6 +79,7 @@ export const APP_ROUTE_PATTERNS: readonly string[] = [
   '/opportunities/[id]',
   '/opportunities/[id]/applicants',
   '/opportunities/mine',
+  '/orders',
   '/post/[id]',
   '/posts/[id]',
   '/privacy',
@@ -126,7 +127,7 @@ function matchesPattern(pattern: string[], segments: string[]): boolean {
     if (want.startsWith('[')) {
       if (!got) return false;
       // The single-segment root `[id]` is the profile-by-id route: only real ids,
-      // otherwise `/orders` or `/dashboard` would read as "valid".
+      // otherwise `/dashboard` or `/checkout` would read as "valid".
       if (pattern.length === 1 && !UUID.test(got)) return false;
     } else if (want !== got) {
       return false;
