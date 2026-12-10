@@ -18,6 +18,7 @@ import { OrderList } from "@/components/vendors/orders/OrderList";
 import { OrderPager } from "@/components/vendors/orders/OrderPager";
 import { OrderStatusPill } from "@/components/vendors/orders/OrderStatusPill";
 import { OrderToolbar } from "@/components/vendors/orders/OrderToolbar";
+import { AwaitingConfirmationPill, PaymentMethodChip, PaymentStatusPill } from "@/components/vendors/commerce/PaymentChips";
 
 const STATUS_FILTERS: { value: OrderStatus; key: string }[] = [
   { value: "CREATED", key: "awaitingPayment" },
@@ -31,13 +32,17 @@ const STATUS_FILTERS: { value: OrderStatus; key: string }[] = [
   { value: "REFUNDED", key: "refunded" },
 ];
 
+const PAYMENT_FILTERS = ["UNPAID", "PENDING", "PARTIALLY_PAID", "PAID", "REFUNDED"] as const;
+
 export default function OrdersPage() {
   const t = useTranslations("vendors.orders");
+  const tPay = useTranslations("vendors.orders.payment");
   const tCommon = useTranslations("common");
   const tIdentity = useTranslations("common.identity");
   const locale = useLocale();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [deliveryFilter, setDeliveryFilter] = useState<string>("all");
+  const [paymentFilter, setPaymentFilter] = useState<string>("all");
   const [rowsPerPage, setRowsPerPage] = useState<number>(10);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [confirmingOrderId, setConfirmingOrderId] = useState<string | null>(null);
@@ -46,6 +51,7 @@ export default function OrdersPage() {
   const { data, loading, error, refetch } = useQuery<ListVendorOrdersResponse>(LIST_VENDOR_ORDERS, {
     variables: {
       status: deliveryFilter === "all" ? undefined : deliveryFilter,
+      paymentStatus: paymentFilter === "all" ? undefined : paymentFilter,
       limit: rowsPerPage,
       offset,
     },
@@ -96,6 +102,9 @@ export default function OrdersPage() {
         date: new Date(order.createdAt).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" }),
         customer: circleUserDisplayName(buyersById[order.buyerId], tIdentity("unknownUser")),
         amount: formatMinorExact(order.totalAmount, order.currency, locale),
+        paymentMethod: order.paymentMethod,
+        paymentStatus: order.paymentStatus,
+        pendingReports: order.pendingPaymentReports,
       }))
       .filter((r) => !needle || r.customer.toLowerCase().includes(needle));
   }, [items, optimisticStatuses, buyersById, tIdentity, locale, searchQuery]);
@@ -112,7 +121,15 @@ export default function OrdersPage() {
     date: r.date,
     customer: r.customer,
     amount: r.amount,
-    badge: <OrderStatusPill status={r.status} />,
+    badge: <OrderStatusPill status={r.status} offPlatform={Boolean(r.paymentMethod) && r.paymentMethod !== "PLATFORM"} />,
+    payment:
+      r.paymentMethod || r.paymentStatus ? (
+        <>
+          <PaymentMethodChip method={r.paymentMethod} />
+          <PaymentStatusPill status={r.paymentStatus} />
+          <AwaitingConfirmationPill count={r.pendingReports} />
+        </>
+      ) : undefined,
     action: canConfirmDelivery(r.status) ? (
       <button
         type="button"
@@ -125,7 +142,7 @@ export default function OrdersPage() {
     ) : undefined,
   }));
 
-  const filtered = deliveryFilter !== "all" || searchQuery.trim() !== "";
+  const filtered = deliveryFilter !== "all" || paymentFilter !== "all" || searchQuery.trim() !== "";
 
   return (
     <div className="space-y-6">
@@ -152,6 +169,22 @@ export default function OrdersPage() {
             </option>
           ))}
         </select>
+        <select
+          value={paymentFilter}
+          onChange={(e) => {
+            setPaymentFilter(e.target.value);
+            setCurrentPage(1);
+          }}
+          className={`${VENDOR_INPUT} !w-auto`}
+          aria-label={tPay("filterLabel")}
+        >
+          <option value="all">{tPay("allPayments")}</option>
+          {PAYMENT_FILTERS.map((s) => (
+            <option key={s} value={s}>
+              {tPay(`status.${s}`)}
+            </option>
+          ))}
+        </select>
       </OrderToolbar>
 
       {error && !data ? (
@@ -175,6 +208,7 @@ export default function OrdersPage() {
               status: t("status"),
               actions: t("actions"),
               viewOrder: t("viewOrder"),
+              payment: tPay("column"),
             }}
           />
           <OrderPager

@@ -234,12 +234,14 @@ export const LIST_VENDOR_ORDERS = gql`
   query ListVendorOrders(
     $vendorId: String
     $status: String
+    $paymentStatus: String
     $limit: Int
     $offset: Int
   ) {
     listVendorOrders(
       vendorId: $vendorId
       status: $status
+      paymentStatus: $paymentStatus
       limit: $limit
       offset: $offset
     ) {
@@ -253,6 +255,9 @@ export const LIST_VENDOR_ORDERS = gql`
         currency
         createdAt
         updatedAt
+        paymentMethod
+        paymentStatus
+        pendingPaymentReports
       }
     }
   }

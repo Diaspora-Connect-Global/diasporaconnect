@@ -3321,7 +3321,9 @@
       "sales": "Verkoop",
       "payouts": "Uitbetalingen",
       "verification": "Verificatie",
-      "business": "Bedrijfsgegevens"
+      "business": "Bedrijfsgegevens",
+      "payments": "Betalingen",
+      "preorders": "Voorbestellingen"
     },
     "orders": {
       "title": "Bestellingen",
@@ -3387,7 +3389,161 @@
       "declineReasonPlaceholder": "bijv. Niet op voorraad",
       "orderNotFound": "Bestelling niet gevonden",
       "orderNotFoundDescription": "Deze bestelling is mogelijk verwijderd, of de link klopt niet.",
-      "inProgress": "In behandeling"
+      "inProgress": "In behandeling",
+      "payment": {
+        "method": {
+          "PLATFORM": "DiaspoPlug-checkout",
+          "PAYMENT_LINK": "Betaallink",
+          "PAY_ON_DELIVERY": "Betalen bij levering",
+          "ARRANGE_WITH_VENDOR": "Afgesproken met verkoper",
+          "UNKNOWN": "Andere methode"
+        },
+        "status": {
+          "UNPAID": "Onbetaald",
+          "PENDING": "Betaling gemeld",
+          "PARTIALLY_PAID": "Gedeeltelijk betaald",
+          "PAID": "Betaald",
+          "REFUNDED": "Terugbetaald",
+          "UNKNOWN": "Betaalstatus onbekend"
+        },
+        "awaitingConfirmation": "Wacht op jouw bevestiging",
+        "filterLabel": "Betaalstatus",
+        "allPayments": "Alle betaalstatussen",
+        "column": "Betaling",
+        "title": "Betaling",
+        "platformNote": "Betaald via de DiaspoPlug-checkout. De betaalprovider controleert de betaling en DiaspoPlug houdt het geld in escrow tot de levering.",
+        "offPlatformNote": "De klant betaalt je rechtstreeks. DiaspoPlug legt deze bestelling vast maar houdt het geld niet vast en beschermt het niet. Leg elke ontvangen betaling vast.",
+        "total": "Totaal",
+        "paid": "Betaald",
+        "outstanding": "Openstaand",
+        "depositDue": "Aanbetaling verschuldigd",
+        "balanceDue": "Restbedrag verschuldigd",
+        "daysAfterLaunch": "{days} dagen na de lancering",
+        "tier": {
+          "DEPOSIT": "Voorbestelling met aanbetaling",
+          "EARLY_ACCESS": "Vroege-toegangsvoorbestelling",
+          "OTHER": "Voorbestelling"
+        },
+        "tierPrice": "prijs per stuk {price}",
+        "terms": {
+          "refundable": "De aanbetaling is terugbetaalbaar.",
+          "nonRefundable": "De aanbetaling is niet terugbetaalbaar.",
+          "expected": "Verwacht op {date}"
+        },
+        "notLaunchedYet": "Dit product is nog niet gelanceerd. Tot die tijd kan deze voorbestelling alleen worden geannuleerd.",
+        "history": "Betalingsgeschiedenis",
+        "noPayments": "Nog geen betalingen vastgelegd.",
+        "kind": {
+          "FULL": "Volledige betaling",
+          "DEPOSIT": "Aanbetaling",
+          "BALANCE": "Restbetaling",
+          "PARTIAL": "Deelbetaling"
+        },
+        "rowStatus": {
+          "REPORTED": "Wacht op jouw beslissing",
+          "CONFIRMED": "Bevestigd",
+          "REJECTED": "Afgewezen",
+          "VOIDED": "Ongeldig gemaakt",
+          "UNKNOWN": "Onbekend"
+        },
+        "verification": {
+          "reported": "Gemeld door de klant",
+          "provider": "Geverifieerd door de betaalprovider",
+          "vendor": "Door jou bevestigd"
+        },
+        "reference": "Referentie: {value}",
+        "reason": "Reden: {value}",
+        "confirm": "Betaling bevestigen",
+        "reject": "Afwijzen",
+        "void": "Betaling ongeldig maken",
+        "markPaid": "Markeren als betaald",
+        "record": "Betaling vastleggen",
+        "markRefunded": "Markeren als terugbetaald",
+        "linksTitle": "Betaal- en factuurlinks voor deze bestelling",
+        "linksHint": "De klant krijgt een melding en ziet deze bij zijn bestelling, samen met je winkel- en productlinks.",
+        "saving": "Opslaan...",
+        "cancel": "Annuleren",
+        "optional": "Optioneel",
+        "required": "Verplicht",
+        "reasonLabel": "Reden",
+        "errors": {
+          "amount": "Voer een bedrag groter dan nul in (maximaal 2 decimalen).",
+          "exceeds": "Dat is meer dan het openstaande bedrag ({max})."
+        },
+        "recordDialog": {
+          "title": "Betaling vastleggen",
+          "description": "Leg geld vast dat je buiten DiaspoPlug hebt ontvangen. Het geldt als door jou bevestigd.",
+          "confirm": "Betaling vastleggen",
+          "amount": "Bedrag ({currency})",
+          "amountHint": "Tot {max}, het nog openstaande bedrag.",
+          "kind": "Deze betaling is",
+          "reference": "Referentie (bijvoorbeeld overschrijvings- of MoMo-nummer)",
+          "note": "Notitie"
+        },
+        "markPaidDialog": {
+          "title": "Deze bestelling markeren als betaald?",
+          "description": "Hiermee wordt {amount}, het nog openstaande bedrag, vastgelegd als een door jou bevestigde betaling.",
+          "confirm": "Markeren als betaald"
+        },
+        "rejectDialog": {
+          "title": "Deze gemelde betaling afwijzen?",
+          "description": "De betaling telt niet mee voor de bestelling. De klant hoort waarom.",
+          "confirm": "Betaling afwijzen"
+        },
+        "voidDialog": {
+          "title": "Deze betaling ongeldig maken?",
+          "description": "Gebruik dit als je de betaling per vergissing hebt bevestigd. Ze telt dan niet meer mee voor de bestelling.",
+          "confirm": "Betaling ongeldig maken"
+        },
+        "refundDialog": {
+          "title": "Deze bestelling markeren als terugbetaald?",
+          "description": "Doe dit pas nadat je de ontvangen {amount} hebt terugbetaald. DiaspoPlug verplaatst het geld niet; dit legt alleen vast dat jij het hebt gedaan.",
+          "confirm": "Markeren als terugbetaald",
+          "note": "Notitie"
+        },
+        "recorded": "Betaling vastgelegd",
+        "recordFailed": "De betaling kon niet worden vastgelegd. Probeer het opnieuw.",
+        "confirmed": "Betaling bevestigd",
+        "confirmFailed": "De betaling kon niet worden bevestigd. Probeer het opnieuw.",
+        "rejected": "Betaling afgewezen",
+        "rejectFailed": "De betaling kon niet worden afgewezen. Probeer het opnieuw.",
+        "voided": "Betaling ongeldig gemaakt",
+        "voidFailed": "De betaling kon niet ongeldig worden gemaakt. Probeer het opnieuw.",
+        "refunded": "Bestelling gemarkeerd als terugbetaald",
+        "refundFailed": "De bestelling kon niet als terugbetaald worden gemarkeerd. Probeer het opnieuw.",
+        "processingDone": "Bestelling gemarkeerd als in behandeling",
+        "processingFailed": "De bestelling kon niet worden bijgewerkt. Probeer het opnieuw.",
+        "shippedDone": "Bestelling gemarkeerd als verzonden",
+        "shippedFailed": "De bestelling kon niet worden bijgewerkt. Probeer het opnieuw."
+      },
+      "fulfilment": {
+        "markProcessing": "Markeren als in behandeling",
+        "markShipped": "Markeren als verzonden",
+        "markDelivered": "Markeren als geleverd",
+        "delivering": "Bijwerken...",
+        "cancel": "Bestelling annuleren",
+        "saving": "Opslaan...",
+        "optional": "Optioneel",
+        "urlProblem": {
+          "tooLong": "De link is te lang.",
+          "format": "Dit is geen geldig webadres.",
+          "notHttps": "De link moet beginnen met https://",
+          "credentials": "De link mag geen gebruikersnaam of wachtwoord bevatten."
+        },
+        "shipDialog": {
+          "title": "Markeren als verzonden",
+          "description": "Voeg trackinggegevens toe als je ze hebt. De klant ziet ze bij zijn bestelling.",
+          "confirm": "Markeren als verzonden",
+          "cancel": "Nu niet",
+          "carrier": "Vervoerder",
+          "code": "Trackingcode",
+          "url": "Trackinglink"
+        }
+      },
+      "tracking": "Tracking",
+      "trackingLink": "Deze zending volgen",
+      "cancellationReason": "Reden van annulering",
+      "newOrder": "Nieuwe bestelling"
     },
     "products": {
       "title": "Producten",
@@ -3471,7 +3627,93 @@
       "publish": "Publiceren",
       "deleteTitle": "Dit product verwijderen?",
       "deleteDescription": "„{name}” wordt uit je winkel verwijderd. Dit kan niet ongedaan worden gemaakt.",
-      "editProduct": "Product bewerken"
+      "editProduct": "Product bewerken",
+      "saleType": {
+        "title": "Verkooptype",
+        "description": "Verkoop nu, kondig het aan als «Binnenkort» of neem voorbestellingen aan voordat het beschikbaar is.",
+        "choose": "Hoe wil je dit verkopen?",
+        "types": {
+          "NOW": {
+            "title": "Nu beschikbaar",
+            "description": "Klanten kunnen het vandaag kopen."
+          },
+          "COMING_SOON": {
+            "title": "Binnenkort",
+            "description": "Toont een verwachte datum en een gratis wachtlijst. Nog niet bestelbaar."
+          },
+          "PRE_ORDER": {
+            "title": "Voorbestelling",
+            "description": "Klanten kunnen bestellen tegen de voorbestelprijzen die je hieronder instelt."
+          }
+        },
+        "expectedRelease": "Verwachte releasedatum",
+        "expectedReleaseHint": "Wordt aan klanten getoond. Je kunt het later wijzigen.",
+        "optional": "Optioneel",
+        "earlyAccess": {
+          "title": "Vroege-toegangsprijs",
+          "description": "De klant legt nu een lagere prijs vast en betaalt het volledige bedrag uiterlijk op de vervaldatum. Er wordt niets vooraf betaald.",
+          "enable": "Een vroege-toegangsprijs aanbieden",
+          "waitlistOnly": "Alleen mensen op de wachtlijst kunnen tegen deze prijs kopen",
+          "payNote": "Bij het bestellen is geen betaling verschuldigd; de volledige prijs is verschuldigd uiterlijk op de vervaldatum."
+        },
+        "priceWithCurrency": "Prijs ({currency})",
+        "quantityLimit": "Maximale hoeveelheid",
+        "opens": "Opent",
+        "closes": "Sluit",
+        "deposit": {
+          "title": "Prijs met aanbetaling",
+          "description": "De klant betaalt nu een aanbetaling om het veilig te stellen en de rest later. De prijs hieronder is de totaal afgesproken prijs, niet de aanbetaling.",
+          "enable": "Een prijs met aanbetaling aanbieden",
+          "totalPrice": "Totaalprijs ({currency})",
+          "mode": "Type aanbetaling",
+          "modeFixed": "Vast bedrag",
+          "modePercent": "Percentage van de prijs",
+          "fixedAmount": "Aanbetaling ({currency})",
+          "percent": "Aanbetaling (%), 1 tot 99",
+          "preview": "De klant betaalt nu {deposit} en later {balance}.",
+          "previewEmpty": "Vul een totaalprijs en een aanbetaling in om te zien wat de klant nu en later betaalt."
+        },
+        "balance": {
+          "title": "Vervaldatum van het restbedrag",
+          "mode": "Het restbedrag is verschuldigd",
+          "modeDays": "Een aantal dagen na de lancering",
+          "modeDate": "Op een vaste datum",
+          "date": "Vervaldatum",
+          "days": "Dagen na de lancering (0 tot 365)"
+        },
+        "refund": {
+          "title": "Terugbetaling en annulering",
+          "refundable": "De aanbetaling is terugbetaalbaar",
+          "refundableHint": "Aanbevolen. Klanten zien dit voordat ze bestellen.",
+          "nonRefundableWarning": "Een niet-terugbetaalbare aanbetaling is voor consumenten in sommige landen mogelijk niet toegestaan (bijvoorbeeld herroepingsrecht in de EU en het VK). Controleer de regels die voor jou gelden.",
+          "terms": "Annuleringsvoorwaarden",
+          "termsHint": "{count} van {max} tekens. Wordt aan klanten getoond voordat ze bestellen."
+        },
+        "notify": {
+          "label": "Klanten op de hoogte brengen van deze wijziging",
+          "hint": "Stuurt een melding in de app en per e-mail naar de wachtlijst en naar mensen die al hebben voorbesteld, als de prijs of datum is gewijzigd."
+        },
+        "links": {
+          "title": "Betaallinks voor dit product",
+          "saveFirst": "Sla eerst het product op en voeg de betaallinks daarna toe via het bewerkscherm."
+        },
+        "launchedNotice": "Dit product is gelanceerd en wordt tegen de normale prijs verkocht. Het verkooptype kan niet meer worden gewijzigd.",
+        "errors": {
+          "noTier": "Zet minstens één voorbestelprijs aan.",
+          "windowOrder": "Het sluitingstijdstip moet na het openingstijdstip liggen.",
+          "limit": "Voer een geheel getal van 1 of meer in, of laat het leeg.",
+          "price": "Voer een bedrag groter dan nul in (maximaal 2 decimalen).",
+          "aboveRetail": "Deze prijs mag niet hoger zijn dan de normale prijs.",
+          "depositBelowPrice": "De aanbetaling moet lager zijn dan de totaalprijs.",
+          "percent": "Voer een geheel percentage van 1 tot 99 in.",
+          "balanceDate": "Kies de vervaldatum.",
+          "balanceBeforeRelease": "De vervaldatum mag niet vóór de verwachte releasedatum liggen.",
+          "balanceDays": "Voer een geheel aantal dagen van 0 tot 365 in.",
+          "terms": "Gebruik maximaal {max} tekens."
+        },
+        "partialFailed": "Je aanbod is opgeslagen, maar het verkooptype niet: {reason}",
+        "saveFailed": "Er ging iets mis. Open het product om het verkooptype af te ronden."
+      }
     },
     "services": {
       "title": "Diensten",
@@ -3903,6 +4145,185 @@
         "idVerified": "ID geverifieerd",
         "addressVerified": "Adres geverifieerd",
         "registeredBusiness": "Geregistreerd bedrijf"
+      }
+    },
+    "commerceErrors": {
+      "PAYMENT_METHOD_NOT_ACCEPTED": "Deze betaalmethode wordt niet door de verkoper geaccepteerd.",
+      "PREORDER_STAGE_CLOSED": "Voorbestellingen zijn voor dit product momenteel niet open.",
+      "PREORDER_TIER_UNAVAILABLE": "Deze voorbestelprijs is momenteel niet beschikbaar.",
+      "PREORDER_SOLD_OUT": "Deze voorbestelprijs is uitverkocht.",
+      "PREORDER_WAITLIST_REQUIRED": "De klant moet zich eerst op de wachtlijst zetten.",
+      "PREORDER_ALREADY_PLACED": "Er is al een voorbestelling voor dit product geplaatst.",
+      "PREORDER_HAS_OPEN_ORDERS": "Deze voorbestelling heeft nog openstaande bestellingen en kan niet worden verwijderd.",
+      "PRODUCT_NOT_ON_SALE_YET": "Dit product is nog niet te koop.",
+      "PAYMENT_EXCEEDS_OUTSTANDING": "Dat bedrag is hoger dan wat er nog openstaat voor deze bestelling.",
+      "PAYMENT_NOT_ALLOWED_FOR_METHOD": "Voor deze bestelling kunnen betalingen niet op deze manier worden geregistreerd.",
+      "PAYMENT_LINK_INVALID": "Die link is niet geldig. Gebruik een volledig https://-adres.",
+      "PAYMENT_LINK_LIMIT": "Je hebt het maximale aantal betaallinks hier bereikt.",
+      "ORDER_TRANSITION_NOT_ALLOWED": "Deze bestelling kan op dit moment niet naar die stap.",
+      "NOT_ORDER_VENDOR": "Alleen de verkoper van deze bestelling kan dat doen.",
+      "NOT_ORDER_BUYER": "Alleen de koper van deze bestelling kan dat doen.",
+      "INVALID_INPUT": "Sommige gegevens zijn ongeldig. Controleer ze en probeer het opnieuw."
+    },
+    "payments": {
+      "title": "Betalingen",
+      "subtitle": "Kies hoe klanten je kunnen betalen.",
+      "loadFailedTitle": "Je betalingsinstellingen konden niet worden geladen",
+      "loadFailedDescription": "Controleer je verbinding en probeer het opnieuw.",
+      "retry": "Opnieuw proberen",
+      "noVendorTitle": "Nog geen verkopersaccount",
+      "noVendorDescription": "Maak je verkopersaccount aan om te kiezen hoe je betaald wordt.",
+      "methodsTitle": "Betaalmethoden",
+      "methodsDescription": "Klanten zien alleen de methoden die je aanzet. Minstens één moet aan blijven.",
+      "methods": {
+        "platform": {
+          "title": "DiaspoPlug-checkout",
+          "description": "Kopersbescherming en escrow: de klant betaalt met kaart of mobiel geld, DiaspoPlug houdt het geld vast tot de levering en maakt het dan aan jou over."
+        },
+        "paymentLink": {
+          "title": "Betaallink",
+          "description": "De klant betaalt via je eigen betaal- of factuurlink. DiaspoPlug houdt dit geld niet vast."
+        },
+        "payOnDelivery": {
+          "title": "Betalen bij levering",
+          "description": "De klant betaalt als de bestelling aankomt, bij het ophalen of wanneer een dienst klaar is."
+        },
+        "arrange": {
+          "title": "Samen afspreken",
+          "description": "Jij en de klant spreken af hoe er betaald wordt (overschrijving, mobiel geld, contant)."
+        }
+      },
+      "atLeastOne": "Laat minstens één betaalmethode aan staan.",
+      "offPlatformNotice": "Bestellingen die buiten DiaspoPlug worden betaald, worden hier vastgelegd, maar DiaspoPlug houdt dat geld niet vast, beschermt het niet en rekent geen commissie. Klanten worden hiervan op de hoogte gesteld voordat ze bestellen.",
+      "instructionsTitle": "Instructies voor klanten",
+      "instructionsDescription": "Getoond aan klanten die kiezen voor een betaallink of voor samen afspreken.",
+      "instructions": "Betaalinstructies",
+      "counter": "{count} van {max} tekens",
+      "instructionsPlaceholder": "Bijvoorbeeld: banknaam, rekeninghouder en rekeningnummer, of het te gebruiken mobielgeldnummer.",
+      "instructionsOnlyShownWhen": "Deze instructies worden alleen getoond als betaallink of samen afspreken aan staat.",
+      "podNote": "Opmerking voor betalen bij levering",
+      "podNotePlaceholder": "Bijvoorbeeld: contant of MoMo aan de bezorger.",
+      "save": "Instellingen opslaan",
+      "saving": "Opslaan...",
+      "saved": "Betalingsinstellingen opgeslagen",
+      "saveFailed": "Je betalingsinstellingen konden niet worden opgeslagen. Probeer het opnieuw.",
+      "linksTitle": "Betaallinks van de winkel",
+      "linksDescription": "Links die klanten voor elk van je bestellingen kunnen gebruiken, bijvoorbeeld een Paystack-pagina, PayPal.me of een factuurpagina. Maximaal 10.",
+      "links": {
+        "empty": "Nog geen links.",
+        "kind": {
+          "PAYMENT": "Betaallink",
+          "INVOICE": "Factuur"
+        },
+        "purpose": {
+          "ANY": "Elke betaling",
+          "FULL": "Volledige betaling",
+          "DEPOSIT": "Aanbetaling",
+          "BALANCE": "Restbetaling"
+        },
+        "removeLabel": "Link {label} verwijderen",
+        "labelRequired": "Geef de link een naam.",
+        "labelTooLong": "Gebruik maximaal {max} tekens voor de naam.",
+        "urlProblem": {
+          "empty": "Voer het linkadres in.",
+          "tooLong": "De link is te lang (maximaal {max} tekens).",
+          "format": "Dit is geen geldig webadres. Controleer op spaties en typefouten.",
+          "notHttps": "De link moet beginnen met https://",
+          "credentials": "De link mag geen gebruikersnaam of wachtwoord bevatten."
+        },
+        "addFailed": "De link kon niet worden toegevoegd. Probeer het opnieuw.",
+        "added": "Link toegevoegd",
+        "removeFailed": "De link kon niet worden verwijderd. Probeer het opnieuw.",
+        "removed": "Link verwijderd",
+        "limitReached": "Je hebt de limiet van {max} links bereikt.",
+        "addTitle": "Link toevoegen",
+        "label": "Naam",
+        "labelPlaceholder": "Betalen met Paystack",
+        "url": "Linkadres",
+        "urlHint": "Moet beginnen met https://",
+        "kindLabel": "Type",
+        "purposeLabel": "Gebruikt voor",
+        "add": "Link toevoegen",
+        "adding": "Toevoegen..."
+      }
+    },
+    "preorders": {
+      "title": "Voorbestellingen",
+      "subtitle": "Producten die je hebt aangekondigd of voor voorbestelling hebt geopend, met hun wachtlijst en bestellingen.",
+      "loadFailedTitle": "Je voorbestellingen konden niet worden geladen",
+      "loadFailedDescription": "Controleer je verbinding en probeer het opnieuw.",
+      "retry": "Opnieuw proberen",
+      "emptyTitle": "Nog geen voorbestelproducten",
+      "emptyDescription": "Kondig een product aan voordat het beschikbaar is, verzamel een gratis wachtlijst en verkoop het tegen vroege-toegangsprijzen of met aanbetaling. Kies «Binnenkort» of «Voorbestelling» als verkooptype wanneer je een product toevoegt.",
+      "addProduct": "Product toevoegen",
+      "actionFailed": "Dat is niet gelukt. Probeer het opnieuw.",
+      "done": {
+        "open": "Voorbestellingen zijn open",
+        "pause": "Voorbestellingen gepauzeerd",
+        "launch": "Product gelanceerd"
+      },
+      "expectedOn": "Verwacht op {date}",
+      "noExpectedDate": "Geen verwachte datum ingesteld",
+      "stage": {
+        "ANNOUNCED": "Binnenkort",
+        "PRE_ORDER": "Voorbestelling open",
+        "LAUNCHED": "Gelanceerd"
+      },
+      "stats": {
+        "waitlist": "Op de wachtlijst",
+        "earlyAccessOrders": "Vroege-toegangsvoorbestellingen",
+        "depositOrders": "Voorbestellingen met aanbetaling",
+        "ordersUnits": "{orders} bestellingen, {units} stuks",
+        "depositsPaid": "Betaalde aanbetalingen",
+        "outstanding": "Openstaande restbedragen",
+        "completed": "Voltooide aankopen",
+        "retailOrders": "Reguliere bestellingen na lancering"
+      },
+      "tierOff": "Niet aangeboden",
+      "tierLimited": "{taken} van {limit} vergeven",
+      "tierUnlimited": "{taken} vergeven, geen limiet",
+      "limits": {
+        "earlyAccess": "Vroege-toegangsplekken",
+        "deposit": "Plekken met aanbetaling"
+      },
+      "notifications": {
+        "title": "Laatst verzonden meldingen",
+        "none": "Nog geen meldingen verzonden.",
+        "line": "{kind}: {count} mensen, {date}",
+        "kind": {
+          "PREORDER_OPENED": "Voorbestellingen geopend",
+          "LAUNCHED": "Product gelanceerd",
+          "TERMS_CHANGED": "Prijs of datum gewijzigd",
+          "OTHER": "Update"
+        }
+      },
+      "actions": {
+        "open": "Voorbestellingen openen",
+        "launch": "Lanceren",
+        "pause": "Voorbestellingen pauzeren",
+        "edit": "Bewerken"
+      },
+      "confirm": {
+        "cancel": "Nu niet",
+        "open": {
+          "title": "Voorbestellingen openen voor {product}?",
+          "description": "Klanten kunnen bestellen tegen de voorbestelprijzen die je hebt ingesteld. Mensen op de wachtlijst krijgen bericht dat voorbestellingen open zijn.",
+          "confirm": "Voorbestellingen openen"
+        },
+        "pause": {
+          "title": "Voorbestellingen pauzeren voor {product}?",
+          "description": "Het product gaat terug naar «Binnenkort». Bestaande voorbestellingen blijven zoals ze zijn en de wachtlijst blijft open.",
+          "confirm": "Pauzeren"
+        },
+        "launch": {
+          "title": "{product} lanceren?",
+          "description": "Lanceren kan niet ongedaan worden gemaakt. Dit gebeurt er:",
+          "balances": "Elke openstaande voorbestelling krijgt haar vervaldatum en wordt klaar voor levering.",
+          "notify": "Mensen op de wachtlijst en voorbestellers krijgen een melding.",
+          "retail": "De reguliere verkoop start tegen de normale prijs van het product en de voorraad geldt weer.",
+          "final": "Controleer je voorraad voor reguliere kopers voordat je lanceert.",
+          "confirm": "Nu lanceren"
+        }
       }
     }
   },
