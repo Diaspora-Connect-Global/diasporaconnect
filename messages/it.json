@@ -3171,7 +3171,7 @@
           "amountHint": "Fino a {max}, l'importo ancora da pagare.",
           "kind": "Questo pagamento è",
           "reference": "Riferimento (ad esempio numero di bonifico o MoMo)",
-          "note": "Nota"
+          "note": "Nota (visibile al cliente)"
         },
         "markPaidDialog": {
           "title": "Segnare questo ordine come pagato?",
@@ -3192,7 +3192,7 @@
           "title": "Segnare questo ordine come rimborsato?",
           "description": "Fallo solo dopo aver restituito i {amount} ricevuti. DiaspoPlug non sposta il denaro; questo registra solo che l'hai fatto.",
           "confirm": "Segna come rimborsato",
-          "note": "Nota"
+          "note": "Nota (visibile al cliente)"
         },
         "recorded": "Pagamento registrato",
         "recordFailed": "Impossibile registrare il pagamento. Riprova.",
