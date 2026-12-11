@@ -3642,10 +3642,28 @@
     },
     "shell": {
       "title": "Verkäufer-Dashboard",
-      "subtitle": "Ihr Shop, Ihre Bestellungen und Auszahlungen an einem Ort",
       "navLabel": "Bereiche des Verkäufer-Dashboards",
       "addProduct": "Produkt hinzufügen",
-      "addService": "Dienstleistung hinzufügen"
+      "addService": "Dienstleistung hinzufügen",
+      "groups": {
+        "shop": "Shop",
+        "money": "Finanzen",
+        "account": "Konto"
+      },
+      "allSections": "Alle Bereiche",
+      "sheetDescription": "Zu einem anderen Bereich des Verkäufer-Dashboards wechseln.",
+      "hints": {
+        "overview": "Alles Wichtige auf einen Blick",
+        "orders": "Bestellungen von Kunden",
+        "products": "Artikel im Verkauf",
+        "preorders": "Angekündigte Produkte und Wartelisten",
+        "services": "Angebotene Dienstleistungen",
+        "sales": "Abgeschlossene und offene Verkäufe",
+        "payouts": "Einnahmen und Auszahlungen",
+        "payments": "Zahlungsarten für Kunden",
+        "verification": "Dokumente und Prüfstatus",
+        "business": "Was Käufer über das Unternehmen sehen"
+      }
     },
     "overview": {
       "title": "Übersicht",

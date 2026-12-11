@@ -3,27 +3,36 @@ import { BriefcaseBusiness, Building2, CalendarClock, ChartLine, CreditCard, Lay
 
 export type VendorSectionKey = 'overview' | 'orders' | 'products' | 'preorders' | 'services' | 'sales' | 'payouts' | 'payments' | 'verification' | 'business';
 
+/**
+ * The menu's groups, in display order. `home` is Overview on its own at the top,
+ * with no heading; the others carry a heading (key under `vendors.shell.groups`).
+ */
+export type VendorSectionGroupKey = 'home' | 'shop' | 'money' | 'account';
+
 export interface VendorSection {
   key: VendorSectionKey;
   /** Locale-less: `Link` from `@/i18n/navigation` adds the locale. */
   href: string;
-  /** Key under `vendors.sidebar`. */
+  /** Key under `vendors.sidebar` (the label) and `vendors.shell.hints` (the one-line hint). */
   labelKey: VendorSectionKey;
   icon: LucideIcon;
+  group: VendorSectionGroupKey;
 }
 
 export const VENDOR_SECTIONS: VendorSection[] = [
-  { key: 'overview', href: '/vendors', labelKey: 'overview', icon: LayoutGrid },
-  { key: 'orders', href: '/vendors/orders', labelKey: 'orders', icon: ReceiptText },
-  { key: 'products', href: '/vendors/products', labelKey: 'products', icon: Package },
-  { key: 'preorders', href: '/vendors/preorders', labelKey: 'preorders', icon: CalendarClock },
-  { key: 'services', href: '/vendors/services', labelKey: 'services', icon: BriefcaseBusiness },
-  { key: 'sales', href: '/vendors/sales', labelKey: 'sales', icon: ChartLine },
-  { key: 'payouts', href: '/vendors/payouts', labelKey: 'payouts', icon: Wallet },
-  { key: 'payments', href: '/vendors/payments', labelKey: 'payments', icon: CreditCard },
-  { key: 'verification', href: '/vendors/verification', labelKey: 'verification', icon: ShieldCheck },
-  { key: 'business', href: '/vendors/business', labelKey: 'business', icon: Building2 },
+  { key: 'overview', href: '/vendors', labelKey: 'overview', icon: LayoutGrid, group: 'home' },
+  { key: 'orders', href: '/vendors/orders', labelKey: 'orders', icon: ReceiptText, group: 'shop' },
+  { key: 'products', href: '/vendors/products', labelKey: 'products', icon: Package, group: 'shop' },
+  { key: 'preorders', href: '/vendors/preorders', labelKey: 'preorders', icon: CalendarClock, group: 'shop' },
+  { key: 'services', href: '/vendors/services', labelKey: 'services', icon: BriefcaseBusiness, group: 'shop' },
+  { key: 'sales', href: '/vendors/sales', labelKey: 'sales', icon: ChartLine, group: 'money' },
+  { key: 'payouts', href: '/vendors/payouts', labelKey: 'payouts', icon: Wallet, group: 'money' },
+  { key: 'payments', href: '/vendors/payments', labelKey: 'payments', icon: CreditCard, group: 'money' },
+  { key: 'verification', href: '/vendors/verification', labelKey: 'verification', icon: ShieldCheck, group: 'account' },
+  { key: 'business', href: '/vendors/business', labelKey: 'business', icon: Building2, group: 'account' },
 ];
+
+const GROUP_ORDER: VendorSectionGroupKey[] = ['home', 'shop', 'money', 'account'];
 
 /**
  * The tabs a vendor sees: products (and pre-orders) only for a vendor who sells products,
@@ -35,6 +44,14 @@ export function sectionsForOffering(offering: 'PRODUCTS' | 'SERVICES' | 'BOTH' |
   const products = offering === 'PRODUCTS' || offering === 'BOTH';
   const services = offering === 'SERVICES' || offering === 'BOTH';
   return VENDOR_SECTIONS.filter((s) => (s.key === 'products' || s.key === 'preorders' ? products : s.key === 'services' ? services : true));
+}
+
+/** The same sections, grouped for the menu. A group with nothing in it is left out. */
+export function groupedSectionsForOffering(
+  offering: 'PRODUCTS' | 'SERVICES' | 'BOTH' | null,
+): Array<{ key: VendorSectionGroupKey; sections: VendorSection[] }> {
+  const visible = sectionsForOffering(offering);
+  return GROUP_ORDER.map((key) => ({ key, sections: visible.filter((s) => s.group === key) })).filter((g) => g.sections.length > 0);
 }
 
 /**

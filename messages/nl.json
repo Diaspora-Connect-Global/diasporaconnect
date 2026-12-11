@@ -3949,10 +3949,28 @@
     },
     "shell": {
       "title": "Verkopersdashboard",
-      "subtitle": "Je winkel, bestellingen en uitbetalingen op één plek",
       "navLabel": "Onderdelen van het verkopersdashboard",
       "addProduct": "Product toevoegen",
-      "addService": "Dienst toevoegen"
+      "addService": "Dienst toevoegen",
+      "groups": {
+        "shop": "Winkel",
+        "money": "Financiën",
+        "account": "Account"
+      },
+      "allSections": "Alle onderdelen",
+      "sheetDescription": "Ga naar een ander deel van je verkopersdashboard.",
+      "hints": {
+        "overview": "Je winkel in één oogopslag",
+        "orders": "Bestellingen van je klanten",
+        "products": "Artikelen die je verkoopt",
+        "preorders": "Aangekondigde producten en wachtlijsten",
+        "services": "Diensten die je aanbiedt",
+        "sales": "Afgeronde en lopende verkopen",
+        "payouts": "Inkomsten en opnames",
+        "payments": "Hoe klanten je kunnen betalen",
+        "verification": "Je documenten en de beoordeling",
+        "business": "Wat kopers over je zien"
+      }
     },
     "overview": {
       "title": "Overzicht",
