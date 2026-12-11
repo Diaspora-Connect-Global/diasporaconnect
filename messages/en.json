@@ -3946,10 +3946,28 @@
     },
     "shell": {
       "title": "Seller dashboard",
-      "subtitle": "Your shop, orders and payouts in one place",
       "navLabel": "Seller dashboard sections",
       "addProduct": "Add product",
-      "addService": "Add service"
+      "addService": "Add service",
+      "groups": {
+        "shop": "Shop",
+        "money": "Money",
+        "account": "Account"
+      },
+      "allSections": "All sections",
+      "sheetDescription": "Go to another part of your seller dashboard.",
+      "hints": {
+        "overview": "Your shop at a glance",
+        "orders": "Orders from your customers",
+        "products": "Items you sell",
+        "preorders": "Announced products and waitlists",
+        "services": "Services you offer",
+        "sales": "Completed and pending sales",
+        "payouts": "Earnings and withdrawals",
+        "payments": "How customers can pay you",
+        "verification": "Your documents and review status",
+        "business": "What buyers see about you"
+      }
     },
     "overview": {
       "title": "Overview",

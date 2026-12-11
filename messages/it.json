@@ -3012,7 +3012,7 @@
       "services": "Servizi",
       "products": "Prodotti",
       "sales": "Vendite",
-      "payouts": "Pagamenti",
+      "payouts": "Accrediti",
       "verification": "Verifica",
       "business": "Dati aziendali",
       "payments": "Pagamenti",
@@ -3518,7 +3518,7 @@
       "noSalesDescription": "Le tue vendite compariranno qui quando i clienti inizieranno ad acquistare."
     },
     "payouts": {
-      "title": "Pagamenti",
+      "title": "Accrediti",
       "walletBalance": "Saldo portafoglio",
       "withdraw": "Preleva",
       "escrowAccount": "Conto di garanzia",
@@ -3534,7 +3534,7 @@
       "rowsPerPage": "Righe per pagina:",
       "page": "Pagina {current} di {total}",
       "momo": {
-        "breadcrumbPayouts": "Pagamenti",
+        "breadcrumbPayouts": "Accrediti",
         "addMobileAccount": "Aggiungi conto mobile",
         "payoutSetup": "Configurazione pagamento",
         "mobileMoneyDetails": "Dettagli conto Mobile Money",
@@ -3639,10 +3639,28 @@
     },
     "shell": {
       "title": "Dashboard venditore",
-      "subtitle": "Il tuo negozio, gli ordini e i pagamenti in un unico posto",
       "navLabel": "Sezioni della dashboard venditore",
       "addProduct": "Aggiungi prodotto",
-      "addService": "Aggiungi servizio"
+      "addService": "Aggiungi servizio",
+      "groups": {
+        "shop": "Negozio",
+        "money": "Finanze",
+        "account": "Account"
+      },
+      "allSections": "Tutte le sezioni",
+      "sheetDescription": "Vai a un’altra parte della tua dashboard venditore.",
+      "hints": {
+        "overview": "Il tuo negozio in breve",
+        "orders": "Gli ordini dei tuoi clienti",
+        "products": "Gli articoli che vendi",
+        "preorders": "Prodotti annunciati e liste d'attesa",
+        "services": "I servizi che offri",
+        "sales": "Vendite concluse e in corso",
+        "payouts": "Guadagni e prelievi",
+        "payments": "Come i clienti possono pagarti",
+        "verification": "I tuoi documenti e la verifica",
+        "business": "Cosa vedono gli acquirenti di te"
+      }
     },
     "overview": {
       "title": "Panoramica",

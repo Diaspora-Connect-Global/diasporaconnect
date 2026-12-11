@@ -3012,7 +3012,7 @@
       "services": "Services",
       "products": "Produits",
       "sales": "Ventes",
-      "payouts": "Paiements",
+      "payouts": "Versements",
       "verification": "Vérification",
       "business": "Infos entreprise",
       "payments": "Paiements",
@@ -3518,7 +3518,7 @@
       "noSalesDescription": "Vos ventes apparaîtront ici dès que des clients achèteront."
     },
     "payouts": {
-      "title": "Paiements",
+      "title": "Versements",
       "walletBalance": "Solde du portefeuille",
       "withdraw": "Retirer",
       "escrowAccount": "Compte séquestre",
@@ -3534,7 +3534,7 @@
       "rowsPerPage": "Lignes par page :",
       "page": "Page {current} sur {total}",
       "momo": {
-        "breadcrumbPayouts": "Paiements",
+        "breadcrumbPayouts": "Versements",
         "addMobileAccount": "Ajouter un compte mobile",
         "payoutSetup": "Configuration du paiement",
         "mobileMoneyDetails": "Détails du compte Mobile Money",
@@ -3639,10 +3639,28 @@
     },
     "shell": {
       "title": "Tableau de bord vendeur",
-      "subtitle": "Votre boutique, vos commandes et vos versements au même endroit",
       "navLabel": "Sections du tableau de bord vendeur",
       "addProduct": "Ajouter un produit",
-      "addService": "Ajouter un service"
+      "addService": "Ajouter un service",
+      "groups": {
+        "shop": "Boutique",
+        "money": "Finances",
+        "account": "Compte"
+      },
+      "allSections": "Toutes les rubriques",
+      "sheetDescription": "Aller vers une autre partie de votre espace vendeur.",
+      "hints": {
+        "overview": "Votre boutique en un coup d'œil",
+        "orders": "Les commandes de vos clients",
+        "products": "Les articles que vous vendez",
+        "preorders": "Produits annoncés et listes d'attente",
+        "services": "Les services que vous proposez",
+        "sales": "Ventes terminées et en cours",
+        "payouts": "Revenus et retraits",
+        "payments": "Comment vos clients peuvent payer",
+        "verification": "Vos documents et leur examen",
+        "business": "Ce que les acheteurs voient de vous"
+      }
     },
     "overview": {
       "title": "Aperçu",

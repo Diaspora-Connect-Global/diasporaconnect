@@ -157,7 +157,7 @@ test.describe('workspace follows the offering', () => {
         });
         await page.reload();
         // Early on: only the neutral tabs.
-        await expect(nav(page).getByRole('link', { name: 'Orders' })).toBeVisible(SLOW);
+        await expect(nav(page).getByRole('link', { name: 'Orders', exact: true })).toBeVisible(SLOW);
         expect(await nav(page).getByRole('link', { name: 'Products' }).count()).toBe(0);
         expect(await nav(page).getByRole('link', { name: 'Services' }).count()).toBe(0);
         release();
@@ -511,7 +511,7 @@ test.describe('address reminder and owner transparency', () => {
 
     test('no reminder once line1, city and country are filled', async () => {
         const { page } = await openVendor(browser, '/vendors', workspace('BOTH', { GetMyVendorBusiness: { getMyVendor: business({ address: ADDRESS }) } }));
-        await expect(nav(page).getByRole('link', { name: 'Orders' })).toBeVisible(SLOW);
+        await expect(nav(page).getByRole('link', { name: 'Orders', exact: true })).toBeVisible(SLOW);
         await expect(page.getByTestId('address-reminder')).toHaveCount(0);
         await page.goto('/en/vendors/business');
         await expect(page.getByTestId('public-notice')).toBeVisible(SLOW);
