@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -84,6 +85,9 @@ function BottomSheetContent({
     containerRef?: React.RefObject<HTMLElement | null>;
 }) {
     const scoped = !!containerRef;
+    // The close button's only name is this hidden label, so it is read in the
+    // viewer's language (it was a fixed English "Close").
+    const tCommon = useTranslations("common");
     return (
         <DialogPrimitive.Portal data-slot="bottom-sheet-portal" container={containerRef?.current}>
             <BottomSheetOverlay scoped={scoped} />
@@ -126,7 +130,7 @@ function BottomSheetContent({
                         )}
                     >
                         <XIcon className="h-4 w-4" />
-                        <span className="sr-only">Close</span>
+                        <span className="sr-only">{tCommon("close")}</span>
                     </DialogPrimitive.Close>
                 )}
             </DialogPrimitive.Content>
