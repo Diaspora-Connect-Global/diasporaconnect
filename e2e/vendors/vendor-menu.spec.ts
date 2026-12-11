@@ -103,6 +103,7 @@ test.describe('below 1280px: section picker + sheet', () => {
         const dialog = sheet(page);
         await expect(dialog).toBeVisible();
         await expect(dialog.getByRole('link')).toHaveCount(ALL_BOTH.length);
+        await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeVisible();
         await expect(dialog.getByRole('link', { name: /^Overview/ })).toHaveAttribute('aria-current', 'page');
         await expect(dialog.getByRole('link', { name: /^Payouts/ })).toContainText('Earnings and withdrawals');
         await expect(dialog.getByRole('link', { name: /^Payments/ })).toContainText('How customers can pay you');
@@ -138,6 +139,9 @@ test.describe('below 1280px: section picker + sheet', () => {
         const dialog = page.getByRole('dialog', { name: 'Tableau de bord vendeur' });
         await expect(dialog.getByRole('link', { name: /^Versements/ })).toBeVisible();
         await expect(dialog.getByRole('link', { name: /^Paiements/ })).toBeVisible();
+        // The sheet's close button is named in the page's language, not a fixed English "Close".
+        await expect(dialog.getByRole('button', { name: 'Fermer', exact: true })).toBeVisible();
+        await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toHaveCount(0);
         await page.context().close();
     });
 });
