@@ -4,7 +4,7 @@
  */
 
 /** Opportunity types the server accepts (the list query takes one at a time). */
-export const TYPE_KEYS = ['EMPLOYMENT', 'CONTRACT', 'PROGRAM', 'INITIATIVE', 'SCHOLARSHIP', 'FELLOWSHIP', 'GRANT', 'INVESTMENT', 'VOLUNTEER'] as const;
+export const TYPE_KEYS = ['EMPLOYMENT', 'INTERNSHIP', 'CONTRACT', 'PROGRAM', 'INITIATIVE', 'SCHOLARSHIP', 'FELLOWSHIP', 'GRANT', 'INVESTMENT', 'VOLUNTEER'] as const;
 export type CategoryType = (typeof TYPE_KEYS)[number];
 
 export type CategorySort = 'newest' | 'closing';
