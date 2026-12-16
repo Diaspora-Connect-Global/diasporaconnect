@@ -21,7 +21,7 @@ test('a place leaves out products and services, which have none', () => {
 });
 
 test('opportunity rows become one query per type or category, without repeats', () => {
-  expect(opportunitySpecs(['jobs'])).toEqual([{ type: 'EMPLOYMENT' }, { type: 'CONTRACT' }]);
+  expect(opportunitySpecs(['jobs'])).toEqual([{ type: 'EMPLOYMENT' }, { type: 'CONTRACT' }, { type: 'INTERNSHIP' }]);
   expect(opportunitySpecs(['investments', 'realEstate'])).toEqual([{ type: 'INVESTMENT' }, { category: 'REAL_ESTATE_INFRASTRUCTURE' }]);
   expect(opportunitySpecs(['events', 'services'])).toEqual([{}]);
 });
