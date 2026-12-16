@@ -49,6 +49,20 @@ export function opportunitySpecs(categories: readonly DiscoverCategoryKey[]): Op
   return specs;
 }
 
+export type SpecPage<T> = { items: T[]; next: number | null };
+
+/**
+ * One page per opportunity query, joined. A query that failed ends alone (a type an older
+ * server refuses must not hide the other jobs); only every query failing is a failure.
+ */
+export function joinSpecPages<T>(results: readonly PromiseSettledResult<SpecPage<T>>[]): { items: T[]; next: (number | null)[] | null } {
+  const pages = results.map((r): SpecPage<T> => (r.status === 'fulfilled' ? r.value : { items: [], next: null }));
+  const failed = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+  if (failed.length > 0 && failed.length === results.length) throw failed[0].reason;
+  const next = pages.map((p) => p.next);
+  return { items: pages.flatMap((p) => p.items), next: next.every((n) => n === null) ? null : next };
+}
+
 /** Drops repeats of an id, keeping the first. */
 export function uniqueBy<T>(items: readonly T[], key: (item: T) => string): T[] {
   const seen = new Set<string>();

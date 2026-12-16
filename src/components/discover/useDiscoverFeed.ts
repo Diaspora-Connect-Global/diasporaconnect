@@ -8,7 +8,7 @@ import { LIST_OPPORTUNITIES } from '@/services/gql/opportunities';
 import { LIST_EVENTS, getEventLocationDisplay, type Event, type ListEventsData } from '@/services/gql/events';
 import { SEARCH_MARKETPLACE_SERVICES, SEARCH_PRODUCTS } from '@/services/gql/marketplace';
 import type { DiscoverCategoryKey, DiscoverSort } from './discoverCategories';
-import { activeKinds, byClosing, byNewest, interleave, opportunitySpecs, uniqueBy, upcomingEvents, type FeedKind, type OpportunitySpec } from './feedLogic';
+import { activeKinds, byClosing, byNewest, interleave, joinSpecPages, opportunitySpecs, uniqueBy, upcomingEvents, type FeedKind, type OpportunitySpec, type SpecPage } from './feedLogic';
 
 /** Items asked for per source and per "Load more". */
 export const FEED_PAGE = 12;
@@ -86,10 +86,10 @@ export function useDiscoverFeed(categories: readonly DiscoverCategoryKey[], loca
     async (cursor) => {
       const offsets = cursor ?? specs.map(() => 0);
       const sortInput = sort === 'closing' ? { sortBy: 'DEADLINE', sortOrder: 'ASC' } : { sortBy: 'CREATED_AT', sortOrder: 'DESC' };
-      const pages = await Promise.all(
-        specs.map(async (spec: OpportunitySpec, i) => {
+      const results = await Promise.allSettled(
+        specs.map(async (spec: OpportunitySpec, i): Promise<SpecPage<OpportunityItem>> => {
           const offset = offsets[i];
-          if (offset === null) return { items: [] as OpportunityItem[], next: null as number | null };
+          if (offset === null) return { items: [], next: null };
           const { data } = await client.query<{ listOpportunities?: { opportunities?: (OpportunityItem | null)[] | null } | null }>({
             query: LIST_OPPORTUNITIES,
             variables: { input: { status: 'PUBLISHED', ...(spec.type ? { type: spec.type } : {}), ...(spec.category ? { category: spec.category } : {}), location: location || undefined, limit: FEED_PAGE, offset, ...sortInput } },
@@ -100,8 +100,7 @@ export function useDiscoverFeed(categories: readonly DiscoverCategoryKey[], loca
           return { items: rows, next: rows.length < FEED_PAGE ? null : offset + FEED_PAGE };
         }),
       );
-      const next = pages.map((p) => p.next);
-      return { items: pages.flatMap((p) => p.items), next: next.every((n) => n === null) ? null : next };
+      return joinSpecPages(results);
     },
   );
 
