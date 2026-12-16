@@ -6692,6 +6692,7 @@
     },
     "opportunityTypes": {
       "EMPLOYMENT": "Emploi",
+      "INTERNSHIP": "Stage",
       "SCHOLARSHIP": "Bourse",
       "INVESTMENT": "Investissement",
       "FELLOWSHIP": "Fellowship",

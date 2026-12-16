@@ -11,7 +11,7 @@ import type { OpportunitySuggestedType } from '@/lib/opportunityDetection';
  * `minorToMajorInput`, the display side of that same boundary.
  */
 export const OPPORTUNITY_TYPES: readonly OpportunitySuggestedType[] = [
-  'EMPLOYMENT', 'CONTRACT', 'VOLUNTEER', 'SCHOLARSHIP', 'GRANT', 'FELLOWSHIP', 'PROGRAM',
+  'EMPLOYMENT', 'INTERNSHIP', 'CONTRACT', 'VOLUNTEER', 'SCHOLARSHIP', 'GRANT', 'FELLOWSHIP', 'PROGRAM',
 ];
 export const DELIVERY_MODES = ['REMOTE', 'IN_PERSON', 'HYBRID'] as const;
 export const COMMITMENT_TYPES = ['FULL_TIME', 'PART_TIME', 'CONTRACT', 'ONE_TIME', 'FLEXIBLE', 'PROJECT_BASED', 'ONGOING'] as const;
@@ -71,6 +71,7 @@ export type OpportunityFormErrors = Partial<Record<'title' | 'pay' | 'deadline' 
 
 const CATEGORY_BY_TYPE: Record<OpportunitySuggestedType, string> = {
   EMPLOYMENT: 'EMPLOYMENT_CAREER',
+  INTERNSHIP: 'EMPLOYMENT_CAREER',
   CONTRACT: 'EMPLOYMENT_CAREER',
   VOLUNTEER: 'VOLUNTEERING_SOCIAL_IMPACT',
   SCHOLARSHIP: 'EDUCATION_TRAINING',
@@ -80,6 +81,7 @@ const CATEGORY_BY_TYPE: Record<OpportunitySuggestedType, string> = {
 };
 const COMPENSATION_TYPE_BY_TYPE: Record<OpportunitySuggestedType, string> = {
   EMPLOYMENT: 'SALARY',
+  INTERNSHIP: 'STIPEND',
   CONTRACT: 'SALARY',
   VOLUNTEER: 'STIPEND',
   SCHOLARSHIP: 'GRANT',

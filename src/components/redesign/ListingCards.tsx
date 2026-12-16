@@ -19,6 +19,7 @@ import type { MoreTone } from '@/components/more/moreLinks';
 
 const OPPORTUNITY_LOOK: Record<string, { icon: LucideIcon; tone: MoreTone }> = {
   EMPLOYMENT: { icon: Briefcase, tone: 'warning' },
+  INTERNSHIP: { icon: GraduationCap, tone: 'warning' },
   CONTRACT: { icon: Briefcase, tone: 'warning' },
   PROGRAM: { icon: Rocket, tone: 'success' },
   INITIATIVE: { icon: Rocket, tone: 'success' },

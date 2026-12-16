@@ -4,6 +4,7 @@ import {
     buildCreateOpportunityInput,
     categoryForType,
     emptyFormValues,
+    OPPORTUNITY_TYPES,
     majorInputToMinor,
     minorToMajorInput,
     opportunityRefusal,
@@ -45,6 +46,7 @@ test('typed pay converts to integer minor units exactly once', () => {
 
 test('type maps to the backend category', () => {
     expect(categoryForType('EMPLOYMENT')).toBe('EMPLOYMENT_CAREER');
+    expect(categoryForType('INTERNSHIP')).toBe('EMPLOYMENT_CAREER');
     expect(categoryForType('SCHOLARSHIP')).toBe('EDUCATION_TRAINING');
     expect(categoryForType('GRANT')).toBe('FUNDING_GRANTS');
     expect(categoryForType('FELLOWSHIP')).toBe('FELLOWSHIPS_LEADERSHIP');
@@ -105,6 +107,24 @@ test('the mutation input is a USER-owned public listing in minor units', () => {
     });
     expect(input).not.toHaveProperty('externalLink');
     expect(input).not.toHaveProperty('applicationEmail');
+});
+
+test('an internship posts in the job category and its pay is a stipend', () => {
+    const att = toAttached(base({ type: 'INTERNSHIP', payMin: '300', currency: 'GHS' }));
+    expect(buildCreateOpportunityInput(att, 'Summer internship', 'user-1')).toMatchObject({
+        type: 'INTERNSHIP',
+        category: 'EMPLOYMENT_CAREER',
+        compensationMin: 30000,
+        compensationType: 'STIPEND',
+    });
+    expect(OPPORTUNITY_TYPES.indexOf('INTERNSHIP')).toBe(OPPORTUNITY_TYPES.indexOf('EMPLOYMENT') + 1);
+});
+
+test('a saved draft with type INTERNSHIP restores and edits as an internship', () => {
+    const att = toAttached(base({ type: 'INTERNSHIP', payMin: '10.5' }));
+    const restored = parseAttachedOpportunity(JSON.parse(JSON.stringify(att)));
+    expect(restored).toEqual(att);
+    expect(toFormValues(restored!).type).toBe('INTERNSHIP');
 });
 
 test('no pay means no compensation fields at all', () => {
