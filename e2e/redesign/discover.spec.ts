@@ -75,7 +75,7 @@ test('Refine: location and sort change the real query; a place leaves products a
     await page.getByLabel('Location').press('Enter');
     await expect(page).toHaveURL(/loc=Accra/);
     const last = (type: string) => [...graphql.calls].reverse().find((c) => c.name === 'ListOpportunities' && (c.variables.input as { type?: string })?.type === type)?.variables;
-    for (const type of ['EMPLOYMENT', 'CONTRACT']) {
+    for (const type of ['EMPLOYMENT', 'CONTRACT', 'INTERNSHIP']) {
         await expect.poll(() => last(type)).toMatchObject({ input: { type, location: 'Accra', sortBy: 'DEADLINE', sortOrder: 'ASC' } });
     }
     await page.goto('/discover?loc=Accra');
