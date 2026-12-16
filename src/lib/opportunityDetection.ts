@@ -12,6 +12,7 @@
 
 export type OpportunitySuggestedType =
   | 'EMPLOYMENT'
+  | 'INTERNSHIP'
   | 'CONTRACT'
   | 'VOLUNTEER'
   | 'SCHOLARSHIP'
@@ -55,6 +56,10 @@ const s = (pattern: string, weight: number, type?: OpportunitySuggestedType): Si
   type,
 });
 
+/**
+ * Order matters on a tie: the first type voted for wins. In each language the internship
+ * signals come after scholarship / fellowship, so "fellowship with a paid internship" stays one.
+ */
 const SIGNALS: Signal[] = [
   // ---- English
   s('(?:we|we re|we are) (?:are )?(?:now )?hiring', 3),
@@ -73,9 +78,11 @@ const SIGNALS: Signal[] = [
   s('applications? (?:are )?(?:now )?open', 3),
   s('(?:we|we re|we are) (?:are )?looking for', 2),
   s('join our team', 2),
-  s('internships?', 2),
   s('scholarships?', 2, 'SCHOLARSHIP'),
   s('fellowships?', 2, 'FELLOWSHIP'),
+  s('internships?', 2, 'INTERNSHIP'),
+  s('interns? (?:needed|wanted)', 3, 'INTERNSHIP'),
+  s('(?:hiring|looking for|seeking) (?:an? )?(?:\\w+ )?interns?', 2, 'INTERNSHIP'),
   s('freelancers? (?:needed|wanted)', 3, 'CONTRACT'),
   s('(?:contract|freelance|gig) (?:role|position|opportunity)', 2, 'CONTRACT'),
   s('fixed[- ]term contract', 2, 'CONTRACT'),
@@ -91,24 +98,24 @@ const SIGNALS: Signal[] = [
   s('bewirb dich', 3),
   s('(?:helfer|mitarbeiter|ehrenamtliche)\\w* gesucht', 3, 'VOLUNTEER'),
   s('wir suchen', 2),
-  s('praktikum', 2),
-  s('praktikanten?', 2),
   s('stipendium|stipendien', 2, 'SCHOLARSHIP'),
+  s('praktikum', 2, 'INTERNSHIP'),
+  s('praktikant(?:en?|in|innen)?', 2, 'INTERNSHIP'),
   // ---- French
   s('nous recrutons', 3),
   s('on recrute', 3),
   s('nous embauchons', 3),
   s('offres? d emploi', 3),
-  s('offre de stage', 3),
+  s('offre de stage', 3, 'INTERNSHIP'),
   s('poste a pourvoir', 3),
   s('postulez', 3),
   s('appel a candidatures?', 3),
   s('benevoles? recherches?', 3, 'VOLUNTEER'),
   s('nous cherchons', 2),
   s('recrutement', 2),
-  s('stagiaires?', 2),
   s('bourses? d etudes?', 3, 'SCHOLARSHIP'),
   s('bourses?', 2, 'SCHOLARSHIP'),
+  s('stagiaires?', 2, 'INTERNSHIP'),
   // ---- Italian
   s('stiamo assumendo', 3),
   s('offerte? di lavoro', 3),
@@ -117,7 +124,7 @@ const SIGNALS: Signal[] = [
   s('invia il tuo cv', 3),
   s('cerchiamo volontari', 3, 'VOLUNTEER'),
   s('cerchiamo', 2),
-  s('tirocinio', 2),
+  s('tirocinio|tirocini|tirocinant[ei]|stagist[aei]', 2, 'INTERNSHIP'),
   s('bors[ae] di studio', 3, 'SCHOLARSHIP'),
   // ---- Dutch
   s('vacatures?', 3),
@@ -125,8 +132,8 @@ const SIGNALS: Signal[] = [
   s('wij nemen aan', 3),
   s('vrijwilligers gezocht', 3, 'VOLUNTEER'),
   s('wij zoeken|we zoeken', 2),
-  s('stagiairs?|stageplekken?|stageplaats(?:en)?', 2),
   s('beurzen|studiebeurs|beurs', 2, 'SCHOLARSHIP'),
+  s('stagiairs?|stageplekken?|stageplaats(?:en)?', 2, 'INTERNSHIP'),
 ];
 
 /** "stage" is English for a platform / phase. Only a hiring word when the text reads French or Dutch. */
@@ -164,6 +171,8 @@ const HASHTAG_TYPE: Record<string, OpportunitySuggestedType> = {
   scholarship: 'SCHOLARSHIP', scholarships: 'SCHOLARSHIP', stipendium: 'SCHOLARSHIP', bourse: 'SCHOLARSHIP',
   borsadistudio: 'SCHOLARSHIP', beurs: 'SCHOLARSHIP',
   fellowship: 'FELLOWSHIP', fellowships: 'FELLOWSHIP',
+  // #stage is left out: it is also the English word for a platform ("hiring a stage manager #stage").
+  internship: 'INTERNSHIP', internships: 'INTERNSHIP', praktikum: 'INTERNSHIP', tirocinio: 'INTERNSHIP',
   grant: 'GRANT', grants: 'GRANT',
   volunteer: 'VOLUNTEER', volunteers: 'VOLUNTEER', vrijwilliger: 'VOLUNTEER', ehrenamt: 'VOLUNTEER',
 };
@@ -186,7 +195,10 @@ export function detectOpportunity(text: string | null | undefined): OpportunityD
     }
   }
 
-  if (STAGE.test(t) && STAGE_SUPPORT.test(t)) score += 2;
+  if (STAGE.test(t) && STAGE_SUPPORT.test(t)) {
+    score += 2;
+    vote('INTERNSHIP', 2);
+  }
 
   let tagScore = 0;
   const seenTags = new Set<string>();
