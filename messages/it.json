@@ -6689,6 +6689,7 @@
     },
     "opportunityTypes": {
       "EMPLOYMENT": "Lavoro",
+      "INTERNSHIP": "Tirocinio",
       "SCHOLARSHIP": "Borsa di studio",
       "INVESTMENT": "Investimento",
       "FELLOWSHIP": "Fellowship",

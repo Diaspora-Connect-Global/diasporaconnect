@@ -6689,6 +6689,7 @@
     },
     "opportunityTypes": {
       "EMPLOYMENT": "Baan",
+      "INTERNSHIP": "Stage",
       "SCHOLARSHIP": "Beurs",
       "INVESTMENT": "Investering",
       "FELLOWSHIP": "Fellowship",

@@ -24,10 +24,10 @@ export type OpportunityKey = 'jobs' | 'scholarships' | 'grants' | 'programs' | '
 /**
  * Which opportunities each row lists. Between them the type rows cover every
  * opportunity type the platform has, so nothing posted is missing from Discover.
- * The query takes one type at a time; a two-type row sends two requests and merges them.
+ * The query takes one type at a time; a row with several types sends one request per type and merges them.
  */
 export const OPPORTUNITY_SOURCES: Record<OpportunityKey, { types?: readonly string[]; category?: string }> = {
-  jobs: { types: ['EMPLOYMENT', 'CONTRACT'] },
+  jobs: { types: ['EMPLOYMENT', 'CONTRACT', 'INTERNSHIP'] },
   scholarships: { types: ['SCHOLARSHIP', 'FELLOWSHIP'] },
   grants: { types: ['GRANT'] },
   programs: { types: ['PROGRAM', 'INITIATIVE'] },

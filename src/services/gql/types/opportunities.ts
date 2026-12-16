@@ -4,6 +4,7 @@ import type { Profile } from './profile';
 
 export enum OpportunityTypeEnum {
   EMPLOYMENT = 'EMPLOYMENT',
+  INTERNSHIP = 'INTERNSHIP',
   SCHOLARSHIP = 'SCHOLARSHIP',
   INVESTMENT = 'INVESTMENT',
   FELLOWSHIP = 'FELLOWSHIP',

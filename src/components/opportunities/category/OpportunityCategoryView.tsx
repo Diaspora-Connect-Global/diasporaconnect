@@ -23,7 +23,7 @@ type ListData = { listOpportunities?: { total?: number | null; opportunities?: O
 
 const SHELL = 'h-app-inner overflow-y-auto scrollbar-hide bg-background';
 const INNER = 'mx-auto w-full space-y-5 px-4 py-4 pb-10 lg:w-[80vw] lg:px-0 lg:py-6';
-const isJob = (o: OpportunityItem) => o.type === 'EMPLOYMENT' || o.type === 'CONTRACT';
+const isJob = (o: OpportunityItem) => o.type === 'EMPLOYMENT' || o.type === 'INTERNSHIP' || o.type === 'CONTRACT';
 
 function ResultsSkeleton() {
     return (

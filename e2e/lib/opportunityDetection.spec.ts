@@ -50,6 +50,7 @@ test.describe('ordinary posts do not match', () => {
         ['The stage was packed and the band was amazing last night.', 'stage english'],
         ['We are at the final stage of the application for the visa, wish me luck', 'stage + application'],
         ['She is in her first internship and loves it', 'internship, no ask'],
+        ['Our intern made coffee for the whole office today', 'intern, no ask'],
         ['Has anyone been hiring a lawyer for a tenancy dispute?', 'hiring a lawyer'],
         ['Happy birthday to my brother, many happy returns!', 'unrelated'],
         ['Heute war ein schöner Tag in Hamburg mit viel Sonne', 'de unrelated'],
@@ -76,6 +77,26 @@ test('accent and case insensitive, and word-boundary safe', () => {
     expect(matches('nous recrutons un developpeur')).toBe(true);
     expect(matches('devacancy revacancyed is not a word we use')).toBe(false);
     expect(matches('applynow is a brand name')).toBe(false);
+});
+
+test('an internship post suggests INTERNSHIP, in every language', () => {
+    expect(type('Internship at our startup this summer. Send your CV to apply.')).toBe('INTERNSHIP');
+    expect(type("We're hiring interns for our Accra office")).toBe('INTERNSHIP');
+    expect(type('We are looking for a marketing intern')).toBe('INTERNSHIP');
+    expect(type('Interns wanted at our Brussels office')).toBe('INTERNSHIP');
+    expect(type('Summer roles are open #internship #jobs')).toBe('INTERNSHIP');
+    expect(type('Praktikum im Marketing ab September, Bewerbung bis 1. Juli')).toBe('INTERNSHIP');
+    expect(type('Wir suchen eine Praktikantin, Bewerbung bis Freitag')).toBe('INTERNSHIP');
+    expect(type('Offre de stage de 6 mois à Bruxelles, postulez dès maintenant')).toBe('INTERNSHIP');
+    expect(type('Tirocinio in azienda, candidatura entro il 10 giugno')).toBe('INTERNSHIP');
+    expect(type('Wij zoeken een stagiair voor het najaar, solliciteer nu')).toBe('INTERNSHIP');
+});
+
+test('a mention of an internship does not take over another type', () => {
+    expect(type('Fellowship with a paid internship, applications are open')).toBe('FELLOWSHIP');
+    expect(type('Scholarship and internship in Ghana, apply before the deadline')).toBe('SCHOLARSHIP');
+    expect(type('Stipendium mit Praktikum, jetzt bewerben')).toBe('SCHOLARSHIP');
+    expect(type("We're hiring a stage manager for our theatre #stage")).toBe('EMPLOYMENT');
 });
 
 test('suggested type follows the strongest signal', () => {

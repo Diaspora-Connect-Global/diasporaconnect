@@ -40,23 +40,25 @@ const byClosing = (a: OpportunityItem, b: OpportunityItem) => (time(a.deadline) 
 
 /**
  * The opportunities one row lists. The query takes one `type` at a time, so a
- * two-type row (jobs = EMPLOYMENT + CONTRACT) sends two requests and merges them
- * in the row's order.
+ * row with several types (jobs = EMPLOYMENT + CONTRACT + INTERNSHIP) sends one
+ * request per type and merges them. Each request fails on its own: a type the
+ * server refuses leaves only its own listings out of the row.
  */
 function useOpportunityRow(k: OpportunityKey, location: string, sort: DiscoverSort, limit: number): OpportunityItem[] {
   const { types = [], category } = OPPORTUNITY_SOURCES[k];
   const base = { ...(category ? { category } : {}), location: location || undefined, limit, ...SORT_INPUT[sort] };
   const first = useOpportunities(types[0] ? { ...base, type: types[0] } : base);
   const second = useOpportunities({ ...base, type: types[1] ?? types[0] }, types.length < 2);
-  const pair = types.length > 1;
+  const third = useOpportunities({ ...base, type: types[2] ?? types[0] }, types.length < 3);
+  const many = types.length > 1;
   return useMemo(() => {
-    if (!pair) return first.items;
+    if (!many) return first.items;
     const seen = new Set<string>();
-    return [...first.items, ...second.items]
+    return [...first.items, ...(types.length > 1 ? second.items : []), ...(types.length > 2 ? third.items : [])]
       .filter((o) => !seen.has(o.id) && !!seen.add(o.id))
       .sort(sort === 'closing' ? byClosing : byNewest)
       .slice(0, limit);
-  }, [pair, first.items, second.items, sort, limit]);
+  }, [many, types.length, first.items, second.items, third.items, sort, limit]);
 }
 
 /**

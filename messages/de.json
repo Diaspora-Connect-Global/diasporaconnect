@@ -6689,6 +6689,7 @@
     },
     "opportunityTypes": {
       "EMPLOYMENT": "Stelle",
+      "INTERNSHIP": "Praktikum",
       "SCHOLARSHIP": "Stipendium",
       "INVESTMENT": "Investition",
       "FELLOWSHIP": "Fellowship",
